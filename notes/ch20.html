@@ -1,0 +1,2309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Chapter 20 of the lecture notes Deep Learning with Neural Networks: Reinforcement Learning and Reasoning.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400;1,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>*,*::before,*::after{box-sizing:border-box} img{max-width:100%} [hidden]{display:none!important}</style>
+<title>Reinforcement Learning and Reasoning</title>
+<style>
+/* ==========================================================================
+   Deep Learning with Neural Networks — the shared look of every chapter.
+   Palette and box language are the course house style; the typography is its
+   screen equivalent (Source Serif for the argument, IBM Plex for the
+   instruments). Every color is a token so both themes come from one set.
+   ========================================================================== */
+
+:root {
+  /* ground + ink */
+  --paper:      #FBF9F5;
+  --surface:    #FFFFFF;
+  --bench:      #F3F1EC;
+  --ink:        #14323B;
+  --ink-2:      #33525C;
+  --muted:      #5C6B70;
+  --rule:       #D9E0DE;
+  --grid:       #B9C6C4;
+  --grid-faint: #E8EDEB;
+  /* accents (the course palette) */
+  --petrol:     #2B8A94;
+  --petrold:    #1E6E78;
+  --amber:      #B8821F;
+  --plum:       #6E4B6E;
+  --rose:       #B0506A;
+  --slate:      #5C6B70;
+  /* box tints */
+  --tint-intuition: #E6F1F1;
+  --tint-key:       #FBF1DC;
+  --tint-deep:      #F0EAF0;
+  --tint-example:   #EDEFEC;
+  --tint-pitfall:   #FAEAEE;
+  --tint-code:      #FFFFFF;
+  /* probability field: petrol → neutral → rose */
+  --field-lo:  #2B8A94;
+  --field-mid: #F3F1EC;
+  --field-hi:  #B0506A;
+  /* status */
+  --good: #1E6E78;
+  --warn: #B8821F;
+  --bad:  #B0506A;
+
+  --wide: min(1000px, calc(100vw - 3rem));
+  --col: 40rem;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:      #0D1A1E;
+    --surface:    #122327;
+    --bench:      #16292E;
+    --ink:        #E7EFEC;
+    --ink-2:      #C0D2D1;
+    --muted:      #93A7AB;
+    --rule:       #263C41;
+    --grid:       #355056;
+    --grid-faint: #1B3036;
+    --petrol:     #57B7C0;
+    --petrold:    #7FCDD3;
+    --amber:      #DFAE55;
+    --plum:       #B695B6;
+    --rose:       #E08FA4;
+    --slate:      #93A7AB;
+    --tint-intuition: #102E33;
+    --tint-key:       #2B2415;
+    --tint-deep:      #221C26;
+    --tint-example:   #17262A;
+    --tint-pitfall:   #2B1920;
+    --tint-code:      #0E1F23;
+    --field-lo:  #1E6E78;
+    --field-mid: #16292E;
+    --field-hi:  #A34A62;
+    --good: #7FCDD3;
+    --warn: #DFAE55;
+    --bad:  #E08FA4;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper:      #0D1A1E;
+  --surface:    #122327;
+  --bench:      #16292E;
+  --ink:        #E7EFEC;
+  --ink-2:      #C0D2D1;
+  --muted:      #93A7AB;
+  --rule:       #263C41;
+  --grid:       #355056;
+  --grid-faint: #1B3036;
+  --petrol:     #57B7C0;
+  --petrold:    #7FCDD3;
+  --amber:      #DFAE55;
+  --plum:       #B695B6;
+  --rose:       #E08FA4;
+  --slate:      #93A7AB;
+  --tint-intuition: #102E33;
+  --tint-key:       #2B2415;
+  --tint-deep:      #221C26;
+  --tint-example:   #17262A;
+  --tint-pitfall:   #2B1920;
+  --tint-code:      #0E1F23;
+  --field-lo:  #1E6E78;
+  --field-mid: #16292E;
+  --field-hi:  #A34A62;
+  --good: #7FCDD3;
+  --warn: #DFAE55;
+  --bad:  #E08FA4;
+  color-scheme: dark;
+}
+
+/* ----------------------------------------------------------------- base -- */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Source Serif 4", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  font-size: 17.5px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a { color: var(--petrold); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--petrol); outline-offset: 2px; border-radius: 2px;
+}
+
+.page {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 0 2.5rem;
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 6rem;
+}
+main { min-width: 0; width: 100%; max-width: var(--col); margin: 0 auto; }
+
+/* ----------------------------------------------------------------- rail -- */
+.rail { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; padding: 3.2rem 0 2rem; }
+.rail-title {
+  font: 600 11px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+  margin: 0 0 .9rem;
+}
+.rail ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .1rem; }
+.rail a {
+  display: grid; grid-template-columns: 1.4rem 1fr; gap: .35rem;
+  font: 400 13.5px/1.35 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--muted); text-decoration: none; padding: .32rem .5rem .32rem 0;
+  border-left: 2px solid transparent; padding-left: .6rem;
+}
+.rail a:hover { color: var(--ink); }
+.rail a .n { color: var(--petrol); font-variant-numeric: tabular-nums; }
+.rail a.on { color: var(--ink); border-left-color: var(--petrol); font-weight: 500; }
+.rail a.pending, .toc-mobile a.pending { color: var(--muted); opacity: .45; cursor: default; }
+.rail a.pending::after {
+  content: "soon"; grid-column: 2; font-size: 9.5px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--amber); opacity: .8;
+}
+.xref-soon { color: var(--muted); border-bottom: 1px dotted var(--rule); cursor: help; }
+.rail-foot { margin-top: 1.4rem; padding-left: .6rem; }
+.rail-foot a { padding: .2rem 0; }
+
+.themebtn {
+  margin-top: 1rem; margin-left: .6rem;
+  font: 500 11.5px/1 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .06em; text-transform: uppercase;
+  background: transparent; color: var(--muted);
+  border: 1px solid var(--rule); border-radius: 999px;
+  padding: .45rem .75rem; cursor: pointer;
+}
+.themebtn:hover { color: var(--ink); border-color: var(--petrol); }
+
+/* ------------------------------------------------------------ masthead -- */
+.masthead { padding: 3.2rem 0 0; }
+.eyebrow {
+  font: 600 11px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--petrol);
+}
+.masthead .rule { height: 1.5px; background: var(--petrol); margin: .7rem 0 1.4rem; }
+.masthead h1 {
+  font: 600 clamp(1.9rem, 4.4vw, 2.6rem)/1.15 "IBM Plex Sans", system-ui, sans-serif;
+  margin: 0 0 .6rem; letter-spacing: -.015em; text-wrap: balance;
+}
+.masthead h1 span { display: block; color: var(--ink-2); font-weight: 400; font-size: .72em; margin-top: .3rem; }
+.masthead .dek { color: var(--muted); font-size: 1.05rem; margin: 0 0 1.2rem; max-width: 34rem; }
+.masthead .by { font: 400 14px/1.5 "IBM Plex Sans", system-ui, sans-serif; color: var(--ink-2); }
+.masthead .by em { color: var(--muted); font-style: normal; display: block; font-size: 13px; }
+
+.howto {
+  margin: 2rem 0 2.6rem; padding: 1.2rem 1.3rem;
+  background: var(--tint-intuition); border: 1px solid color-mix(in srgb, var(--petrol) 30%, transparent);
+  border-radius: 3px;
+}
+.howto h2 {
+  font: 600 11px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--petrold); margin: 0 0 .7rem;
+}
+.howto p { margin: 0 0 .7rem; font-size: .96rem; }
+.howto ul { list-style: none; margin: .2rem 0 0; padding: 0; display: grid; gap: .3rem; font-size: .94rem; }
+.howto li { display: grid; grid-template-columns: 1.4rem 1fr; }
+.howto .k { font-weight: 600; }
+
+/* -------------------------------------------------------------- prose --- */
+.prose { margin-top: 2.4rem; }
+.prose p { margin: 0 0 1.05rem; }
+.sec-h {
+  font: 600 1.42rem/1.25 "IBM Plex Sans", system-ui, sans-serif;
+  margin: 3.4rem 0 1.1rem; padding-bottom: .5rem;
+  border-bottom: 1.5px solid var(--petrol);
+  display: flex; align-items: baseline; gap: .7rem; text-wrap: balance;
+}
+.sec-h .secnum {
+  font-size: .72em; font-variant-numeric: tabular-nums;
+  background: var(--petrold); color: var(--paper);
+  padding: .12em .5em; border-radius: 2px; flex: none;
+}
+.sub-h {
+  font: 600 1.06rem/1.3 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--petrold); margin: 2rem 0 .7rem;
+}
+.par-h {
+  font: 600 .96rem/1.3 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--plum); margin: 1.5rem 0 .5rem;
+}
+.xref { font-variant-numeric: tabular-nums; }
+code {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .88em; background: var(--tint-example); padding: .1em .32em; border-radius: 2px;
+}
+
+/* --------------------------------------------------------------- boxes -- */
+.box { margin: 1.5rem 0; border-radius: 3px; padding: .95rem 1.15rem; }
+.box-head { display: flex; align-items: center; gap: .5rem; margin-bottom: .5rem; }
+.box-icon { font-size: .85rem; }
+.box-title {
+  font: 600 10.5px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .12em; text-transform: uppercase;
+}
+.box-body > p:last-child { margin-bottom: 0; }
+.box-body p { font-size: .97rem; }
+
+.box-intuition { background: var(--tint-intuition); border-left: 3px solid var(--petrol); }
+.box-intuition .box-icon, .box-intuition .box-title { color: var(--petrold); }
+.box-key { background: var(--tint-key); border: 1px solid var(--amber); }
+.box-key .box-icon, .box-key .box-title { color: var(--amber); }
+.box-example { background: var(--tint-example); border-left: 3px solid var(--slate); }
+.box-example .box-icon, .box-example .box-title { color: var(--slate); }
+.box-pitfall { background: var(--tint-pitfall); border-left: 3px solid var(--rose); }
+.box-pitfall .box-icon, .box-pitfall .box-title { color: var(--rose); }
+.box-code { background: var(--tint-code); border: 1px solid var(--ink); }
+.box-code .box-icon, .box-code .box-title { color: var(--ink); }
+.box-code .box-body { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .84rem; line-height: 1.75; }
+.box-code .ind { display: inline-block; width: 1.6em; }
+.box-code .cmt { color: var(--muted); font-style: italic; }
+
+/* lists carried over from the LaTeX source */
+.tex-list { margin: .2rem 0 1rem; padding-left: 1.25rem; }
+.tex-list li { margin: 0 0 .4rem; }
+.box-body .tex-list { margin-bottom: .2rem; font-size: .97rem; }
+
+details.box-deep { background: var(--tint-deep); border-left: 3px solid var(--plum); padding: 0; }
+details.box-deep summary {
+  display: flex; align-items: center; gap: .5rem; cursor: pointer;
+  padding: .8rem 1.15rem; list-style: none;
+}
+details.box-deep summary::-webkit-details-marker { display: none; }
+details.box-deep summary::after {
+  content: "+"; margin-left: auto; color: var(--plum);
+  font: 400 1.1rem/1 "IBM Plex Sans", system-ui, sans-serif;
+}
+details.box-deep[open] summary::after { content: "–"; }
+details.box-deep summary .box-icon, details.box-deep summary .box-title { color: var(--plum); }
+details.box-deep .box-hint {
+  font: 400 11.5px/1 "IBM Plex Sans", system-ui, sans-serif; color: var(--muted);
+  font-style: italic;
+}
+details.box-deep[open] .box-hint { display: none; }
+details.box-deep .box-body { padding: 0 1.15rem 1rem; }
+
+/* --------------------------------------------------------------- panel -- */
+.panel {
+  width: var(--wide);
+  margin: 2.2rem 0 2.4rem calc((100% - var(--wide)) / 2);
+}
+.panel figcaption {
+  font: 400 13.5px/1.55 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--ink-2); margin-top: .7rem; max-width: 46rem;
+}
+.panel figcaption .figlab { font-weight: 600; color: var(--petrold); }
+.panel-pending { display: none; }
+
+.bench {
+  background: var(--bench);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--petrol);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.bench-head {
+  display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap;
+  padding: .8rem 1.1rem .1rem;
+}
+.bench-title { font: 600 .98rem/1.3 "IBM Plex Sans", system-ui, sans-serif; margin: 0; }
+.bench-note {
+  font: 400 12px/1.4 "IBM Plex Sans", system-ui, sans-serif; color: var(--muted);
+  font-style: italic; margin-left: auto;
+}
+.bench-body { display: grid; grid-template-columns: minmax(0, 1fr) 15.5rem; gap: 0; align-items: stretch; }
+.stage { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem 1rem; padding: .8rem 1rem; min-width: 0; }
+.stage-3 { grid-template-columns: 1.15fr 1fr 1fr; }
+.stage-1 { grid-template-columns: 1fr; }
+.stage-1 canvas { max-height: 380px; }
+.cv-wrap { position: relative; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+.cv-wrap canvas { width: 100%; flex: 1 1 auto; min-height: 230px; max-height: 330px; display: block; touch-action: none; }
+
+.cv-cap {
+  font: 500 10.5px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+  margin-bottom: .1rem;
+}
+
+.controls {
+  border-left: 1px solid var(--rule);
+  padding: .9rem 1rem; display: flex; flex-direction: column; gap: .75rem;
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+.ctl { display: flex; flex-direction: column; gap: .3rem; }
+.ctl-label { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.ctl-name {
+  font: 500 12px/1.3 "IBM Plex Sans", system-ui, sans-serif; color: var(--ink-2);
+}
+.ctl-value {
+  font: 500 12px/1.3 "IBM Plex Mono", ui-monospace, monospace; color: var(--petrold);
+  font-variant-numeric: tabular-nums;
+}
+.ctl-track { position: relative; padding-bottom: .1rem; }
+.ctl-marks { position: relative; height: .9rem; }
+.ctl-mark {
+  position: absolute; top: 0; transform: translateX(-50%);
+  font: 500 9.5px/1 "IBM Plex Sans", system-ui, sans-serif; color: var(--amber);
+  white-space: nowrap;
+}
+.ctl-mark::before {
+  content: ""; position: absolute; left: 50%; top: -.55rem; width: 1px; height: .4rem;
+  background: var(--amber);
+}
+
+input[type="range"] {
+  -webkit-appearance: none; appearance: none; width: 100%; background: transparent; margin: 0;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 3px; background: var(--rule); border-radius: 2px;
+}
+input[type="range"]::-moz-range-track { height: 3px; background: var(--rule); border-radius: 2px; }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 15px; height: 15px; margin-top: -6px; border-radius: 50%;
+  background: var(--petrold); border: 2px solid var(--surface); cursor: grab;
+  box-shadow: 0 1px 2px rgba(0,0,0,.25);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 13px; height: 13px; border-radius: 50%;
+  background: var(--petrold); border: 2px solid var(--surface); cursor: grab;
+}
+
+.seg { display: flex; border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; }
+.seg-btn {
+  flex: 1; padding: .35rem .4rem; border: 0; background: transparent; cursor: pointer;
+  font: 500 11.5px/1.3 "IBM Plex Sans", system-ui, sans-serif; color: var(--muted);
+}
+.seg-btn.on { background: var(--petrold); color: var(--paper); }
+.ctl-toggle { gap: .35rem; }
+
+.ctl-buttons { flex-direction: row; flex-wrap: wrap; gap: .35rem; }
+.btn {
+  font: 500 11.5px/1.3 "IBM Plex Sans", system-ui, sans-serif;
+  padding: .38rem .6rem; border: 1px solid var(--rule); background: var(--surface);
+  color: var(--ink-2); border-radius: 3px; cursor: pointer;
+}
+.btn:hover { border-color: var(--petrol); color: var(--ink); }
+.btn-primary { background: var(--petrold); border-color: var(--petrold); color: var(--paper); }
+.btn-primary:hover { color: var(--paper); filter: brightness(1.08); }
+.ctl-check { flex-direction: row; align-items: center; gap: .45rem; }
+.ctl-check input { accent-color: var(--petrold); }
+.ctl-hint {
+  margin: auto 0 0; padding-top: .6rem; border-top: 1px dashed var(--rule);
+  font: 400 11.5px/1.55 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--muted);
+}
+.ctl-hint::first-line { font-weight: 500; }
+
+.bench-legend {
+  display: flex; flex-wrap: wrap; gap: .15rem 1.15rem;
+  padding: .45rem 1rem .5rem; border-top: 1px dashed var(--rule);
+  font: 400 12px/1.7 "IBM Plex Sans", system-ui, sans-serif; color: var(--ink-2);
+  background: var(--bench);
+}
+.bench-legend .lg { display: inline-flex; align-items: center; gap: .4rem; }
+.bench-legend .lg-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.bench-legend .lg-ring { width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+  border: 1.5px solid; background: transparent; }
+.bench-legend .lg-line { width: 15px; height: 2.4px; border-radius: 2px; display: inline-block; }
+.bench-legend .lg-dash { width: 15px; height: 0; display: inline-block;
+  border-top: 2px dashed; }
+.bench-legend .lg-band { width: 15px; height: 9px; border-radius: 2px; display: inline-block;
+  opacity: .45; }
+
+.readout {
+  display: flex; flex-wrap: wrap; gap: 0 1.2rem;
+  padding: .55rem 1.1rem; border-top: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  font: 400 12px/1.9 "IBM Plex Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.ro-k { color: var(--muted); }
+.ro-v { color: var(--ink); margin-left: .4em; }
+.ro.dim .ro-v { color: var(--muted); }
+.ro.live .ro-v { color: var(--petrold); }
+.ro.good .ro-v { color: var(--good); }
+.ro.warn .ro-v { color: var(--warn); }
+.ro.bad .ro-v { color: var(--bad); }
+
+.codeline {
+  padding: .5rem 1.1rem .6rem; border-top: 1px solid var(--rule);
+  font: 400 12px/1.6 "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--ink-2); background: var(--tint-code);
+  display: flex; gap: 1rem; flex-wrap: wrap;
+}
+.code-py { white-space: pre; }
+.code-cmt { color: var(--muted); font-style: italic; }
+
+/* ------------------------------------------------------------- codelab -- */
+.codelab {
+  margin: 1.7rem 0;
+  background: var(--tint-code);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--ink);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.codelab-head {
+  display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap;
+  padding: .6rem .9rem .2rem;
+}
+.codelab-head .eyebrow { color: var(--ink-2); }
+.codelab-note {
+  font: 400 11.5px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--muted); font-style: italic; margin-left: auto;
+}
+.codelab-body {
+  margin: 0; padding: .5rem .9rem .9rem;
+  font: 400 13px/1.85 "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--ink-2);
+  overflow-x: auto; white-space: pre;
+}
+.codelab-body .c-kw  { color: var(--plum); }
+.codelab-body .c-str { color: var(--petrold); }
+.codelab-body .c-num { color: var(--amber); }
+.codelab-body .c-cmt { color: var(--muted); font-style: italic; }
+
+.codenum {
+  font: 500 13px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--paper); background: var(--petrold);
+  border: 0; border-radius: 3px; padding: 0 .3em;
+  text-align: center; cursor: text;
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, black 18%, transparent);
+}
+.codenum:hover { filter: brightness(1.12); }
+.codenum:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
+.codenum-word { background: var(--plum); }
+
+/* --------------------------------------------------------------- misc --- */
+.eq { margin: 1rem 0; overflow-x: auto; overflow-y: hidden; }
+mjx-container { max-width: 100%; }
+mjx-container[display="true"] {
+  overflow-x: auto; overflow-y: hidden;
+  min-width: 0 !important;              /* MathJax sets one inline for the tag column */
+  margin: 1rem 0 !important; padding-block: 2px;
+}
+mjx-container[display="true"] > svg { max-width: none; }
+
+.endnote {
+  margin: 4rem 0 0; padding: 1.1rem 1.2rem; border: 1px dashed var(--rule);
+  border-radius: 3px; color: var(--muted); font-size: .95rem;
+}
+.endnote strong { color: var(--ink); }
+
+.toc-mobile { display: none; }
+
+@media (max-width: 1180px) {
+  .page { grid-template-columns: minmax(0, 1fr); }
+  .rail { display: none; }
+  .toc-mobile { display: block; margin: 1.5rem 0 0; }
+  .toc-mobile summary { font: 600 11px/1.4 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); cursor: pointer; }
+  .toc-mobile ol { list-style: none; padding: .6rem 0 0; margin: 0; display: grid; gap: .25rem; }
+  .toc-mobile a { font: 400 14px/1.4 "IBM Plex Sans", system-ui, sans-serif; color: var(--ink-2); text-decoration: none; }
+}
+@media (max-width: 900px) {
+  .bench-body { grid-template-columns: minmax(0, 1fr); }
+  .controls { border-left: 0; border-top: 1px solid var(--rule); }
+  .ctl { max-width: 26rem; }
+}
+@media (max-width: 900px) {
+  .stage-3 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 620px) {
+  body { font-size: 16.5px; }
+  .stage, .stage-3 { grid-template-columns: minmax(0, 1fr); }
+  .codelab-body { font-size: 12px; }
+  .page { padding: 0 1rem 4rem; }
+  :root { --wide: calc(100vw - 2rem); }
+}
+
+@media print {
+  .rail, .controls, .themebtn { display: none; }
+  .bench { break-inside: avoid; }
+}
+
+/* ==========================================================================
+   Site chrome: the bar that sits on top of every chapter, and the hub page.
+   Uses the same tokens as style.css — nothing new is invented here.
+   ========================================================================== */
+
+/* ---- the bar on every chapter ---- */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; gap: .55rem;
+  padding: .5rem max(1.2rem, calc((100vw - var(--wide)) / 2));
+  background: color-mix(in srgb, var(--paper) 96%, transparent);
+  backdrop-filter: saturate(1.2) blur(8px);
+  border-bottom: 1px solid var(--rule);
+  font: 400 13px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--muted);
+}
+.topbar a { color: var(--ink-2); text-decoration: none; }
+.topbar a:hover { color: var(--petrold); }
+.tb-home { font-weight: 600; letter-spacing: .01em; white-space: nowrap; }
+.tb-sep { color: var(--rule); }
+.tb-ch { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tb-ch b { color: var(--ink-2); font-weight: 500; }
+.tb-nav { margin-left: auto; display: flex; align-items: center; gap: .1rem; flex: none; }
+.tb-nav a, .tb-nav span {
+  padding: .2rem .5rem; border-radius: 3px; white-space: nowrap;
+  border: 1px solid transparent;
+}
+.tb-nav a:hover { border-color: var(--rule); background: var(--surface); }
+.tb-nav .off { color: var(--muted); opacity: .4; }
+@media (max-width: 700px) {
+  .tb-ch { display: none; }
+  .tb-sep { display: none; }
+}
+/* the rail sits under the bar rather than behind it */
+.page { padding-top: 0; }
+.rail { top: 2.6rem; height: calc(100vh - 2.6rem); }
+
+/* ---- the hub ---- */
+.hub { max-width: var(--wide); margin: 0 auto; padding: 0 1.2rem 5rem; }
+.hub-head { padding: 4rem 0 0; max-width: 47rem; }
+.hub-head .eyebrow {
+  font: 500 12px/1 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--petrol); margin: 0;
+}
+.hub-head .rule { height: 1.5px; background: var(--petrol); margin: .7rem 0 1.4rem; }
+.hub-head h1 {
+  font: 600 clamp(2.1rem, 5vw, 3rem)/1.08 "Source Serif 4", Georgia, serif;
+  color: var(--ink); margin: 0 0 .5rem; letter-spacing: -.015em;
+}
+.hub-head .dek { color: var(--ink-2); font-size: 1.08rem; margin: 0 0 .8rem; }
+.hub-head .dek2 { color: var(--muted); font-size: .98rem; margin: 0 0 1.2rem; }
+.hub-head .by { font: 400 14px/1.6 "IBM Plex Sans", system-ui, sans-serif; color: var(--muted); }
+.hub-head .by b { color: var(--ink-2); font-weight: 500; }
+
+.hub h2.hub-h {
+  font: 600 .78rem/1 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--muted);
+  margin: 3.2rem 0 1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--rule);
+}
+
+.chlist { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.chcard {
+  display: grid; grid-template-columns: 3.2rem 1fr; align-items: baseline;
+  gap: 0 1rem; padding: 1rem 1.2rem; border: 1px solid var(--rule); border-radius: 4px;
+  background: var(--surface); text-decoration: none; color: inherit;
+  transition: border-color .15s, transform .15s;
+}
+a.chcard:hover { border-color: var(--petrol); transform: translateY(-1px); }
+.chcard .num {
+  grid-column: 1; grid-row: 1 / span 3;
+  font: 600 1.55rem/1 "Source Serif 4", Georgia, serif; color: var(--petrol);
+  font-variant-numeric: tabular-nums;
+}
+.chcard .t { grid-column: 2; grid-row: 1;
+  font: 600 1.06rem/1.3 "Source Serif 4", Georgia, serif; color: var(--ink); margin: 0; }
+.chcard .t em { font-style: normal; font-weight: 400; color: var(--ink-2); }
+.chcard .b { grid-column: 2; grid-row: 2; color: var(--ink-2); font-size: .93rem;
+  margin: .35rem 0 0; max-width: 46rem; }
+.chcard .s { grid-column: 2; grid-row: 3; margin: .5rem 0 0;
+  font: 400 12px/1.6 "IBM Plex Sans", system-ui, sans-serif; color: var(--muted); }
+.chcard.soon { background: transparent; border-style: dashed; }
+.chcard.soon .num, .chcard.soon .t { color: var(--muted); }
+.chcard.soon .s { font-style: italic; }
+@media (max-width: 640px) {
+  .chcard { grid-template-columns: 2.2rem 1fr; }
+  .chcard .t, .chcard .b, .chcard .s { grid-column: 2; }
+}
+
+.hub-foot { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--rule);
+  color: var(--muted); font-size: .9rem; max-width: 40rem; }
+.hub-foot p { margin: 0 0 .6rem; }
+.hub .themebtn { position: fixed; right: 1rem; bottom: 1rem; background: var(--surface); }
+
+
+/* phones: the topbar is the only thing that does not fit at 390px */
+@media (max-width: 640px) {
+  .topbar { flex-wrap: wrap; row-gap: .2rem; }
+  .tb-sep, .tb-ch { display: none; }
+  .tb-nav { margin-left: auto; }
+}
+
+/* margin note: floated into the text column, the prose wraps around it */
+aside.recall {
+  float: right; clear: right; width: min(250px, 42%); margin: .15rem 0 .7rem 1.3rem;
+  background: var(--tint-key, #FBF1DC); border-left: 3px solid var(--amber, #B8821F);
+  border-radius: 3px; padding: .6rem .75rem; font-size: 13.5px; line-height: 1.5;
+  color: var(--ink);
+}
+aside.recall b {
+  display: block; margin-bottom: .3rem; color: var(--amber, #B8821F);
+  font: 600 10.5px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .09em; text-transform: uppercase;
+}
+@media (max-width: 720px) { aside.recall { float: none; width: auto; margin: .8rem 0; } }
+.ctl-hint.ctl-try { color: var(--ink); border-top: 1px dashed var(--rule);
+  padding-top: .5rem; margin-top: .55rem; }
+span.sans { font: 500 13px/1.5 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .01em; }
+/* pseudocode inside a code box: an indent, and a right-aligned side comment */
+.pcind { display: inline-block; width: 1.6em; }
+.pcfill { display: inline-block; width: 1.4em; }
+.box-code .box-body p { text-indent: 0; }
+</style>
+<style id="theme-uc3m">
+/* ==========================================================================
+   Theme (2026-11): white page, Carlito, a palette of UC3M-like blues and
+   grays for the page itself. The data colors of the figures (--petrol,
+   --amber, --plum, --rose) are unchanged, so the drawings match the PDF.
+   ========================================================================== */
+:root {
+  --paper: #FFFFFF; --surface: #FFFFFF; --bench: #F5F7FA;
+  --ink: #1B2230; --ink-2: #384152; --muted: #636B78;
+  --rule: #D6DBE3; --grid: #BCC4CF; --grid-faint: #E9ECF1;
+  --navy: #0B2A6F; --blue: #1F4FA0; --blue-2: #3A6CC0; --sky: #EAF0F9; --gray-t: #F2F4F7;
+  --red: #A8322D; --red-t: #FBEFEE;
+  --tint-key: #EEF3FB; --tint-deep: #F3F4F7; --tint-pitfall: #FBEFEE; --tint-example: #F2F4F7;
+  --tint-intuition: #EEF3FB; --tint-code: #FFFFFF;
+  --col: 48rem; --wide: var(--col);
+  --sans: "Carlito", "Calibri", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #11151C; --surface: #161B24; --bench: #1A202B;
+  --ink: #E6E9EF; --ink-2: #C5CBD6; --muted: #949CAA;
+  --rule: #2B3342; --grid: #3A4456; --grid-faint: #222A36;
+  --navy: #9DB8F0; --blue: #8AAAE8; --blue-2: #6F93DD; --sky: #18233A; --gray-t: #1C222D;
+  --red: #E58C86; --red-t: #2A1A1C;
+  --tint-key: #18233A; --tint-deep: #1C222D; --tint-pitfall: #2A1A1C; --tint-example: #1C222D;
+  --tint-intuition: #18233A; --tint-code: #141922;
+} }
+:root[data-theme="dark"] {
+  --paper: #11151C; --surface: #161B24; --bench: #1A202B;
+  --ink: #E6E9EF; --ink-2: #C5CBD6; --muted: #949CAA;
+  --rule: #2B3342; --grid: #3A4456; --grid-faint: #222A36;
+  --navy: #9DB8F0; --blue: #8AAAE8; --blue-2: #6F93DD; --sky: #18233A; --gray-t: #1C222D;
+  --red: #E58C86; --red-t: #2A1A1C;
+  --tint-key: #18233A; --tint-deep: #1C222D; --tint-pitfall: #2A1A1C; --tint-example: #1C222D;
+  --tint-intuition: #18233A; --tint-code: #141922;
+}
+
+/* ---- type ---- */
+body { font-family: var(--sans); font-size: 16.5px; line-height: 1.45; background: var(--paper); }
+.prose p, .box-body p, .howto p, .prose li { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.prose p { margin: 0 0 .75rem; }
+a { color: var(--blue); }
+.topbar, .rail-title, .rail a, .themebtn, .eyebrow, .masthead .by, .howto h2, .sec-h, .sub-h, .par-h,
+.box-title, .bench-title, .bench-note, .cv-cap, .ctl-name, .seg-btn, .btn, .ctl-hint, .bench-legend,
+.panel figcaption, .codelab-note, .toc-mobile summary, .toc-mobile a, aside.recall b, span.sans,
+.chcard .s, .hub-head .by, .hub h2.hub-h, .hub-head .eyebrow, .ctl-mark, .rail a.pending::after {
+  font-family: var(--sans);
+}
+
+/* ---- layout: one column for text and figures ---- */
+.page { grid-template-columns: 13rem minmax(0, 1fr); gap: 0 2.2rem; max-width: 68rem; }
+.panel { width: 100%; margin: 1.4rem 0 1.6rem; }
+.panel figcaption { font-size: 14.5px; line-height: 1.45; max-width: none; text-align: justify; hyphens: auto; color: var(--ink-2); }
+.panel figcaption .figlab { color: var(--navy); }
+
+/* ---- page header: small ---- */
+.masthead { padding: 1.8rem 0 0; }
+.masthead .eyebrow { font-size: 11.5px; color: var(--blue); }
+.masthead .rule { height: 1px; background: var(--navy); margin: .45rem 0 .9rem; }
+.masthead h1 { font: 700 1.85rem/1.15 var(--sans); color: var(--navy); letter-spacing: 0; margin: 0 0 .35rem; }
+.masthead .by { font-size: 14.5px; }
+.masthead .by em { font-size: 13.5px; }
+.howto { margin: 1.2rem 0 1.4rem; padding: .8rem 1rem; background: var(--gray-t); border: 0; border-left: 3px solid var(--navy); border-radius: 2px; }
+.howto h2 { color: var(--navy); font-size: 11.5px; margin-bottom: .4rem; }
+.howto p { font-size: 15.5px; margin-bottom: 0; }
+
+/* ---- headings ---- */
+.prose { margin-top: 1.2rem; }
+.sec-h { font: 700 1.3rem/1.25 var(--sans); color: var(--navy); margin: 2.2rem 0 .7rem; padding-bottom: .3rem; border-bottom: 1px solid var(--navy); }
+.sec-h .secnum { background: var(--navy); color: #FFFFFF; font-size: .8em; padding: .05em .45em; }
+:root[data-theme="dark"] .sec-h .secnum { color: var(--paper); }
+.sub-h { font: 700 1.05rem/1.3 var(--sans); color: var(--blue); margin: 1.4rem 0 .45rem; }
+.par-h { font: 700 .98rem/1.3 var(--sans); color: var(--ink); margin: 1rem 0 .3rem; }
+
+/* ---- rail and top bar ---- */
+.rail { padding-top: 2rem; }
+.rail a { font-size: 14px; padding-top: .22rem; padding-bottom: .22rem; }
+.rail a .n { color: var(--blue); }
+.rail a.on { border-left-color: var(--navy); }
+.topbar { font-size: 13.5px; background: color-mix(in srgb, var(--paper) 96%, transparent); padding-left: max(1.2rem, calc((100vw - 68rem) / 2 + 1.5rem)); padding-right: max(1.2rem, calc((100vw - 68rem) / 2 + 1.5rem)); }
+.tb-home { color: var(--navy) !important; }
+.themebtn:hover { border-color: var(--blue); }
+
+/* ---- boxes ---- */
+.box { margin: 1.1rem 0; padding: .75rem .95rem; border-radius: 2px; }
+.box-body p { font-size: 15.5px; }
+.box-key { background: var(--tint-key); border: 1px solid var(--blue); border-left: 3px solid var(--navy); }
+.box-key .box-icon, .box-key .box-title { color: var(--navy); }
+details.box-deep { background: var(--tint-deep); border-left: 3px solid #6B7486; }
+details.box-deep summary .box-icon, details.box-deep summary .box-title, details.box-deep summary::after { color: var(--ink-2); }
+.box-pitfall { background: var(--tint-pitfall); border-left: 3px solid var(--red); }
+.box-pitfall .box-icon, .box-pitfall .box-title { color: var(--red); }
+.box-intuition { background: var(--tint-intuition); border-left-color: var(--blue); }
+.box-code { border: 1px solid var(--ink-2); }
+.box-body { overflow-x: auto; overflow-y: hidden; }
+/* algorithms and listings: the text of the steps is prose, not code, and is not justified */
+.box-code .box-body { font-family: var(--sans); font-size: 15.5px; line-height: 1.45; }
+.box-code .box-body p, .box-code .box-body li { text-align: left; hyphens: manual; }
+.box-body .boxlist, .box-body .tex-list, .box-body ol, .box-body ul { margin: .3rem 0 .4rem; padding-left: 1.5rem; }
+.box-body li { margin: .2rem 0; }
+/* a reminder of an earlier definition: a short note after the paragraph that uses it */
+aside.recall { float: none; clear: none; width: auto; margin: -.2rem 0 .9rem; padding: .45rem .8rem;
+  background: var(--gray-t); border-left: 3px solid var(--blue); border-radius: 2px; font-size: 14.5px; line-height: 1.45; }
+aside.recall b { display: inline; margin: 0 .5rem 0 0; color: var(--navy); }
+
+/* ---- equations never leave their box ---- */
+.prose, .box-body, .panel figcaption { min-width: 0; }
+mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; margin: .7rem 0 !important; }
+mjx-container:not([display="true"]) { max-width: 100%; }
+
+/* ---- figures: one frame for all of them ---- */
+.bench { background: var(--bench); border: 1px solid var(--rule); border-top: 2px solid var(--navy); border-radius: 2px; }
+.bench-head { padding: .55rem .85rem .05rem; }
+.bench .eyebrow { color: var(--navy); }
+.bench-title { font: 700 .98rem/1.3 var(--sans); }
+.bench-note { font-size: 12.5px; }
+.bench-body { grid-template-columns: minmax(0, 1fr); }
+.stage { padding: .6rem .85rem; }
+.controls { border-left: 0; border-top: 1px solid var(--rule); padding: .6rem .85rem .7rem;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); gap: .55rem 1.2rem; align-items: start; background: var(--surface); }
+.controls .ctl-hint { grid-column: 1 / -1; margin: 0; padding-top: .45rem; font-size: 13px; }
+.controls .ctl-buttons { align-self: end; }
+.ctl { max-width: none; }
+.ctl-name, .seg-btn, .btn { font-size: 13px; }
+.ctl-value, .ctl-name i { color: var(--blue); }
+.seg-btn.on, .btn-primary { background: var(--navy); border-color: var(--navy); color: #FFFFFF; }
+:root[data-theme="dark"] .seg-btn.on, :root[data-theme="dark"] .btn-primary { color: var(--paper); }
+input[type="range"]::-webkit-slider-thumb { background: var(--navy); }
+input[type="range"]::-moz-range-thumb { background: var(--navy); }
+.cv-cap { font-size: 11px; }
+.readout { padding: .4rem .85rem; font-size: 12px; background: var(--surface); }
+.codelab { border-left-color: var(--navy); }
+.codenum { background: var(--blue); }
+
+/* a figure without controls: the printed drawing inside the same frame */
+.bench-static .stage-static { padding: .6rem .85rem .75rem; }
+.panel .bench-static img.static-fig { display: block; width: 100%; max-width: 100%; margin: 0; padding: 6px;
+  background: #FFFFFF; border-radius: 2px; }
+
+/* parts of a frame that a figure does not use */
+.controls:empty, .readout:empty, .codeline:empty { display: none; }
+.cv-wrap.cv-square-sm canvas { aspect-ratio: 1 / 1; height: auto; min-height: 0; max-height: none; }
+
+/* tables and code */
+table.numtab { font-size: 14.5px; }
+pre.codeblock { font-size: 12.5px; line-height: 1.5; }
+
+@media (max-width: 1100px) {
+  .page { grid-template-columns: minmax(0, 1fr); }
+  .rail { display: none; }
+  .toc-mobile { display: block; margin: 1rem 0 0; }
+}
+@media (max-width: 620px) {
+  body { font-size: 16px; }
+  .prose p, .box-body p, .panel figcaption { text-align: left; }
+  .controls { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* the hub page */
+.hub { max-width: 60rem; }
+.hub-head h1 { font: 700 clamp(1.8rem, 4vw, 2.3rem)/1.1 var(--sans); color: var(--navy); }
+.hub-head .rule { background: var(--navy); }
+.hub-head .eyebrow { color: var(--blue); }
+.chcard .num { font: 700 1.45rem/1 var(--sans); color: var(--navy); }
+.chcard .t { font: 700 1.05rem/1.3 var(--sans); }
+a.chcard:hover { border-color: var(--blue); }
+
+.cv-wrap.cv-square { max-width: 470px; margin-inline: auto; width: 100%; }
+.cv-wrap.cv-square canvas { aspect-ratio: 1 / 1; max-height: 430px; }
+.boxlist { margin: .4rem 0 .2rem 1.1rem; padding: 0; }
+.boxlist li { margin: .25rem 0; }
+pre.codeblock {
+  font: 400 12.5px/1.55 "IBM Plex Mono", ui-monospace, monospace;
+  background: var(--tint-code); border: 1px solid var(--rule); border-radius: 4px;
+  padding: .7rem .85rem; overflow-x: auto; margin: .6rem 0; color: var(--ink);
+}
+.tablewrap { overflow-x: auto; margin: .6rem 0; }
+p code, li code { overflow-wrap: anywhere; }
+table.numtab { border-collapse: collapse; font-size: 14px; width: 100%; }
+table.numtab th, table.numtab td { padding: .38rem .55rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+table.numtab thead th { color: var(--muted); font: 600 11px/1.4 "Carlito", "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .08em; text-transform: uppercase; }
+/* the kernel editor of the filter figure */
+.ctl.k3 { display: grid; gap: .35rem; }
+.k3-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; max-width: 12rem; }
+.k3-in { width: 100%; box-sizing: border-box; font: 500 12.5px/1.3 "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--plum); background: var(--tint-deep); border: 1px solid var(--rule); border-radius: 3px;
+  padding: .3rem .35rem; text-align: center; }
+.k3-in:focus { outline: 2px solid var(--plum); outline-offset: -1px; }
+.seg { flex-wrap: wrap; }
+.seg-btn { flex: 1 1 auto; }
+.moe-text { font: 500 15px/2.1 "IBM Plex Mono", ui-monospace, monospace; word-break: break-all; padding: .3rem 0; }
+.moe-ch { display: inline-block; min-width: .62em; text-align: center; color: #fff; margin: 0 1px 2px 0; border-radius: 2px; }
+.moe-input { width: 100%; box-sizing: border-box; font: 400 13px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 3px; padding: .3rem; }
+.stage.stage-shift { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); }
+@media (max-width: 720px) { .moe-text { font: 500 15px/2.1 "IBM Plex Mono", ui-monospace, monospace; word-break: break-all; padding: .3rem 0; }
+.moe-ch { display: inline-block; min-width: .62em; text-align: center; color: #fff; margin: 0 1px 2px 0; border-radius: 2px; }
+.moe-input { width: 100%; box-sizing: border-box; font: 400 13px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 3px; padding: .3rem; }
+.stage.stage-shift { grid-template-columns: minmax(0, 1fr); } }
+p.tablecap { font-size: .92rem; color: var(--ink-2, var(--ink)); margin: 1.2rem 0 .3rem; }
+img.static-fig { display: block; width: 100%; max-width: 760px; margin: .4rem auto .2rem;
+  background: #fff; border-radius: 4px; padding: 6px; box-sizing: border-box; }
+</style>
+<script>
+/* a displayed equation wider than its column is scaled down to fit (to 55% at most), then scrolls */
+function fitEquations() {
+  document.querySelectorAll('mjx-container[display="true"]').forEach(m => {
+    m.style.fontSize = '';
+    const avail = m.clientWidth, need = m.scrollWidth;
+    if (need > avail + 1) m.style.fontSize = Math.max(0.55, avail / need) * 100 + '%';
+  });
+}
+window.addEventListener('load', () => {
+  const go = () => (window.MathJax && MathJax.startup && MathJax.startup.promise ? MathJax.startup.promise : Promise.resolve()).then(fitEquations);
+  setTimeout(go, 50);
+  let t = null; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fitEquations, 150); });
+});
+/* figures shown as the printed drawing get the frame, the number and a title, like the others */
+document.addEventListener('DOMContentLoaded', () => {
+  /* a recall note goes after the paragraph that uses the definition */
+  document.querySelectorAll('aside.recall').forEach(a => {
+    let p = a.nextElementSibling;
+    while (p && p.tagName === 'ASIDE') p = p.nextElementSibling;
+    if (p && p.tagName === 'P') p.after(a);
+  });
+  document.querySelectorAll('figure.panel img.static-fig').forEach(img => {
+    const fig = img.closest('figure'), lab = fig.querySelector('.figlab'), cap = fig.querySelector('figcaption');
+    let t = cap ? cap.cloneNode(true) : null;
+    if (t) { const l = t.querySelector('.figlab'); if (l) l.remove(); }
+    let title = t ? t.textContent.trim() : '';
+    const m = title.match(/^(.*?[a-z0-9)\]])\.\s/);
+    title = (m ? m[1] : title).replace(/\s+/g, ' ');
+    if (title.length > 90 || /\$|\\\(/.test(title)) title = '';
+    const bench = document.createElement('div'); bench.className = 'bench bench-static';
+    const head = document.createElement('div'); head.className = 'bench-head';
+    const eb = document.createElement('span'); eb.className = 'eyebrow'; eb.textContent = lab ? lab.textContent.replace(/\.\s*$/, '') : '';
+    head.append(eb);
+    if (title) { const h = document.createElement('h5'); h.className = 'bench-title'; h.textContent = title; head.append(h); }
+    const st = document.createElement('div'); st.className = 'stage-static';
+    img.replaceWith(bench); st.append(img); bench.append(head, st);
+  });
+});
+</script>
+<script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "displayMath": [["$$", "$$"], ["\\[", "\\]"]], "processEnvironments": true, "tags": "ams", "macros": {"xv": "\\mathbf{x}", "wv": "\\mathbf{w}", "Wm": "\\mathbf{W}", "uv": "\\mathbf{u}", "gv": "\\mathbf{g}", "Hm": "\\mathbf{H}", "Xm": "\\mathbf{X}", "Idm": "\\mathbf{I}", "ev": "\\mathbf{e}", "bphi": "\\boldsymbol{\\phi}", "data": "\\mathcal{D}", "sig": "\\sigma", "Loss": "\\mathcal{L}", "Lreg": "\\mathcal{L}_\\lambda", "pred": "\\hat{y}", "softmax": "\\mathrm{softmax}", "R": "\\mathbb{R}", "E": "\\mathbb{E}", "N": "\\mathcal{N}", "KL": "\\mathrm{KL}", "given": "\\,|\\,", "half": "\\tfrac{1}{2}", "Tr": "\\mathrm{Tr}", "dd": "\\mathrm{d}", "argmin": "\\mathop{\\mathrm{arg\\,min}}", "argmax": "\\mathop{\\mathrm{arg\\,max}}", "ind": ["\\mathbb{1}\\!\\left[#1\\right]", 1], "bv": "\\mathbf{b}", "av": "\\mathbf{a}", "zv": "\\mathbf{z}", "hv": "\\mathbf{h}", "dv": "\\boldsymbol{\\delta}", "relu": "\\mathrm{ReLU}", "diag": "\\mathrm{diag}", "Var": "\\mathrm{Var}", "Pm": "\\mathbf{P}", "qv": "\\mathbf{q}", "yv": "\\mathbf{y}", "Wl": ["\\mathbf{W}^{(#1)}", 1], "bl": ["\\mathbf{b}^{(#1)}", 1], "zl": ["\\mathbf{z}^{(#1)}", 1], "hl": ["\\mathbf{h}^{(#1)}", 1], "dl": ["\\boldsymbol{\\delta}^{(#1)}", 1], "coloneqq": "\\mathrel{:=}", "Am": "\\mathbf{A}", "Dm": "\\mathbf{D}", "Pg": "\\hat{\\mathbf{A}}", "Hg": ["\\mathbf{H}^{(#1)}", 1], "Gm": "\\mathbf{G}", "Fm": "\\mathbf{F}", "IoU": "\\mathrm{IoU}", "cv": "\\mathbf{c}", "fv": "\\mathbf{f}", "iv": "\\mathbf{i}", "ov": "\\mathbf{o}", "rv": "\\mathbf{r}", "Jm": "\\mathbf{J}", "Qm": "\\mathbf{Q}", "Bm": "\\mathbf{B}", "Cm": "\\mathbf{C}", "Lam": "\\boldsymbol{\\Lambda}", "Em": "\\mathbf{E}", "vv": "\\mathbf{v}", "sv": "\\mathbf{s}", "Um": "\\mathbf{U}", "PMI": "\\mathrm{PMI}", "kv": "\\mathbf{k}", "Km": "\\mathbf{K}", "Vm": "\\mathbf{V}", "Ym": "\\mathbf{Y}", "Sm": "\\mathbf{S}", "Mm": "\\mathbf{M}", "pv": "\\mathbf{p}", "LN": "\\mathrm{LN}", "FFN": "\\mathrm{FFN}", "GELU": "\\mathrm{GELU}", "Attn": "\\mathrm{Attn}", "RMS": "\\mathrm{RMSNorm}", "SiLU": "\\mathrm{SiLU}", "Rm": "\\mathbf{R}", "cvl": "\\mathbf{c}", "gvec": "\\mathbf{g}", "xlt": ["\\mathbf{x}_{<#1}", 1], "Mk": "\\mathbf{M}", "muv": "\\boldsymbol{\\mu}", "epsv": "\\boldsymbol{\\epsilon}", "Cmat": "\\mathbf{C}", "Mmat": "\\mathbf{M}", "ELBO": "\\mathrm{ELBO}", "sg": "\\mathrm{sg}", "tr": "\\mathrm{tr}", "JS": "\\mathrm{JS}", "pdata": "p_{\\mathrm{data}}", "pth": "p_\\theta"}, "packages": {"[+]": ["boldsymbol"]}}, "svg": {"fontCache": "global", "scale": 1.0}, "options": {"skipHtmlTags": ["script", "noscript", "style", "textarea", "pre", "code"]}, "startup": {"typeset": true}, "loader": {"load": ["[tex]/boldsymbol"]}};</script>
+<script id="MathJax-script" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
+
+</head>
+<body>
+
+<nav class="topbar">
+  <a class="tb-home" href="index.html">Deep Learning with Neural Networks</a><span class="tb-sep">&#9656;</span>
+  <span class="tb-ch"><b>Chapter 20</b> &nbsp;Reinforcement Learning and Reasoning</span>
+  <span class="tb-nav"><a href="ch19.html" title="Instruction Tuning and Preference Optimization">&#8249;&nbsp;Previous</a><a href="ch21.html" title="Inference and Serving">Next&nbsp;&#8250;</a></span>
+</nav>
+<div class="page">
+<aside class="rail">
+  <p class="rail-title">Contents</p>
+  <ol>
+<li><a href="#sec-rl"><span class="n">1</span><span>Text generation as reinforcement learning</span></a></li>
+<li><a href="#sec-pg"><span class="n">2</span><span>The policy gradient</span></a></li>
+<li><a href="#sec-baseline"><span class="n">3</span><span>Baselines and the variance of the gradient</span></a></li>
+<li><a href="#sec-value"><span class="n">4</span><span>Credit for each token and the value function</span></a></li>
+<li><a href="#sec-ppo"><span class="n">5</span><span>Proximal policy optimization</span></a></li>
+<li><a href="#sec-grpo"><span class="n">6</span><span>GRPO and its corrections</span></a></li>
+<li><a href="#sec-rlvr"><span class="n">7</span><span>Verifiable rewards and reasoning</span></a></li>
+<li><a href="#sec-distill"><span class="n">8</span><span>Distillation</span></a></li>
+  </ol>
+  <button class="themebtn" type="button">Invert</button>
+</aside>
+
+<main>
+  <header class="masthead">
+    <p class="eyebrow">Chapter 20 &nbsp;&#9656;&nbsp; Deep Learning with Neural Networks</p>
+    <div class="rule"></div>
+    <h1>Reinforcement Learning and Reasoning</h1>
+    <p class="by">Alejandro Lancho &middot; Pablo M. Olmos<em>Departamento de Teor&iacute;a de la Se&ntilde;al y Comunicaciones, Universidad Carlos III de Madrid</em></p>
+  </header>
+
+  <div class="howto">
+    <h2>About this chapter</h2>
+    <p>This chapter presents reinforcement learning for language models, the last stage of post-training
+and the method by which current reasoning models are trained. The model generates answers, a reward
+model or a program that checks the answer scores them, and the parameters are changed so that answers
+with high scores become more probable. We derive the policy gradient and the REINFORCE algorithm,
+explain why a baseline is needed to reduce the noise of the gradient, and present the value function,
+PPO with its clipped objective and KL penalty, and GRPO, which replaces the value network by a group of
+answers to the same prompt. We then discuss reinforcement learning with verifiable rewards, what it
+adds to a model and what it does not, and the risk of optimizing a learned reward. The methods are
+compared on the character model of Chapter 19, and the chapter ends with distillation from a stronger
+model, on the model's own answers or on the answers of the teacher.</p>
+  </div>
+
+  <details class="toc-mobile">
+    <summary>Contents</summary>
+    <ol><li><a href="#sec-rl"><span class="n">1</span><span>Text generation as reinforcement learning</span></a></li>
+<li><a href="#sec-pg"><span class="n">2</span><span>The policy gradient</span></a></li>
+<li><a href="#sec-baseline"><span class="n">3</span><span>Baselines and the variance of the gradient</span></a></li>
+<li><a href="#sec-value"><span class="n">4</span><span>Credit for each token and the value function</span></a></li>
+<li><a href="#sec-ppo"><span class="n">5</span><span>Proximal policy optimization</span></a></li>
+<li><a href="#sec-grpo"><span class="n">6</span><span>GRPO and its corrections</span></a></li>
+<li><a href="#sec-rlvr"><span class="n">7</span><span>Verifiable rewards and reasoning</span></a></li>
+<li><a href="#sec-distill"><span class="n">8</span><span>Distillation</span></a></li></ol>
+  </details>
+
+  <article class="prose">
+<h2 id="sec-rl" class="sec-h"><span class="secnum">1</span>Text generation as reinforcement learning</h2>
+<p>This section describes the generation of an answer as a problem of reinforcement learning, defines the two
+kinds of reward used for language models, and introduces the running example of the chapter.</p>
+<h3 class="sub-h">The vocabulary of reinforcement learning</h3>
+<p>In reinforcement learning (RL), an agent observes a state, chooses an action according to a policy, and
+receives a reward. It learns by trial and error to choose actions that lead to high rewards. A language model
+fits this description directly. Table <a class="xref" href="#tab-rl">1</a> gives the correspondence.</p>
+<p><p class="tablecap" id="tab-rl"><span class="figlab">Table 1.</span> Reinforcement learning applied to a language model. The agent of reinforcement learning is the
+model, not an AI agent in the sense of Chapter 22.</p></p>
+<div class="tablewrap"><table class="numtab"><thead><tr><th>reinforcement learning</th><th>language model</th><th>symbol</th></tr></thead><tbody><tr><td>policy</td><td>the model</td><td>$\pi_\theta$</td></tr><tr><td>state</td><td>the prompt and the tokens generated so far</td><td>$s_t = (x, y_{&lt;t})$</td></tr><tr><td>action</td><td>the next token</td><td>$y_t$</td></tr><tr><td>policy at one step</td><td>distribution of the next token</td><td>$\pi_\theta(y_t \given x, y_{&lt;t})$</td></tr><tr><td>policy for a whole answer</td><td>distribution of the answer</td><td>$\pi_\theta(y \given x)$</td></tr><tr><td>episode, trajectory</td><td>one answer generated for a prompt</td><td>$y$</td></tr><tr><td>reward</td><td>a score of the complete answer</td><td>$R(x, y)$</td></tr></tbody></table></div>
+<p>The reward arrives only at the end, once the answer is complete, while the model acts at every token. This
+mismatch between one score per answer and many decisions per answer causes most of the difficulties of this
+chapter.</p>
+<h3 class="sub-h">Two kinds of reward</h3>
+<p>The reward comes from one of two sources. For preferences, it is the reward model of Chapter 19, trained on
+comparisons by annotators. Reinforcement learning against it is RLHF (reinforcement learning from human
+feedback). For tasks with a checkable answer, a program computes the reward, for example by comparing the
+final number of a mathematical solution with the correct one, or by running the tests of a program. This is
+RLVR (reinforcement learning with verifiable rewards), and it is how the reasoning models of 2025 and 2026 are
+trained. A verifier cannot be fooled in the way a learned reward model can, although a badly written verifier can
+have loopholes of its own (Section <a class="xref" href="#sec-rlvr">7</a>).</p>
+<h3 class="sub-h" id="sec-example">The running example</h3>
+<p>The running example continues that of Chapter 19. The policy is the character model fine-tuned for 500 steps
+to reverse, sort and spell words, which answers 83.9% of the test prompts correctly with greedy decoding.
+The reward is verifiable, 1 for an answer that is exactly correct and 0 otherwise. At every iteration, 16
+prompts are drawn from the training words and the model samples 8 answers to each at temperature 1. The
+methods of the chapter differ only in how they turn these 128 rewards into a gradient step, so that they can be
+compared on the same footing. Accuracy is measured with greedy decoding on the test words, which the model never
+sees during training.</p>
+<h2 id="sec-pg" class="sec-h"><span class="secnum">2</span>The policy gradient</h2>
+<p>This section derives the gradient of the expected reward with respect to the parameters of the model and the
+simplest algorithm that uses it, REINFORCE.</p>
+<h3 class="sub-h">The objective</h3>
+<p>The goal is to change the parameters so that answers with high reward become more probable. The objective is
+the expected reward over the prompts and over the answers that the model generates,
+\begin{equation}\label{eq:J}
+J(\theta) = \E_{x \sim \data}\,\E_{y \sim \pi_\theta(\cdot \given x)}\big[R(x, y)\big]
+= \E_{x \sim \data}\sum_y \pi_\theta(y \given x)\,R(x, y).
+\end{equation}
+The difficulty is that $\theta$ appears in the distribution from which the answers are sampled, not inside the
+reward. Moreover the reward is usually not differentiable. A verifier returns 0 or 1, and even a reward model
+receives discrete tokens.</p>
+<h3 class="sub-h">The log-derivative trick</h3>
+<p>For any probability, $\nabla_\theta \pi_\theta = \pi_\theta \nabla_\theta \log\pi_\theta$, because the
+derivative of $\log u$ is $1/u$. For one prompt, differentiating Eq. \eqref{eq:J} and using this identity,
+\begin{equation*}
+\nabla_\theta \sum_y \pi_\theta(y \given x) R(x, y) = \sum_y R(x, y)\,\nabla_\theta\pi_\theta(y \given x)
+= \sum_y \pi_\theta(y \given x)\, R(x, y)\,\nabla_\theta\log\pi_\theta(y \given x).
+\end{equation*}
+The last sum is again an expectation under the model.</p>
+<div class="box box-key"><div class="box-head"><span class="box-icon">&#9660;</span><span class="box-title">Key result</span></div><div class="box-body"><p>The gradient of the expected reward is</p>
+<div class="eq">\begin{equation}\label{eq:pg}
+\begin{aligned}
+\nabla_\theta J(\theta) &= \E_{x}\,\E_{y \sim \pi_\theta(\cdot \given x)}\big[R(x, y)\,\nabla_\theta
+\log\pi_\theta(y \given x)\big],\\
+\nabla_\theta\log\pi_\theta(y \given x) &= \sum_{t}\nabla_\theta\log\pi_\theta(y_t \given x, y_{&lt;t}).
+\end{aligned}
+\end{equation}</div>
+<p>The log-probability of an answer is the sum over its tokens, so the score of the answer is the sum of the scores of its tokens.
+The gradient is estimated by sampling answers from the model. The reward is only evaluated, never differentiated.</p></div></div>
+<p>The vector $\nabla_\theta\log\pi_\theta(y \given x)$, called the score, is the direction in parameter space that
+makes the answer $y$ more probable. It is the gradient that SFT would use if $y$ were a training example
+(Chapter 19). Equation \eqref{eq:pg} is therefore SFT on the model's own answers, with each answer weighted by
+its reward. Answers with a high reward are made more probable, and those with a low reward less probable, relative
+to each other.</p>
+<h3 class="sub-h">REINFORCE</h3>
+<p>The REINFORCE algorithm (Williams, 1992) applies Eq. \eqref{eq:pg} directly. For a batch of prompts it samples
+answers, computes their rewards, and takes a gradient step on $\frac{1}{N}\sum_n R_n\log\pi_\theta(y_n \given
+x_n)$. Generating the answers is the expensive part, because generation is sequential (Chapter 21), and every
+step needs new answers from the current model.</p>
+<p>With a reward of 0 or 1, REINFORCE only learns from the correct answers, which receive weight 1, and ignores the
+wrong ones. It is then SFT on the model's own correct answers, a method also known as rejection-sampling
+fine-tuning. In the running example, REINFORCE raises the accuracy from 83.9% to 95.7% in 200
+iterations. The method works, but Eq. \eqref{eq:pg} has a weakness that this reward hides and that the next
+section examines.</p>
+<h2 id="sec-baseline" class="sec-h"><span class="secnum">3</span>Baselines and the variance of the gradient</h2>
+<p>This section shows that the estimate of Eq. \eqref{eq:pg} can be very noisy, explains why subtracting a baseline
+from the reward removes much of the noise without changing the expected gradient, and measures the effect in the
+running example.</p>
+<h3 class="sub-h">A model with two answers</h3>
+<p>The smallest case shows the problem. A prompt has two possible answers, a good one with reward 101 and a bad
+one with reward 100. The model chooses the good one with probability $\sig(\theta)$, and $\theta = 0$, so both
+have probability 0.5. The expected reward is $J(\theta) = 101\,\sig(\theta) + 100\,(1 - \sig(\theta)) = 100 +
+\sig(\theta)$, and its true gradient is $\sig(\theta)(1 - \sig(\theta)) = 0.25$, small and positive.</p>
+<p>The score of the good answer is $\frac{d}{d\theta}\log\sig(\theta) = 1 - \sig(\theta) = 0.5$, and that of the bad
+answer is $\frac{d}{d\theta}\log(1 - \sig(\theta)) = -\sig(\theta) = -0.5$. The single-sample estimate
+$g = R\,\frac{d}{d\theta}\log\pi_\theta(y)$ is therefore $101 \times 0.5 = 50.5$ if the good answer is sampled and
+$100 \times (-0.5) = -50$ if the bad one is. Its mean is $0.5 \times 50.5 - 0.5 \times 50 = 0.25$, the true
+gradient, so the estimate is unbiased. Its standard deviation is 50.25, two hundred times the signal. Half of
+the samples push $\theta$ in the wrong direction. To bring the standard deviation of an average of $N$ samples
+down to the size of the signal, $50.25/\sqrt{N} \le 0.25$, at least 40,401 samples are needed.</p>
+<p>The cause is that both rewards are large and positive, so every sampled answer is reinforced, the bad one
+almost as strongly as the good one. The useful information is in the difference of 1 between the two rewards,
+and it is buried under the common value of 100.</p>
+<h3 class="sub-h">Subtracting a baseline</h3>
+<p>Write the reward as $R = b + (R - b)$ for a constant $b$. The estimate splits into
+$b\,\nabla_\theta\log\pi_\theta(y)$ and $(R - b)\,\nabla_\theta\log\pi_\theta(y)$. The first part has mean zero.</p>
+<div class="box box-key"><div class="box-head"><span class="box-icon">&#9660;</span><span class="box-title">Key result</span></div><div class="box-body"><p>The score has mean zero under the model,</p>
+<div class="eq">\begin{equation}\label{eq:score0}
+\E_{y \sim \pi_\theta}\big[\nabla_\theta\log\pi_\theta(y \given x)\big] = \sum_y \nabla_\theta\pi_\theta(y \given x)
+= \nabla_\theta\sum_y\pi_\theta(y \given x) = \nabla_\theta 1 = 0.
+\end{equation}</div>
+<p>Replacing $R$ by $R - b(x)$ in Eq. \eqref{eq:pg}, for any baseline $b(x)$ that does not depend on the sampled
+answer, leaves the expected gradient unchanged and removes the noise that the term $b(x)\nabla_\theta\log\pi_\theta$
+would add.</p></div></div>
+<p>With $b = 100.5$ in the example, $R - b$ is $+0.5$ for the good answer and $-0.5$ for the bad one. The estimate is
+$0.5 \times 0.5 = 0.25$ for the good answer and $(-0.5) \times (-0.5) = 0.25$ for the bad one. Every sample now gives
+the true gradient exactly, and the standard deviation is zero. Sampling the bad answer makes it less probable,
+which also moves $\theta$ in the right direction.</p>
+<p>The usual baseline is the expected reward for the same prompt, $b(x) = \E_{y \sim \pi_\theta(\cdot \given x)}[R(x, y)]$.
+Prompts differ in difficulty, and a reward model gives each prompt an arbitrary level, since only differences of rewards
+between answers to the same prompt are determined by the comparisons (Chapter 19). One global constant cannot remove all
+these offsets, and only a baseline for each prompt does. This quantity changes as the model improves, so it must be
+estimated during training. The simplest estimate samples $G$ answers to each prompt and uses, for each answer, the
+mean reward of the other $G - 1$,
+\begin{equation}\label{eq:rloo}
+A_i = R_i - \frac{1}{G - 1}\sum_{j \neq i} R_j,
+\end{equation}
+which does not depend on answer $i$ and so keeps the estimate unbiased. This is REINFORCE leave-one-out (RLOO),
+which Ahmadian and colleagues (2024) found to match or improve on PPO for RLHF at a fraction of its cost. The
+difference $A_i$ between the reward and the baseline is called the advantage of the answer.</p>
+<p>With a reward of 0 or 1, the baseline also changes what is learned. A correct answer to a prompt that the model
+solves half of the time has advantage $+0.5$, a wrong answer to the same prompt $-0.5$, and a prompt that the model
+always or never solves gives no signal at all, since every advantage is zero.</p>
+<h3 class="sub-h">The baseline with the smallest variance</h3>
+<p>The expected reward is a natural baseline but not the one that minimizes the variance. For a single prompt, write
+$\mathbf{s} = \nabla_\theta\log\pi_\theta(y \given x)$ for the score of the sampled answer. The total variance of the estimate
+$(R - b)\,\mathbf{s}$, summed over the components of the gradient, is
+\begin{equation*}
+\E\big[(R - b)^2\,\|\mathbf{s}\|^2\big] - \|\nabla_\theta J\|^2,
+\end{equation*}
+and the second term does not depend on $b$. Setting the derivative with respect to $b$ to zero gives
+\begin{equation}\label{eq:bstar}
+b^\star = \frac{\E\big[R\,\|\mathbf{s}\|^2\big]}{\E\big[\|\mathbf{s}\|^2\big]},
+\end{equation}
+a mean of the rewards in which each answer is weighted by the squared norm of its score. In the two-answer example both scores
+have norm $0.5$, so $b^\star$ is the plain mean $100.5$. When the scores differ, the answers with large scores count more. An
+improbable answer has a large score, because making it more probable requires a large change of the parameters.</p>
+<h3 class="sub-h">The noise of the gradient in the running example</h3>
+<p>We measured the noise directly on the model of the running example. At the starting policy, 24 independent
+batches of 16 prompts with 8 answers each give 24 estimates of the gradient, and we compare their spread with the
+norm of their mean (Table <a class="xref" href="#tab-gradvar">2</a>). With the rewards 0 and 1, REINFORCE has a spread of 3.85 for a mean of
+norm 1.61. Adding 10 to every reward, which changes nothing in the expected gradient, multiplies the spread by
+14. With this spread, the mean of 24 batches is dominated by the noise, and its cosine with the mean of RLOO is
+$-0.23$. This is the problem of the two-answer example. RLOO is not affected by the offset, since its baseline removes it
+exactly.</p>
+<p>With the rewards 0 and 1, however, RLOO has a larger spread than REINFORCE, 5.13 against 3.85. Equation \eqref{eq:bstar}
+explains why. Over 400 sampled answers, the squared norm of the score is 14,059 on average for the wrong answers and
+792 for the correct ones, about 18 times smaller. The model answers correctly 78.8% of the time, so the
+wrong answers are the improbable ones. Equation \eqref{eq:bstar} then gives $b^\star = 0.17$, far below the mean reward
+$0.79$, and the plain REINFORCE estimate, which is the baseline $b = 0$, is closer to the optimum than RLOO. With a
+baseline near the mean, each wrong answer receives a weight of about $-0.8$ on a large score, and these terms add most of the
+noise. The means of the two estimators point in the same direction, with cosine 0.92.</p>
+<p>This does not make RLOO a poor choice. Its value is that it is immune to the level of the reward, which is arbitrary for a
+reward model, and that it uses the wrong answers as well as the correct ones. In training, the methods of this chapter reach
+similar accuracy on the running example (Section <a class="xref" href="#sec-grpo">6</a>), and RLOO is a standard method for both RLHF and verifiable
+rewards. The measurement shows that a baseline equal to the mean reward does not minimize the variance in general, and that
+for rewards of 0 and 1 its benefit comes from removing the offset and not from a smaller spread.</p>
+<p><p class="tablecap" id="tab-gradvar"><span class="figlab">Table 2.</span> Noise of the policy-gradient estimate at the starting model of the running example, over 24 batches of
+16 prompts with 8 answers. The spread is the root-mean-square distance of the single estimates from their mean, and
+both are measured with the Euclidean norm in parameter space.</p></p>
+<div class="tablewrap"><table class="numtab"><thead><tr><th>estimator</th><th>norm of the mean</th><th>spread</th></tr></thead><tbody><tr><td>REINFORCE, $R \in \{0, 1\}$</td><td>1.61</td><td>3.85</td></tr><tr><td>REINFORCE, $R + 10$</td><td>10.70</td><td>54.02</td></tr><tr><td>RLOO, $R$ or $R + 10$</td><td>1.84</td><td>5.13</td></tr></tbody></table></div>
+<h2 id="sec-value" class="sec-h"><span class="secnum">4</span>Credit for each token and the value function</h2>
+<p>This section addresses the second difficulty of the policy gradient. A single reward for the whole answer gives
+every token the same credit, and a value function can distinguish the tokens that made the answer succeed.</p>
+<h3 class="sub-h">One reward for many tokens</h3>
+<p>In Eq. \eqref{eq:pg}, every token of an answer is multiplied by the same advantage. Consider the question “Teddy is
+in a sealed box. The box moves to the kitchen. Where is Teddy?” and the answer “Teddy climbs out of the box. Teddy
+walks to the kitchen. Answer: kitchen.” The final answer is correct and gets reward 1, although the reasoning is wrong,
+so the wrong steps are reinforced as much as the right conclusion. The policy gradient learns which tokens are good only
+on average, over many answers in which they appear with good and bad outcomes. This is correct in expectation but slow.</p>
+<h3 class="sub-h">The value function</h3>
+<p>The value of a partial answer is the expected final reward when the model continues from it,
+\begin{equation}\label{eq:value}
+V(x, y_{&lt;t}) = \E_{y_{\geq t} \sim \pi_\theta}\big[R(x, y) \given x, y_{&lt;t}\big].
+\end{equation}
+It changes along the answer as the outcome becomes clearer. For the question “Teddy is in a box. Where is Teddy?”
+and the answer “In the box.”, the values before the tokens might be $0.6$, $0.7$, $0.95$ and $1.0$. The advantage of a
+token is the change of value that it causes, $A_t \approx V(x, y_{\leq t}) - V(x, y_{&lt;t})$. Here the token “box” has
+advantage $0.95 - 0.70 = 0.25$. It is the token that made success likely, and it receives the most credit. The value
+plays the role of a baseline that depends on the state and not only on the prompt.</p>
+<aside class="recall"><b>Recall: regression</b>Minimizing the expected squared error $\E[(f(s) - R)^2]$ over functions $f$ gives the conditional mean
+$f(s) = \E[R \given s]$ (Chapter 4).</aside><p>The value is not known, and PPO learns it with a second network, the critic, usually a copy of the reward model or of
+the policy with a scalar output. The critic is trained by regression of the final rewards on the partial answers. Each
+partial answer is seen with only one continuation, so its target is very noisy, but squared-error regression over many
+answers converges to the conditional mean, which is the value of Eq. \eqref{eq:value}. The critic and the reward model play
+different roles. The reward model or the verifier gives the actual score, once, for the complete answer. The critic predicts
+that score at every token and is trained from it.</p>
+<h3 class="sub-h">Generalized advantage estimation</h3>
+<p>PPO computes the advantages from the critic with generalized advantage estimation (GAE), which mixes the two extreme
+estimates with a parameter $\lambda \in [0, 1]$.</p>
+<details class="box box-deep"><summary><span class="box-icon">&#10050;</span><span class="box-title">Derivation</span><span class="box-hint">show the derivation</span></summary><div class="box-body"><p>With per-token rewards $r_t$ (zero except at the last token, where it is $R$) and the critic $V_t = V(x, y_{&lt;t})$, with
+$V_{T+1} = 0$, define the temporal-difference error
+\begin{equation*}
+\delta_t = r_t + V_{t+1} - V_t,
+\end{equation*}
+the change of the expected outcome caused by token $t$. GAE sums the later errors with geometric weights,
+\begin{equation*}
+\hat A_t = \sum_{l \geq 0}\lambda^l\,\delta_{t+l}, \qquad \hat A_T = \delta_T, \quad \hat A_t = \delta_t + \lambda\hat A_{t+1},
+\end{equation*}
+computed in one backward pass over the answer. With $\lambda = 0$, $\hat A_t = V_{t+1} - V_t$, the sharp per-token credit of
+the text, which is only as good as the critic. With $\lambda = 1$, the sum telescopes to $\hat A_t = R - V_t$, REINFORCE
+with the critic as baseline, unbiased but noisier. Implementations for language models use $\lambda$ close to 1, so the
+critic acts mostly as a baseline per token.</p></div></details>
+<h2 id="sec-ppo" class="sec-h"><span class="secnum">5</span>Proximal policy optimization</h2>
+<p>This section presents PPO (Schulman and colleagues, 2017), the algorithm that InstructGPT used for RLHF. It adds two things to
+the policy gradient, the reuse of each batch of answers for several steps and a limit on how far each step moves the model.</p>
+<h3 class="sub-h">Reusing a batch</h3>
+<p>Generation is the expensive part, so PPO takes several gradient steps on each batch. After the first step, the answers were
+generated by an older version of the model, $\pi_{\mathrm{old}}$, and the gradient must be corrected. Importance sampling does
+this with the ratio of the probabilities of each token under the current and the old model,
+\begin{equation}\label{eq:ratio}
+\rho_t(\theta) = \frac{\pi_\theta(y_t \given x, y_{&lt;t})}{\pi_{\mathrm{old}}(y_t \given x, y_{&lt;t})},
+\end{equation}
+and the objective becomes $\E_t[\rho_t(\theta)\hat A_t]$, whose gradient at $\theta = \theta_{\mathrm{old}}$ is the policy
+gradient. The ratio is taken per token and not for the whole answer. The ratio of a whole answer is a product of $T$ per-token
+ratios, and even ratios of $1 \pm 0.05$ multiply into values that range over orders of magnitude when $T$ is in the hundreds,
+which makes the estimate useless.</p>
+<h3 class="sub-h">Clipping</h3>
+<p>The correction is accurate only while $\pi_\theta$ stays close to $\pi_{\mathrm{old}}$. PPO limits the change with a clipped
+objective,
+\begin{equation}\label{eq:clip}
+J^{\mathrm{CLIP}}(\theta) = \E_t\Big[\min\big(\rho_t(\theta)\hat A_t,\ \mathrm{clip}(\rho_t(\theta), 1 - \epsilon, 1 + \epsilon)\,
+\hat A_t\big)\Big], \qquad \epsilon \approx 0.2.
+\end{equation}
+For a token with positive advantage, the objective grows with $\rho_t$ until $\rho_t = 1 + \epsilon$ and is flat beyond, so
+once the token has become 20% more probable than in the old model, its gradient is zero for the rest of the batch
+(Figure <a class="xref" href="#fig-clip">1</a>). For a token with negative advantage, the same happens below $1 - \epsilon$. In the opposite direction,
+for example a good token that has become less probable, the minimum selects the unclipped term, and the mistake is always
+corrected. The clipped objective is a pessimistic lower bound of the unclipped one.</p>
+<figure class="panel" id="fig-clip"><div class="panel-mount" data-widget="clip"></div><figcaption><span class="figlab">Figure 1.</span> The clipped objective of Eq.&nbsp;\eqref{eq:clip} for one token, as a function of the ratio $\rho_t$, for the value of $\epsilon$ and the size of the advantage set with the sliders. (a) A token with positive advantage. (b) A token with negative advantage. The dashed lines are the unclipped objective $\rho_t\hat A_t$, the black dot marks the start of each batch, $\rho_t = 1$, and the red dot the chosen ratio.</figcaption></figure>
+<h3 class="sub-h">The KL penalty and the reference model</h3>
+<p>Clipping limits each step relative to $\pi_{\mathrm{old}}$, a moving anchor that is copied from the current model at the start
+of each batch. Over many steps the model can still drift far from where it started. A KL penalty to the reference model
+$\pi_{\mathrm{ref}}$, the SFT model frozen for the whole run, limits the total drift, exactly as in the objective of Chapter 19.
+InstructGPT adds it to the reward of every token, $r_t = -\beta\log(\pi_\theta(y_t \given \cdot)/\pi_{\mathrm{ref}}(y_t \given
+\cdot))$, with $R(x, y)$ added at the last token. The sum of these per-token terms is a single-sample estimate of the KL
+divergence of the whole answer. PPO for language models therefore keeps four networks in memory, the policy and the critic,
+which are trained, and the reference model and the reward model, which are frozen.</p>
+<div class="box box-key"><div class="box-head"><span class="box-icon">&#9660;</span><span class="box-title">Key result</span></div><div class="box-body"><p>One iteration of PPO for a language model. (1) Sample answers to a batch of prompts from $\pi_{\mathrm{old}}$ and score them with
+the reward model or the verifier. (2) With one forward pass each, compute the values of the critic and the log-probabilities of
+$\pi_{\mathrm{old}}$ and $\pi_{\mathrm{ref}}$. (3) Form the per-token rewards with the KL penalty and the advantages with GAE.
+(4) Take several gradient steps on Eq. \eqref{eq:clip} for the policy and on the squared error of the critic. (5) Copy the policy
+into $\pi_{\mathrm{old}}$ and repeat.</p></div></div>
+<h2 id="sec-grpo" class="sec-h"><span class="secnum">6</span>GRPO and its corrections</h2>
+<p>This section presents group relative policy optimization (GRPO), which removes the critic of PPO, the length bias that it
+introduces, and the corrections proposed for it, and compares the methods of the chapter on the running example.</p>
+<h3 class="sub-h">A baseline from a group of answers</h3>
+<p>The critic is expensive. It is a second network of the size of the model, its target changes whenever the policy changes, and
+with one reward per answer its per-token credit is weak, which is why $\lambda \approx 1$ is used in practice. GRPO (Shao and
+colleagues, 2024, in DeepSeekMath) replaces it by the baseline of Section <a class="xref" href="#sec-baseline">3</a>. For each prompt it samples a group
+of $G$ answers, and every token of answer $i$ receives the advantage
+\begin{equation}\label{eq:grpo}
+\hat A_i = \frac{R_i - \mathrm{mean}(R_1, \dots, R_G)}{\mathrm{std}(R_1, \dots, R_G)}.
+\end{equation}
+The rest is PPO, with the ratio and the clipping of Eq. \eqref{eq:clip}, and with the KL divergence to the reference model added
+to the loss instead of the reward. DeepSeekMath estimates it per token with $\pi_{\mathrm{ref}}/\pi_\theta - \log(\pi_{\mathrm{ref}}/
+\pi_\theta) - 1$, which is always positive and whose expectation under $\pi_\theta$ is the KL divergence. DeepSeek-R1 used GRPO to
+train its reasoning model.</p>
+<h3 class="sub-h">The length bias</h3>
+<p>The objective of GRPO, as first written, averages the per-token terms over the $|y_i|$ tokens of each answer before averaging
+over the answers. Each token of answer $i$ then receives a weight $\hat A_i/|y_i|$. Consider two wrong answers with the same
+advantage $-1$, one of 10 tokens and one of 100. Each token of the short answer is pushed down with weight $-0.1$, each token of
+the long one with weight $-0.01$, ten times less. Long wrong answers are penalized less per token than short ones, so the model
+learns to make its wrong answers longer. For correct answers the effect is the reverse, short answers are favored. Liu and
+colleagues (2025) identified this bias, and a second one in the division by the standard deviation, which gives more weight to
+prompts that are almost always or almost never solved. Their Dr. GRPO removes both normalizations. DAPO (Yu and colleagues, 2025)
+also averages over all the tokens of the batch at once, and adds three changes. It clips the ratio with a larger upper bound
+than lower bound to keep the model exploring, it discards the groups in which all answers have the same reward because they give
+no gradient, and it penalizes answers that exceed a maximum length. Our answers have between 3 and 13 characters, too short for
+the length bias to matter, so the running example uses the original form.</p>
+<div class="box box-code"><div class="box-head"><span class="box-icon">&#10148;</span><span class="box-title">The GRPO loss for one batch (one prompt with G answers)</span></div><div class="box-body"><pre class="codeblock">import torch
+
+def grpo_loss(logp, logp_old, logp_ref, mask, rewards, eps=0.2, beta=0.04):
+    # logp*: per-token log-probabilities, shape (G, T); mask: 1 on answer tokens
+    adv = (rewards - rewards.mean()) / (rewards.std() + 1e-4)     # Eq. (grpo)
+    adv = adv[:, None]
+    ratio = torch.exp(logp - logp_old)                           # Eq. (ratio)
+    pg = torch.min(ratio * adv, ratio.clamp(1 - eps, 1 + eps) * adv)   # Eq. (clip)
+    d = logp_ref - logp
+    kl = torch.exp(d) - d - 1                                    # per-token KL estimate
+    per_token = pg - beta * kl
+    per_answer = (per_token * mask).sum(1) / mask.sum(1)         # 1/|y_i|: the length bias
+    return -per_answer.mean()</pre></div></div>
+<h3 class="sub-h">The methods on the running example</h3>
+<p>Figure <a class="xref" href="#fig-methods">2</a> compares REINFORCE, RLOO, GRPO and PPO on the running example, all with the verifiable reward, the same
+learning rate and the same 128 answers per iteration. GRPO and PPO take two gradient steps per batch and have a KL penalty with
+$\beta = 0.04$. After 200 iterations the accuracies on the test words are 95.7% for REINFORCE, 94.9% for RLOO,
+94.9% for GRPO and 95.2% for PPO, starting from 83.9%. The four accuracies lie within about one percentage point of each other, which is
+close to the statistical error of the evaluation, about 0.6 points on 1,200 prompts. The curves of Figure <a class="xref" href="#fig-methods">2</a>(a)
+overlap, and the KL divergence from the starting model grows at the same rate for all four methods, to about $0.5$ nats per answer
+after 200 iterations (Figure <a class="xref" href="#fig-methods">2</a>(b)). With $\beta = 0.04$, the penalty slows this growth only slightly. The critic of PPO
+did not improve the result, and it made the run 1.3 times slower than GRPO.</p>
+<p>This agrees with the literature. Ahmadian and colleagues (2024) found that RLOO matches or improves on PPO for RLHF, and DeepSeek
+removed the critic when it introduced GRPO. With a single reward per answer, the critic has little information per token to learn,
+and our answers have only a few characters. The differences between the methods matter more for long answers and at large scale,
+where the length bias, the memory needed for the critic and the stability of long runs become important. The running example does
+not test these.</p>
+<figure class="panel" id="fig-methods"><div class="panel-mount" data-widget="methods"></div><figcaption><span class="figlab">Figure 2.</span> The four methods on the running example with the verifiable reward. (a) Greedy accuracy on the 1,200 test prompts.
+(b) KL divergence from the starting model, in nats per answer, estimated on 600 sampled answers.</figcaption></figure>
+<h2 id="sec-rlvr" class="sec-h"><span class="secnum">7</span>Verifiable rewards and reasoning</h2>
+<p>This section describes the rewards computed by programs, shows on the running example what happens when a learned reward
+model takes their place, presents the reasoning models trained with verifiable rewards, and measures how RL changes the
+set of answers that a model can produce.</p>
+<h3 class="sub-h">Verifiers</h3>
+<p>A verifier is a program that checks an answer. For a mathematical problem with a numerical solution, it extracts the final
+answer, for example the content of the last <code>&#92;boxed{}</code>, and compares it with the reference. For a
+programming problem, it runs the code on a set of tests. A verifier can also check the format, for example that the reasoning
+is enclosed in the expected tags. The reward is usually 1 for a correct answer and 0 otherwise, as in the running example.</p>
+<p>A verifier is exact only for what it checks. A program that is rewarded for passing the tests can learn to special-case the
+test inputs, and a model that is rewarded for a final number can reach it with wrong reasoning, as in the example of
+Section <a class="xref" href="#sec-value">4</a>. Such rewards are called outcome rewards, because they judge only the final result. A process reward
+model scores each step of the reasoning instead. Lightman and colleagues (2023) trained one on 800,000 labels of individual steps
+of mathematical solutions and found that it selected correct solutions better than an outcome reward model. Process rewards
+give more credit per token, but they are learned models and can be exploited like any reward model. DeepSeek did not use any
+learned reward for the training of its reasoning model R1-Zero, because of this risk and of the cost of training the reward
+model (DeepSeek-AI, 2025).</p>
+<h3 class="sub-h">A reward model in place of the verifier</h3>
+<aside class="recall"><b>Recall: reward model</b>A network that gives a scalar score $r(x, y)$ to an answer, trained on pairs of answers so that
+$\sig(r(x, y_w) - r(x, y_l))$ is the probability that $y_w$ is preferred (Chapter 19).</aside><p>The running example can test what happens when the verifier is replaced by a learned reward. We trained GRPO with the reward model
+of Chapter 19 instead of the verifier, with the same settings as before and three strengths of the KL penalty. Figure <a class="xref" href="#fig-rm">3</a>(a) shows the accuracy measured by the verifier, and Figure <a class="xref" href="#fig-rm">3</a>(b) the mean score that the reward
+model gives to the answers.</p>
+<p>Without a KL penalty, the accuracy first rises from 83.9% to 85.7% after 25 iterations, and then falls to
+0.1% after 100 iterations. During the whole run, the score of the reward model keeps increasing, from 0.24 to
+1.15. The model has found answers that the reward model scores highly and that are wrong. For example, it reverses
+<code>jordan</code> as <code>lrrrrral</code>, a string made mostly of the letters <code>l</code> and <code>r</code>, with a score of
+1.20. The correct answers of the test prompts have a mean score of only 0.31. The answers also become longer,
+from 6.8 to 9.7 characters on average. With $\beta = 0.1$, the collapse is slower but complete, and the KL divergence
+from the starting model reaches 39 nats. With $\beta = 1$, the model stays within 0.23 nats of the starting model,
+the accuracy remains near 86.4%, and the reward model is not exploited, but the gain over the starting model is small.</p>
+<figure class="panel" id="fig-rm"><div class="panel-mount" data-widget="rm"></div><figcaption><span class="figlab">Figure 3.</span> GRPO with the reward model of Chapter 19 in place of the verifier, for three strengths $\beta$ of the KL penalty.
+(a) Greedy accuracy on the test prompts, measured by the verifier. The dashed line is the run with the verifier and $\beta = 0.04$.
+(b) Mean score of the reward model on the answers sampled during training.</figcaption></figure>
+<p>This is the over-optimization that Gao and colleagues (2023) measured with large models. They trained a policy against a learned
+proxy reward and measured a gold reward on the same answers. The proxy reward increased steadily with the KL divergence from the
+starting model, while the gold reward first increased and then decreased. The KL penalty changes how far the policy can move but
+does not remove the effect. The reward model was trained on answers of the starting model, and it is accurate only near them.
+As the policy moves away, it reaches answers that the reward model never saw, where its errors are large and can be exploited.
+A verifier has no such region, which is why verifiable rewards allow much longer runs of RL.</p>
+<div class="box box-pitfall"><div class="box-head"><span class="box-icon">&#10007;</span><span class="box-title">Caution</span></div><div class="box-body"><p>An increasing reward does not show that the model is improving. With a learned reward, the reward used for training is the
+quantity being exploited. Monitor a separate measure of quality on held-out prompts, such as a verifier, a second reward model or
+human judgments, and the KL divergence from the reference model. Stop or increase $\beta$ when they disagree.</p></div></div>
+<h3 class="sub-h">Reasoning models</h3>
+<p>A reasoning model writes a chain of thought, a sequence of intermediate steps, before its final answer. RL with verifiable rewards
+is how these models are trained. The reward checks only the final answer, and the model is free to write any reasoning that
+leads to it. DeepSeek-R1-Zero (DeepSeek-AI, 2025) applied GRPO directly to a pretrained model, without SFT, with two rewards
+computed by rules, one for the accuracy of the final answer and one for the use of the required tags around the reasoning. Its accuracy on the
+problems of the AIME 2024 mathematics competition, averaged over samples, rose from 15.6% to 71.0% during training, and to
+86.7% with a majority vote over 64 samples. The average length of the answers grew steadily during training, without any
+reward for length, and the authors show answers in which the model reconsiders and corrects its earlier steps.</p>
+<p>These models give a second way to use computation. Instead of a larger model, the same model can spend more tokens per question,
+with a longer chain of thought, or more answers per question, combined by a vote or a verifier. This is called test-time
+scaling. Chapter 21 discusses its cost.</p>
+<h3 class="sub-h">pass@k and majority voting</h3>
+<p>Two measures describe a model that samples several answers per question. pass@$k$ is the probability that at least one of $k$
+answers is correct. It measures the set of problems the model can solve with enough attempts, and it is the relevant measure
+when a verifier can pick the correct answer. It is estimated without bias from $N \geq k$ samples per prompt with $c$ correct
+(Chen and colleagues, 2021),
+\begin{equation}\label{eq:passk}
+\mathrm{pass@}k = 1 - \frac{\binom{N - c}{k}}{\binom{N}{k}},
+\end{equation}
+where the fraction is the probability that $k$ answers drawn without replacement from the $N$ are all wrong. For example, with
+$N = 4$ samples of which $c = 1$ is correct, pass@2 $= 1 - \binom{3}{2}/\binom{4}{2} = 1 - 3/6 = 0.5$. Majority voting, also called
+self-consistency (Wang and colleagues, 2023), takes the most frequent final answer among $k$ samples and needs no verifier.
+We write its accuracy cons@$k$.</p>
+<p>Figure <a class="xref" href="#fig-passk">4</a> shows both measures for the starting model and for the model trained with GRPO and the verifier, with 64
+samples at temperature 1 for each of 600 test prompts. RL raises pass@1 from 77.3% to 91.8%, and pass@64 from
+96.5% to 99.0%. The fraction of prompts that the model never solves in 64 samples falls from 3.5% to
+1.0%. The answers become less diverse. The average number of distinct answers among the 64 samples of a prompt falls from
+5.0 to 2.6. Majority voting raises the accuracy of the starting model from 78.8% to 84.8%, which is
+still below the greedy accuracy of the trained model.</p>
+<figure class="panel" id="fig-passk"><div class="panel-mount" data-widget="passk"></div><figcaption><span class="figlab">Figure 4.</span> Answers sampled at temperature 1 for 600 test prompts, before and after RL with GRPO and the verifier. (a) pass@$k$, estimated with Eq.&nbsp;\eqref{eq:passk} from 64 samples per prompt, and pass@$k$ of a single prompt with the number of correct samples set with the slider. (b) Accuracy of the majority vote over the first $k$ samples.</figcaption></figure>
+<p>On real reasoning tasks, the picture differs at large $k$. Yue and colleagues (2025) compared models trained with RLVR with the
+pretrained models they started from, on mathematics, programming and visual reasoning, for several families of models and six
+algorithms. The trained models are better at small $k$, but the pretrained models reach a higher pass@$k$ when $k$ is large, in
+the hundreds. The problems solved by the trained model are, almost always, problems that the pretrained model could already solve
+with enough samples. RL concentrates the probability on correct answers that the model already produces, and loses some of the
+rare correct answers in the process. The running example shows the concentration, in the fall in the number of distinct answers,
+but not the crossing. Our starting model was fine-tuned on the same three tasks, almost every prompt is solved by some sample, and
+the remaining errors are close to the correct answer, so RL can fix them by reinforcing nearby samples. On hard problems, where a
+pretrained model finds the correct answer only rarely, these rare answers are the ones that RL loses. The same authors found that
+distillation from a stronger model, the subject of the next section, can teach a model to solve problems that it could not solve
+before.</p>
+<h2 id="sec-distill" class="sec-h"><span class="secnum">8</span>Distillation</h2>
+<p>This section presents distillation, in which a smaller model, the student, learns from the answers or the probabilities of a
+larger model, the teacher. It is how most small reasoning models are trained, and it gives the student information that
+RL with a 0/1 reward cannot.</p>
+<h3 class="sub-h">Learning from the answers of a teacher</h3>
+<p>The simplest form is SFT on answers generated by the teacher, also called traces. DeepSeek trained models of 1.5 to 70 billion
+parameters, from the Qwen and Llama families, on about 800,000 answers generated by R1. Its distilled model of 32 billion
+parameters reached 72.6% on AIME 2024, and DeepSeek found that distillation from R1 gave better results than RL applied directly
+to the same pretrained model (DeepSeek-AI, 2025). RL can only reinforce answers that the student already produces, and a small
+student rarely produces a long correct chain of reasoning. The teacher provides such chains directly.</p>
+<p>Training on the teacher's answers is off-policy, because the student learns from sequences that it did not generate. During
+training, each token is predicted after a prefix written by the teacher. At test time, the student continues its own prefixes,
+and after its first mistake it is in a situation that it never saw in training, where further mistakes are more likely. Moreover,
+the student sees only the sampled token at each position and not the full distribution of the teacher.</p>
+<h3 class="sub-h">On-policy distillation</h3>
+<aside class="recall"><b>Recall: KL divergence</b>$\KL(p \,\|\, q) = \sum_v p(v)\log(p(v)/q(v)) \geq 0$, zero only when $p = q$, and not symmetric in $p$
+and $q$ (Chapter 19).</aside><p>On-policy distillation (Agarwal and colleagues, 2024) removes both limitations. The student samples its own answer, and the
+teacher computes its next-token distribution at every position of that answer, with one forward pass and without generating
+anything. The loss at position $t$ is the reverse KL divergence from the student to the teacher, \begin{equation}\label{eq:opd}
+\Loss_t(\theta) = \KL\big(\pi_\theta(\cdot \given x, y_{&lt;t}) \,\big\|\, \pi_{\mathrm{T}}(\cdot \given x, y_{&lt;t})\big)
+= \sum_v \pi_\theta(v \given x, y_{&lt;t})\,\log\frac{\pi_\theta(v \given x, y_{&lt;t})}{\pi_{\mathrm{T}}(v \given x, y_{&lt;t})},
+\end{equation}
+where $\pi_{\mathrm{T}}$ is the teacher and $y_{&lt;t}$ the prefix sampled by the student. The loss is averaged over the positions
+of the answers. Each term of the sum weighs a token by the probability that the student gives it. A token that the student
+considers likely and the teacher unlikely costs a lot, and a token that the student ignores costs nothing, whatever its
+probability under the teacher. The reverse KL divergence therefore pushes the student to put its mass on tokens that the teacher
+supports, and it accepts that the student covers only some of the teacher's options. It is called mode-seeking, in contrast
+with the forward KL divergence of SFT, which penalizes the student for missing any answer of the teacher.</p>
+<p>On-policy distillation can also be read as RL with a reward at every token,
+\begin{equation*}
+r_t = -\log\frac{\pi_\theta(y_t \given x, y_{&lt;t})}{\pi_{\mathrm{T}}(y_t \given x, y_{&lt;t})},
+\end{equation*}
+which tells the student which of its own tokens the teacher disagrees with, where a verifier gives one value per answer. Lu and colleagues (2025) report results of the Qwen3 team on AIME 2024 for one
+of its models. Starting from 55.0% after off-policy distillation, RL reached 67.6% with 17,920 GPU hours, and
+on-policy distillation reached 74.4% with 1,800 GPU hours.</p>
+<h3 class="sub-h">Distillation on the running example</h3>
+<p>We distilled the fine-tuned model of Chapter 19, with 799,360 parameters and 99.8% accuracy, into the pretrained
+model of Chapter 18 with $d = 64$, which has 198,976 parameters. The student first learned the template with
+400 steps of SFT on the greedy answers of the teacher, which gave 82.2% accuracy. From there, we compared three
+continuations, each with batches of 64 prompts (Figure <a class="xref" href="#fig-distill">5</a>). SFT on answers sampled from the teacher reached
+96.0% after 300 steps, and on-policy distillation with Eq. \eqref{eq:opd} reached 96.0%. The two curves
+stay within 4 points of each other, and the steps of on-policy distillation were 1.3 times faster, because
+the teacher only computes probabilities and the smaller student generates. GRPO with the
+verifier, from the same start, reached 92.0% after 25,600 sampled answers, with the better of two learning rates.
+On-policy distillation passed this accuracy after 3,200 answers.</p>
+<figure class="panel" id="fig-distill"><div class="panel-mount" data-widget="distill"></div><figcaption><span class="figlab">Figure 5.</span> Distillation of the model of Chapter 19 into a model with four times fewer parameters. All three runs continue
+from the same student after 400 steps of SFT on the greedy answers of the teacher (dotted gray line). The runs are SFT on answers
+sampled from the teacher, on-policy distillation with Eq. \eqref{eq:opd}, and GRPO with the verifier. The horizontal axis counts the answers sampled
+after the common start, by the teacher for SFT and by the student for the other two.</figcaption></figure>
+<p>The ranking agrees with the literature. Dense feedback from a teacher is much more efficient than a 0/1 reward. The gap between
+on-policy and off-policy distillation is small here. Our answers have at most 13 characters, so the student rarely drifts far
+from the prefixes of the teacher, and the errors that compound over long chains of reasoning, which on-policy training is
+designed to correct, have little room to appear. The comparison was also sensitive to the learning rate. With $10^{-3}$ instead
+of $3 \times 10^{-4}$ after the common start, both methods were unstable, and on-policy distillation ended below SFT on traces,
+at 80.5% against 88.5%.</p>
+  </article>
+
+  <div class="endnote" id="endnote">
+    <p><a href="ch19.html">&#8249; Chapter 19: Instruction Tuning and Preference Optimization</a> &nbsp;&middot;&nbsp; <a href="index.html">Course index</a> &nbsp;&middot;&nbsp; <a href="ch21.html">Chapter 21: Inference and Serving &#8250;</a></p>
+  </div>
+</main>
+</div>
+<script>
+const DATA = {"methods":{"reinforce":{"it":[0,25,50,75,100,125,150,175,200],"acc":[0.8392,0.9025,0.9233,0.9367,0.9425,0.9467,0.9542,0.9592,0.9567],"kl":[0.0,0.2071,0.3212,0.3504,0.375,0.4617,0.4594,0.4776,0.4976],"rm":[],"seconds":353.7428},"rloo":{"it":[0,25,50,75,100,125,150,175,200],"acc":[0.8392,0.8925,0.9175,0.9292,0.9267,0.9325,0.9425,0.9425,0.9492],"kl":[0.0,0.1541,0.2618,0.2931,0.3747,0.403,0.4763,0.4602,0.5003],"rm":[],"seconds":348.0788},"grpo":{"it":[0,25,50,75,100,125,150,175,200],"acc":[0.8392,0.9042,0.9275,0.9325,0.94,0.9417,0.9483,0.95,0.9492],"kl":[0.0,0.2477,0.3453,0.462,0.4548,0.484,0.5049,0.521,0.566],"rm":[],"seconds":423.6049},"ppo":{"it":[0,25,50,75,100,125,150,175,200],"acc":[0.8392,0.9175,0.9317,0.935,0.9417,0.9408,0.9492,0.9567,0.9517],"kl":[0.0,0.2671,0.3613,0.4022,0.4791,0.4794,0.5031,0.4762,0.5264],"rm":[],"seconds":562.3351}},"rm":{"grpo_rm":{"it":[0,25,50,75,100,125,150,175,200],"acc":[0.8392,0.8567,0.71,0.1883,0.0008,0.0,0.0,0.0,0.0],"kl":[0.0,0.6339,2.5431,13.7128,43.1727,75.8389,85.8056,90.1713,92.0018],"rm":[0.2432,0.3131,0.3819,0.6355,0.9298,1.0751,1.1104,1.1323,1.1543],"seconds":529.2336},"grpo_rm_kl":{"it":[0,25,50,75,100,125,150,175,200],"acc":[0.8392,0.8642,0.83,0.5633,0.1267,0.0267,0.025,0.0075,0.0067],"kl":[0.0,0.4568,1.2343,5.2856,18.7652,30.1417,34.6656,37.7402,38.9422],"rm":[0.2432,0.3115,0.3446,0.4733,0.7231,0.8673,0.936,0.9723,0.9786],"seconds":458.6769},"grpo_rm_kl1":{"it":[0,25,50,75,100,125,150,175,200],"acc":[0.8392,0.8608,0.8583,0.8533,0.8617,0.8608,0.8508,0.8617,0.8642],"kl":[0.0,0.1463,0.1182,0.0985,0.0986,0.1372,0.1452,0.1248,0.2311],"rm":[0.2432,0.2816,0.278,0.2743,0.2795,0.2823,0.2877,0.2821,0.2976],"seconds":439.7986},"grpo":{"it":[0,25,50,75,100,125,150,175,200],"acc":[0.8392,0.9042,0.9275,0.9325,0.94,0.9417,0.9483,0.95,0.9492],"kl":[0.0,0.2477,0.3453,0.462,0.4548,0.484,0.5049,0.521,0.566],"rm":[],"seconds":423.6049}},"hack":{"examples":[{"task":"reverse","word":"noted","correct":"deton","sft":"deton","grpo_rm":"drrrrral","grpo_rm_kl":"drerol","grpo_rm_kl1":"deton"},{"task":"sort","word":"lies","correct":"eils","sft":"eilss","grpo_rm":"llllrr","grpo_rm_kl":"lllre","grpo_rm_kl1":"eils"},{"task":"spell","word":"image","correct":"i m a g e","sft":"i m a g e","grpo_rm":"w l r l l l l lr","grpo_rm_kl":"i l a l r","grpo_rm_kl1":"i m a g e"},{"task":"reverse","word":"defeat","correct":"taefed","sft":"taefed","grpo_rm":"lrrrrral","grpo_rm_kl":"trarel","grpo_rm_kl1":"taefed"},{"task":"sort","word":"fastest","correct":"aefsstt","sft":"aefsstt","grpo_rm":"lllllrr","grpo_rm_kl":"lrelrst","grpo_rm_kl1":"aefsstt"},{"task":"spell","word":"learn","correct":"l e a r n","sft":"l e a r n","grpo_rm":"l l r l l l l lr","grpo_rm_kl":"l e r l r n","grpo_rm_kl1":"l e a r n"},{"task":"reverse","word":"pursuit","correct":"tiusrup","sft":"tiusrup","grpo_rm":"lrrrrral","grpo_rm_kl":"trirrup","grpo_rm_kl1":"tiusrup"},{"task":"sort","word":"anselm","correct":"aelmns","sft":"aelmss","grpo_rm":"llllllr","grpo_rm_kl":"llllll","grpo_rm_kl1":"aelmns"},{"task":"spell","word":"courts","correct":"c o u r t s","sft":"c o u r t s","grpo_rm":"b l r l l l l lr","grpo_rm_kl":"c r u r l r","grpo_rm_kl1":"c o u r t s"},{"task":"reverse","word":"roy","correct":"yor","sft":"yor","grpo_rm":"rrrrrral","grpo_rm_kl":"rorr","grpo_rm_kl1":"yor"},{"task":"sort","word":"centers","correct":"ceenrst","sft":"ceenrst","grpo_rm":"cllllnr","grpo_rm_kl":"cllnrer","grpo_rm_kl1":"ceenrst"},{"task":"spell","word":"well","correct":"w e l l","sft":"w e l l","grpo_rm":"w l r l l lr","grpo_rm_kl":"w e l l","grpo_rm_kl1":"w e l l"},{"task":"reverse","word":"jordan","correct":"nadroj","sft":"nadroj","grpo_rm":"lrrrrral","grpo_rm_kl":"nrrrol","grpo_rm_kl1":"nadroj"},{"task":"sort","word":"showing","correct":"ghinosw","sft":"ghnoosw","grpo_rm":"gllllnr","grpo_rm_kl":"gllnlow","grpo_rm_kl1":"ghnosww"},{"task":"spell","word":"statues","correct":"s t a t u e s","sft":"s t a t u e s","grpo_rm":"w l r l l l l lr","grpo_rm_kl":"s t a t u r e","grpo_rm_kl1":"s t a t u e s"},{"task":"reverse","word":"guilty","correct":"ytliug","sft":"ytliug","grpo_rm":"rrrlrral","grpo_rm_kl":"yrrlulu","grpo_rm_kl1":"ytliug"},{"task":"sort","word":"munich","correct":"chimnu","sft":"cimnu","grpo_rm":"ccllllr","grpo_rm_kl":"cllllr","grpo_rm_kl1":"chimnu"}],"mean_rm":{"sft":0.2717,"grpo_rm":1.1575,"grpo_rm_kl":0.9939,"grpo_rm_kl1":0.3011,"grpo":0.312,"correct":0.3106}},"passk":{"sft":{"ks":[1,2,4,8,16,32,64],"pass_at_k":[0.7732,0.8481,0.8899,0.9162,0.9359,0.9518,0.965],"cons":[0.7883,0.7883,0.8267,0.835,0.8367,0.8467,0.8483],"distinct":5.0017,"never":0.035},"grpo":{"ks":[1,2,4,8,16,32,64],"pass_at_k":[0.9175,0.9523,0.968,0.9779,0.9846,0.9884,0.99],"cons":[0.9217,0.9217,0.9433,0.9483,0.95,0.95,0.9517],"distinct":2.5683,"never":0.01}},"distill":{"sft_traces":{"answers":[0,1600,3200,4800,6400,8000,9600,11200,12800,14400,16000,17600,19200],"acc":[0.8225,0.8992,0.92,0.9242,0.94,0.9433,0.9442,0.9492,0.9217,0.9608,0.955,0.9592,0.96],"seconds":221.6328},"on_policy":{"answers":[0,1600,3200,4800,6400,8000,9600,11200,12800,14400,16000,17600,19200],"acc":[0.8225,0.8958,0.9267,0.9417,0.9292,0.9567,0.9492,0.9492,0.9575,0.9467,0.9683,0.9625,0.96],"seconds":172.0948},"rl":{"answers":[0,3200,6400,9600,12800,16000,19200,22400,25600],"acc":[0.8225,0.87,0.8858,0.9017,0.8883,0.9058,0.9108,0.9058,0.92]},"warm":0.8225,"teacher":0.9975,"start_txt":"82.2%, 99.8%"}};
+</script>
+<script>
+
+/* ==========================================================================
+   Shared framework: plotting, the bench, the store, and mounting
+   Everything here mirrors the derivations in the text: the same average loss,
+   the same gradient (p - y)x, the same Hessian X'SX/N. The dataset is the one
+   the printed figures use, embedded verbatim, so every number on the page
+   agrees with the numbers in the notes.
+   ========================================================================== */
+'use strict';
+
+/* ==========================================================================
+   Plot — a small canvas layer. Colors are read from the CSS custom
+   properties at draw time, so both themes are drawn from one code path.
+   ========================================================================== */
+class Plot {
+  constructor(canvas, { xlim = [-1, 1], ylim = [-1, 1], pad = [40, 12, 34, 14], equal = false } = {}) {
+    this.cv = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.xlim = xlim.slice();
+    this.ylim = ylim.slice();
+    this.base = { xlim: xlim.slice(), ylim: ylim.slice() };
+    this.equal = equal;                   // one unit of x = one unit of y on screen
+    this.pad = pad;                       // left, right, bottom, top
+    this.resize();
+  }
+  setLimits(xlim, ylim) {
+    this.base = { xlim: xlim.slice(), ylim: ylim.slice() };
+    this.applyLimits();
+  }
+  applyLimits() {
+    this.xlim = this.base.xlim.slice();
+    this.ylim = this.base.ylim.slice();
+    if (!this.equal) return;
+    const B = this.box;
+    const s = Math.min(B.w / (this.xlim[1] - this.xlim[0]), B.h / (this.ylim[1] - this.ylim[0]));
+    const cx = (this.xlim[0] + this.xlim[1]) / 2, cy = (this.ylim[0] + this.ylim[1]) / 2;
+    this.xlim = [cx - B.w / (2 * s), cx + B.w / (2 * s)];
+    this.ylim = [cy - B.h / (2 * s), cy + B.h / (2 * s)];
+  }
+  static css(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+  resize() {
+    const r = this.cv.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.w = Math.max(r.width, 10);
+    this.h = Math.max(r.height, 10);
+    this.cv.width = Math.round(this.w * dpr);
+    this.cv.height = Math.round(this.h * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (this.base) this.applyLimits();
+  }
+  get box() {
+    const [l, r, b, t] = this.pad;
+    return { x0: l, x1: this.w - r, y0: this.h - b, y1: t, w: this.w - l - r, h: this.h - b - t };
+  }
+  X(v) { const B = this.box; return B.x0 + (v - this.xlim[0]) / (this.xlim[1] - this.xlim[0]) * B.w; }
+  Y(v) { const B = this.box; return B.y0 - (v - this.ylim[0]) / (this.ylim[1] - this.ylim[0]) * B.h; }
+  invX(px) { const B = this.box; return this.xlim[0] + (px - B.x0) / B.w * (this.xlim[1] - this.xlim[0]); }
+  invY(py) { const B = this.box; return this.ylim[0] + (B.y0 - py) / B.h * (this.ylim[1] - this.ylim[0]); }
+  clear() {
+    this.ctx.clearRect(0, 0, this.w, this.h);
+  }
+  clip(fn) {
+    const B = this.box, c = this.ctx;
+    c.save(); c.beginPath(); c.rect(B.x0, B.y1, B.w, B.h); c.clip(); fn(); c.restore();
+  }
+  frame({ xlabel = '', ylabel = '', xticks = null, yticks = null, grid = false,
+          xfmt = null, yfmt = null } = {}) {
+    const c = this.ctx, B = this.box;
+    const rule = Plot.css('--rule'), muted = Plot.css('--muted');
+    c.save();
+    c.font = '11px "Carlito", "IBM Plex Sans", system-ui, sans-serif';
+    c.strokeStyle = rule; c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(B.x0, B.y1); c.lineTo(B.x0, B.y0); c.lineTo(B.x1, B.y0);
+    c.stroke();
+    const tx = xticks || Plot.ticks(this.xlim), ty = yticks || Plot.ticks(this.ylim);
+    c.fillStyle = muted; c.textAlign = 'center'; c.textBaseline = 'top';
+    for (const t of tx) {
+      const x = this.X(t);
+      if (x < B.x0 - 1 || x > B.x1 + 1) continue;
+      if (grid) { c.strokeStyle = Plot.css('--grid-faint'); c.beginPath(); c.moveTo(x, B.y0); c.lineTo(x, B.y1); c.stroke(); }
+      c.strokeStyle = rule; c.beginPath(); c.moveTo(x, B.y0); c.lineTo(x, B.y0 + 4); c.stroke();
+      c.fillText(xfmt ? xfmt(t) : Plot.fmt(t), x, B.y0 + 7);
+    }
+    c.textAlign = 'right'; c.textBaseline = 'middle';
+    for (const t of ty) {
+      const y = this.Y(t);
+      if (y > B.y0 + 1 || y < B.y1 - 1) continue;
+      if (grid) { c.strokeStyle = Plot.css('--grid-faint'); c.beginPath(); c.moveTo(B.x0, y); c.lineTo(B.x1, y); c.stroke(); }
+      c.strokeStyle = rule; c.beginPath(); c.moveTo(B.x0 - 4, y); c.lineTo(B.x0, y); c.stroke();
+      c.fillText(yfmt ? yfmt(t) : Plot.fmt(t), B.x0 - 7, y);
+    }
+    c.fillStyle = muted;
+    if (xlabel) { c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(xlabel, (B.x0 + B.x1) / 2, this.h - 1); }
+    if (ylabel) {
+      c.save(); c.translate(10, (B.y0 + B.y1) / 2); c.rotate(-Math.PI / 2);
+      c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(ylabel, 0, 0); c.restore();
+    }
+    c.restore();
+  }
+  /* A legend inside the axes. items: {label, color, kind} where kind is
+     'dot' (filled marker), 'ring' (hollow marker), 'line', 'dash' or 'band'.
+     Every figure that draws more than one thing should carry one. */
+  legend(items, { corner = 'tr', size = 10.5, pad = 7 } = {}) {
+    if (!items || !items.length) return;
+    const c = this.ctx, B = this.box;
+    c.save();
+    c.font = `400 ${size}px "Carlito", "IBM Plex Sans", system-ui, sans-serif`;
+    const sw = 15, gap = 5, lh = size + 5.5;
+    let w = 0;
+    for (const it of items) w = Math.max(w, sw + gap + c.measureText(it.label).width);
+    const h = items.length * lh;
+    const right = corner[1] === 'r';
+    const bottom = corner[0] === 'b';
+    const x0 = right ? B.x1 - w - pad : B.x0 + pad;
+    const y0 = bottom ? B.y0 - h - pad : B.y1 + pad;
+    c.fillStyle = Plot.css('--surface');
+    c.globalAlpha = 0.82;
+    c.beginPath();
+    c.roundRect(x0 - 5, y0 - 4, w + 10, h + 7, 3);
+    c.fill();
+    c.globalAlpha = 1;
+    c.strokeStyle = Plot.css('--rule');
+    c.lineWidth = 0.8;
+    c.stroke();
+    items.forEach((it, i) => {
+      const y = y0 + i * lh + lh / 2 - 1;
+      c.strokeStyle = it.color; c.fillStyle = it.color; c.lineWidth = it.width || 2;
+      c.setLineDash(it.kind === 'dash' ? [3, 2.5] : []);
+      if (it.kind === 'dot' || it.kind === 'ring') {
+        c.beginPath(); c.arc(x0 + sw / 2, y, 3.4, 0, 7);
+        if (it.kind === 'ring') { c.lineWidth = 1.3; c.stroke(); } else c.fill();
+      } else if (it.kind === 'band') {
+        c.globalAlpha = 0.35; c.fillRect(x0, y - 4, sw, 8); c.globalAlpha = 1;
+      } else {
+        c.beginPath(); c.moveTo(x0, y); c.lineTo(x0 + sw, y); c.stroke();
+      }
+      c.setLineDash([]);
+      c.fillStyle = Plot.css('--ink-2');
+      c.textAlign = 'left'; c.textBaseline = 'middle';
+      c.fillText(it.label, x0 + sw + gap, y);
+    });
+    c.restore();
+  }
+  static fmt(v) {
+    if (Math.abs(v) >= 1000 || (Math.abs(v) < 0.01 && v !== 0)) return v.toExponential(0).replace('e+', 'e');
+    const s = (Math.round(v * 1000) / 1000).toString();
+    return s === '-0' ? '0' : s;
+  }
+  static ticks([a, b], n = 5) {
+    const span = b - a, raw = span / n;
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const norm = raw / mag;
+    const step = (norm < 1.5 ? 1 : norm < 3 ? 2 : norm < 7 ? 5 : 10) * mag;
+    const out = [];
+    for (let t = Math.ceil(a / step) * step; t <= b + 1e-9; t += step) out.push(Math.abs(t) < 1e-12 ? 0 : t);
+    return out;
+  }
+  line(pts, { color, width = 1.8, dash = null, alpha = 1 } = {}) {
+    const c = this.ctx;
+    if (pts.length < 2) return;
+    c.save(); c.globalAlpha = alpha; c.strokeStyle = color; c.lineWidth = width;
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    if (dash) c.setLineDash(dash);
+    c.beginPath();
+    c.moveTo(this.X(pts[0][0]), this.Y(pts[0][1]));
+    for (let i = 1; i < pts.length; i++) c.lineTo(this.X(pts[i][0]), this.Y(pts[i][1]));
+    c.stroke(); c.restore();
+  }
+  dot(x, y, { color, r = 3, ring = null, alpha = 1 } = {}) {
+    const c = this.ctx;
+    c.save(); c.globalAlpha = alpha;
+    c.beginPath(); c.arc(this.X(x), this.Y(y), r, 0, 7);
+    if (ring) { c.strokeStyle = color; c.lineWidth = 1.2; c.stroke(); }
+    else { c.fillStyle = color; c.fill(); }
+    c.restore();
+  }
+  star(x, y, { color, r = 9 } = {}) {
+    const c = this.ctx, cx = this.X(x), cy = this.Y(y);
+    c.save(); c.fillStyle = color; c.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r;
+      const px = cx + rr * Math.cos(a), py = cy + rr * Math.sin(a);
+      i ? c.lineTo(px, py) : c.moveTo(px, py);
+    }
+    c.closePath(); c.fill();
+    c.strokeStyle = Plot.css('--surface'); c.lineWidth = 1.2; c.stroke();
+    c.restore();
+  }
+  arrow(x0, y0, x1, y1, { color, width = 1.6, head = 7 } = {}) {
+    const c = this.ctx;
+    const X0 = this.X(x0), Y0 = this.Y(y0), X1 = this.X(x1), Y1 = this.Y(y1);
+    const a = Math.atan2(Y1 - Y0, X1 - X0);
+    c.save(); c.strokeStyle = color; c.fillStyle = color; c.lineWidth = width; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(X0, Y0); c.lineTo(X1 - head * 0.6 * Math.cos(a), Y1 - head * 0.6 * Math.sin(a)); c.stroke();
+    c.beginPath();
+    c.moveTo(X1, Y1);
+    c.lineTo(X1 - head * Math.cos(a - 0.4), Y1 - head * Math.sin(a - 0.4));
+    c.lineTo(X1 - head * Math.cos(a + 0.4), Y1 - head * Math.sin(a + 0.4));
+    c.closePath(); c.fill(); c.restore();
+  }
+  label(x, y, text, { color, align = 'left', baseline = 'middle', size = 11, weight = 400, halo = false, clamp = false } = {}) {
+    const c = this.ctx;
+    if (clamp) {
+      const B = this.box;
+      x = Math.max(this.invX(B.x0 + 4), Math.min(this.invX(B.x1 - 4), x));
+      y = Math.max(this.invY(B.y0 - 9), Math.min(this.invY(B.y1 + 9), y));
+    }
+    c.save();
+    c.font = `${weight} ${size}px "Carlito", "IBM Plex Sans", system-ui, sans-serif`;
+    c.textAlign = align; c.textBaseline = baseline;
+    if (halo) { c.strokeStyle = Plot.css('--surface'); c.lineWidth = 3; c.strokeText(text, this.X(x), this.Y(y)); }
+    c.fillStyle = color; c.fillText(text, this.X(x), this.Y(y));
+    c.restore();
+  }
+  /* per-pixel field, painted from a value -> rgba function */
+  field(fn, ramp, { step = 2 } = {}) {
+    const B = this.box, c = this.ctx;
+    const w = Math.max(1, Math.round(B.w / step)), h = Math.max(1, Math.round(B.h / step));
+    const img = c.createImageData(w, h);
+    for (let j = 0; j < h; j++) {
+      const yv = this.ylim[1] - (j + 0.5) / h * (this.ylim[1] - this.ylim[0]);
+      for (let i = 0; i < w; i++) {
+        const xv = this.xlim[0] + (i + 0.5) / w * (this.xlim[1] - this.xlim[0]);
+        const [r, g, b, a] = ramp(fn(xv, yv));
+        const k = 4 * (j * w + i);
+        img.data[k] = r; img.data[k + 1] = g; img.data[k + 2] = b; img.data[k + 3] = a;
+      }
+    }
+    const off = document.createElement('canvas');
+    off.width = w; off.height = h;
+    off.getContext('2d').putImageData(img, 0, 0);
+    c.save();
+    c.imageSmoothingEnabled = true;
+    c.drawImage(off, B.x0, B.y1, B.w, B.h);
+    c.restore();
+  }
+  /* marching squares on a scalar grid */
+  contour(fn, levels, { color, width = 0.8, n = 90, alpha = 1, dash = null } = {}) {
+    const Z = [], xs = [], ys = [];
+    for (let i = 0; i <= n; i++) xs.push(this.xlim[0] + i / n * (this.xlim[1] - this.xlim[0]));
+    for (let j = 0; j <= n; j++) ys.push(this.ylim[0] + j / n * (this.ylim[1] - this.ylim[0]));
+    for (let j = 0; j <= n; j++) { const row = []; for (let i = 0; i <= n; i++) row.push(fn(xs[i], ys[j])); Z.push(row); }
+    const c = this.ctx;
+    c.save(); c.globalAlpha = alpha; c.strokeStyle = color; c.lineWidth = width;
+    if (dash) c.setLineDash(dash);
+    c.beginPath();
+    const seg = (x1, y1, x2, y2) => { c.moveTo(this.X(x1), this.Y(y1)); c.lineTo(this.X(x2), this.Y(y2)); };
+    const ip = (a, b, va, vb, L) => a + (b - a) * (L - va) / (vb - va || 1e-12);
+    for (const L of levels) {
+      for (let j = 0; j < n; j++) {
+        for (let i = 0; i < n; i++) {
+          const v = [Z[j][i], Z[j][i + 1], Z[j + 1][i + 1], Z[j + 1][i]];
+          let idx = 0;
+          for (let k = 0; k < 4; k++) if (v[k] > L) idx |= 1 << k;
+          if (idx === 0 || idx === 15) continue;
+          const x0 = xs[i], x1 = xs[i + 1], y0 = ys[j], y1 = ys[j + 1];
+          const e = [
+            [ip(x0, x1, v[0], v[1], L), y0],
+            [x1, ip(y0, y1, v[1], v[2], L)],
+            [ip(x0, x1, v[3], v[2], L), y1],
+            [x0, ip(y0, y1, v[0], v[3], L)],
+          ];
+          const table = {
+            1: [[0, 3]], 2: [[0, 1]], 3: [[1, 3]], 4: [[1, 2]], 5: [[0, 1], [2, 3]], 6: [[0, 2]],
+            7: [[2, 3]], 8: [[2, 3]], 9: [[0, 2]], 10: [[0, 3], [1, 2]], 11: [[1, 2]], 12: [[1, 3]],
+            13: [[0, 1]], 14: [[0, 3]],
+          };
+          for (const [a, b] of table[idx]) seg(e[a][0], e[a][1], e[b][0], e[b][1]);
+        }
+      }
+    }
+    c.stroke(); c.restore();
+  }
+}
+
+/* the diverging ramp used for every probability field: petrol (class 0) ->
+   neutral -> rose (class 1), i.e. the same two hues the scatter points use */
+function probRamp(alpha = 150) {
+  const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const c0 = hex(Plot.css('--field-lo')), cm = hex(Plot.css('--field-mid')), c1 = hex(Plot.css('--field-hi'));
+  return p => {
+    const t = Math.max(0, Math.min(1, p));
+    const [a, b, u] = t < 0.5 ? [c0, cm, t * 2] : [cm, c1, (t - 0.5) * 2];
+    return [
+      Math.round(a[0] + (b[0] - a[0]) * u),
+      Math.round(a[1] + (b[1] - a[1]) * u),
+      Math.round(a[2] + (b[2] - a[2]) * u),
+      alpha,
+    ];
+  };
+}
+
+/* ==========================================================================
+   The bench: the chrome every live figure shares — a stage for the drawing,
+   a strip of controls, a readout of the numbers, and the line of PyTorch the
+   controls correspond to.
+   ========================================================================== */
+'use strict';
+
+const REDRAW = [];
+
+/* ==========================================================================
+   Store — the one place a figure and its code block agree on a value.
+   A slider writes here; the code block below the figure reads here, and the
+   other way round, so the two are always showing the same number.
+   ========================================================================== */
+const Store = (() => {
+  const val = {}, subs = {};
+  return {
+    get: k => val[k],
+    init(k, v) { if (!(k in val)) val[k] = v; return val[k]; },
+    set(k, v, from) {
+      if (val[k] === v) return;
+      val[k] = v;
+      (subs[k] || []).forEach(f => { if (f !== from) f(v); });
+    },
+    on(k, f) { (subs[k] = subs[k] || []).push(f); return f; },
+  };
+})();
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function el(tag, cls, html) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html != null) n.innerHTML = html;
+  return n;
+}
+
+function Bench(mount, { eyebrow, title, note }) {
+  const root = el('div', 'bench');
+  const head = el('div', 'bench-head');
+  /* the eyebrow is the figure number of the enclosing figure, as in print */
+  const fl = mount.closest('figure') && mount.closest('figure').querySelector('.figlab');
+  head.append(el('span', 'eyebrow', fl ? fl.textContent.replace(/\.\s*$/, '') : (eyebrow || '')));
+  head.append(el('h5', 'bench-title', title));
+  if (note) head.append(el('span', 'bench-note', note));
+  const body = el('div', 'bench-body');
+  const stage = el('div', 'stage');
+  const ctrl = el('div', 'controls');
+  const read = el('div', 'readout');
+  const code = el('div', 'codeline');
+  const leg = el('div', 'bench-legend');
+  leg.hidden = true;
+  body.append(stage, ctrl);
+  root.append(head, body, leg, read, code);
+  mount.append(root);
+
+  const api = {
+    root, stage, ctrl,
+    canvas(cls, opts) {
+      const wrap = el('div', 'cv-wrap ' + (cls || ''));
+      const cap = opts && opts.cap ? el('div', 'cv-cap', opts.cap) : null;
+      const cv = document.createElement('canvas');
+      if (cap) wrap.append(cap);
+      wrap.append(cv);
+      stage.append(wrap);
+      return cv;
+    },
+    slider({ label, min, max, value, step = 0.01, fmt = v => v.toFixed(2), marks = [], onInput }) {
+      const row = el('div', 'ctl ctl-slider');
+      const lab = el('label', 'ctl-label');
+      const name = el('span', 'ctl-name', label);
+      const val = el('span', 'ctl-value', fmt(value));
+      lab.append(name, val);
+      const input = el('input');
+      input.type = 'range';
+      input.min = min; input.max = max; input.step = step; input.value = value;
+      input.setAttribute('aria-label', label.replace(/<[^>]+>/g, ''));
+      const track = el('div', 'ctl-track');
+      track.append(input);
+      if (marks.length) {
+        const m = el('div', 'ctl-marks');
+        for (const mk of marks) {
+          const t = el('span', 'ctl-mark', mk.label);
+          t.style.left = ((mk.at - min) / (max - min) * 100) + '%';
+          m.append(t);
+        }
+        track.append(m);
+      }
+      row.append(lab, track);
+      ctrl.append(row);
+      input.addEventListener('input', () => {
+        val.textContent = fmt(+input.value);
+        onInput(+input.value);
+      });
+      return {
+        set(v) { input.value = v; val.textContent = fmt(+v); },
+        get() { return +input.value; },
+      };
+    },
+    toggle({ label, options, value, onChange }) {
+      const row = el('div', 'ctl ctl-toggle');
+      row.append(el('span', 'ctl-name', label));
+      const grp = el('div', 'seg');
+      const btns = options.map(o => {
+        const b = el('button', 'seg-btn' + (o.value === value ? ' on' : ''), o.label);
+        b.type = 'button';
+        b.addEventListener('click', () => {
+          grp.querySelectorAll('.seg-btn').forEach(x => x.classList.remove('on'));
+          b.classList.add('on');
+          onChange(o.value);
+        });
+        grp.append(b);
+        return b;
+      });
+      row.append(grp);
+      ctrl.append(row);
+      return { set(v) { btns.forEach((b, i) => b.classList.toggle('on', options[i].value === v)); } };
+    },
+    buttons(list) {
+      const row = el('div', 'ctl ctl-buttons');
+      const made = list.map(o => {
+        const b = el('button', 'btn' + (o.primary ? ' btn-primary' : ''), o.label);
+        b.type = 'button';
+        b.addEventListener('click', () => o.onClick(b));
+        row.append(b);
+        return b;
+      });
+      ctrl.append(row);
+      return made;
+    },
+    check({ label, value, onChange }) {
+      const row = el('div', 'ctl ctl-check');
+      const id = 'c' + Math.random().toString(36).slice(2, 8);
+      const input = el('input');
+      input.type = 'checkbox'; input.checked = value; input.id = id;
+      const lab = el('label', 'ctl-name', label);
+      lab.setAttribute('for', id);
+      row.append(input, lab);
+      ctrl.append(row);
+      input.addEventListener('change', () => onChange(input.checked));
+      return { set(v) { input.checked = v; } };
+    },
+    /* a figure legend under the drawing, where it covers no data */
+    legend(items) {
+      leg.hidden = !items || !items.length;
+      leg.innerHTML = (items || []).map(it => {
+        const k = it.kind || 'line';
+        const sw = k === 'dot' ? `<span class="lg-dot" style="background:${it.color}"></span>`
+          : k === 'ring' ? `<span class="lg-ring" style="border-color:${it.color}"></span>`
+          : k === 'dash' ? `<span class="lg-dash" style="border-top-color:${it.color}"></span>`
+          : k === 'band' ? `<span class="lg-band" style="background:${it.color}"></span>`
+          : `<span class="lg-line" style="background:${it.color}"></span>`;
+        return `<span class="lg">${sw}${it.label}</span>`;
+      }).join('');
+    },
+    setReadout(items) {
+      read.innerHTML = items
+        .map(([k, v, cls]) => `<span class="ro ${cls || ''}"><span class="ro-k">${k}</span><span class="ro-v">${v}</span></span>`)
+        .join('');
+    },
+    hint(text, tryIt) {
+      const h = el('p', 'ctl-hint', text);
+      ctrl.append(h);
+      /* an optional second paragraph: what to look for with the controls */
+      if (tryIt) ctrl.append(el('p', 'ctl-hint ctl-try', tryIt));
+      return h;
+    },
+    setCode(text, comment) {
+      code.innerHTML = `<span class="code-py">${text}</span>` + (comment ? `<span class="code-cmt"># ${comment}</span>` : '');
+    },
+  };
+  return api;
+}
+
+/* ==========================================================================
+   A code block whose numbers are the figure's controls. Write the snippet
+   with {{key|format}} where a bound value goes; the field it becomes is
+   wired to the Store in both directions.
+   ========================================================================== */
+function CodeLab(mount, { lang = 'python', title, note, lines, fields = {} }) {
+  const root = el('figure', 'codelab');
+  const head = el('figcaption', 'codelab-head');
+  head.append(el('span', 'eyebrow', title || 'In code'));
+  if (note) head.append(el('span', 'codelab-note', note));
+  const pre = el('pre', 'codelab-body');
+  root.append(head, pre);
+  mount.append(root);
+
+  const src = Array.isArray(lines) ? lines.join('\n') : lines;
+  const parts = src.split(/(\{\{[^}]+\}\})/);
+  for (const part of parts) {
+    const m = part.match(/^\{\{([^|}]+)(?:\|([^}]+))?\}\}$/);
+    if (!m) { pre.append(highlight(part)); continue; }
+    const key = m[1].trim();
+    const spec = fields[key] || {};
+    const fmt = spec.fmt || (v => String(v));
+    const input = el('input', 'codenum');
+    input.type = 'text';
+    input.inputMode = 'decimal';
+    input.size = Math.max(3, fmt(Store.init(key, spec.value)).length);
+    input.value = fmt(Store.get(key));
+    input.setAttribute('aria-label', spec.label || key);
+    if (spec.options) input.classList.add('codenum-word');
+    const push = v => {
+      input.value = fmt(v);
+      input.size = Math.max(3, input.value.length);
+    };
+    Store.on(key, push);
+    const commit = () => {
+      let v = input.value.trim();
+      if (spec.options) {
+        if (!spec.options.includes(v.replace(/["']/g, ''))) { push(Store.get(key)); return; }
+        v = v.replace(/["']/g, '');
+      } else {
+        const n = Number(v);
+        if (!isFinite(n)) { push(Store.get(key)); return; }
+        v = Math.min(spec.max ?? Infinity, Math.max(spec.min ?? -Infinity, n));
+      }
+      Store.set(key, v, push);
+      push(v);
+    };
+    input.addEventListener('change', commit);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); input.blur(); } });
+    pre.append(input);
+  }
+  return root;
+}
+
+/* a very small Python highlighter: keywords, strings, comments, numbers */
+function highlight(text) {
+  const frag = document.createDocumentFragment();
+  const re = /(#[^\n]*)|('[^']*'|"[^"]*")|\b(for|in|range|def|return|with|import|from|if|else|not|and|or|True|False|None)\b|\b(\d+\.?\d*(?:e-?\d+)?)\b/g;
+  let last = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > last) frag.append(document.createTextNode(text.slice(last, m.index)));
+    const cls = m[1] ? 'c-cmt' : m[2] ? 'c-str' : m[3] ? 'c-kw' : 'c-num';
+    const span = el('span', cls);
+    span.textContent = m[0];
+    frag.append(span);
+    last = m.index + m[0].length;
+  }
+  frag.append(document.createTextNode(text.slice(last)));
+  return frag;
+}
+
+/* one animation clock per widget */
+function Ticker(step) {
+  let id = null, running = false;
+  const loop = () => { if (!running) return; step(); id = requestAnimationFrame(loop); };
+  return {
+    get running() { return running; },
+    play() { if (!running) { running = true; id = requestAnimationFrame(loop); } },
+    pause() { running = false; if (id) cancelAnimationFrame(id); },
+    toggle() { running ? this.pause() : this.play(); },
+  };
+}
+
+/* redraw everything when the theme flips or the layout changes size */
+function watch(plot, draw) {
+  const run = () => { plot.resize(); draw(); };
+  REDRAW.push(run);
+  new ResizeObserver(run).observe(plot.cv.parentElement);
+  return run;
+}
+
+(function themeWatch() {
+  const fire = () => REDRAW.forEach(f => f());
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', fire);
+  new MutationObserver(fire).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();
+
+/* pointer helper: returns data coordinates, and drags */
+function onDrag(cv, plot, handler) {
+  let active = false;
+  const pos = ev => {
+    const r = cv.getBoundingClientRect();
+    const t = ev.touches ? ev.touches[0] : ev;
+    return [plot.invX(t.clientX - r.left), plot.invY(t.clientY - r.top)];
+  };
+  const down = ev => { active = true; handler(pos(ev), 'down', ev); ev.preventDefault(); };
+  const move = ev => { if (active) handler(pos(ev), 'move', ev); };
+  const up = () => { active = false; };
+  cv.addEventListener('pointerdown', down);
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up);
+  cv.addEventListener('pointermove', ev => { if (!active) handler(pos(ev), 'hover', ev); });
+  cv.addEventListener('pointerleave', () => handler(null, 'leave'));
+}
+
+/* ==========================================================================
+   Mounting. Every chapter declares WIDGETS (id -> builder) and CODELABS
+   (id -> spec); this walks the page and builds each one the first time it
+   comes near the viewport.
+   ========================================================================== */
+'use strict';
+
+function mountWidgets() {
+  /* build a figure the first time it comes near the viewport: ten of them at
+     once would block the first paint for no reason */
+  const build = m => {
+    if (m.dataset.built) return;
+    m.dataset.built = '1';
+    const f = WIDGETS[m.dataset.widget];
+    if (f) { try { f(m); } catch (e) { console.error('widget', m.dataset.widget, e); } }
+    else { const p = m.closest('.panel'); if (p) p.classList.add('panel-pending'); }
+  };
+  const io = new IntersectionObserver((es, obs) => {
+    es.forEach(e => { if (e.isIntersecting) { build(e.target); obs.unobserve(e.target); } });
+  }, { rootMargin: '1200px 0px' });
+  document.querySelectorAll('.panel-mount').forEach(m => io.observe(m));
+  document.querySelectorAll('[data-codelab]').forEach(m => {
+    const spec = CODELABS[m.dataset.codelab];
+    if (spec) { try { CodeLab(m, spec); } catch (e) { console.error('codelab', m.dataset.codelab, e); } }
+  });
+}
+
+/* ==========================================================================
+   Chapter 3 — the network itself, in the browser.
+
+   Everything the figures show is computed here: the forward pass of
+   Eq. (3), the backward recursion of Eqs. (10)-(12), and a full-batch Adam
+   loop. The dataset is the one the printed figures use, so a readout that
+   says 84.8% is the number in the text.
+   ========================================================================== */
+'use strict';
+
+
+/* ==========================================================================
+   Chapter 20 -- helpers and the formulas of the chapter.
+   ========================================================================== */
+'use strict';
+
+const C = name => Plot.css(name);
+const fmt = (v, d = 2) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+const pow10 = e => '10' + String(e).split('').map(c => SUP[c]).join('');
+/* 3.79e25 -> "3.79 × 10²⁵" */
+function sci(x, d = 2) {
+  if (x === 0) return '0';
+  let e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e);
+  if (+m.toFixed(d) >= 10) { m /= 10; e += 1; }
+  return `${m.toFixed(d)} × ${pow10(e)}`;
+}
+function human(n) {
+  if (n >= 1e12) return fmt(n / 1e12, n >= 1e13 ? 0 : 1) + ' trillion';
+  if (n >= 1e9) return fmt(n / 1e9, n >= 1e10 ? 0 : 1) + ' billion';
+  if (n >= 1e6) return fmt(n / 1e6, n >= 1e7 ? 0 : 1) + ' million';
+  return Math.round(n).toLocaleString('en-US');
+}
+function gb(b) { return b >= 1e12 ? fmt(b / 1e12, 2) + ' TB' : b >= 100e9 ? fmt(b / 1e9, 0) + ' GB' : fmt(b / 1e9, 1) + ' GB'; }
+
+function mkCanvas(b, { cap, height = 260 } = {}) {
+  const wrap = el('div', 'cv-wrap');
+  if (cap) wrap.append(el('div', 'cv-cap', cap));
+  const cv = document.createElement('canvas');
+  cv.style.height = height + 'px'; cv.style.maxHeight = 'none'; cv.style.minHeight = '0';
+  wrap.append(cv);
+  b.stage.append(wrap);
+  return new Plot(cv, { xlim: [0, 1], ylim: [0, 1], pad: [50, 14, 38, 14] });
+}
+const span = P => { P.cv.parentElement.style.gridColumn = '1 / -1'; return P; };
+function rect(P, x0, y0, x1, y1, color, alpha = 1) {
+  const c = P.ctx;
+  c.save(); c.globalAlpha = alpha; c.fillStyle = color;
+  const a = P.X(x0), b = P.X(x1), u = P.Y(y1), v = P.Y(y0);
+  c.fillRect(Math.min(a, b), Math.min(u, v), Math.abs(b - a), Math.abs(v - u));
+  c.restore();
+}
+function strokeRect(P, x0, y0, x1, y1, color, width = 1) {
+  const c = P.ctx;
+  c.save(); c.strokeStyle = color; c.lineWidth = width;
+  c.strokeRect(P.X(x0), P.Y(y1), P.X(x1) - P.X(x0), P.Y(y0) - P.Y(y1));
+  c.restore();
+}
+const logTicks = (a, b) => { const t = []; for (let e = Math.ceil(a); e <= Math.floor(b); e++) t.push(e); return t; };
+
+const sigm = z => 1 / (1 + Math.exp(-z));
+/* the optimum of the KL-regularized objective for a prompt with a few answers */
+function klOpt(pref, r, beta) {
+  const w = pref.map((p, i) => p * Math.exp(r[i] / beta)), Z = w.reduce((a, b) => a + b, 0);
+  const p = w.map(x => x / Z);
+  const er = p.reduce((a, q, i) => a + q * r[i], 0), er0 = pref.reduce((a, q, i) => a + q * r[i], 0);
+  const kl = p.reduce((a, q, i) => a + (q > 0 ? q * Math.log(q / pref[i]) : 0), 0);
+  return { w, Z, p, er, er0, kl };
+}
+const linspace = (a, b, n) => Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
+
+/* ==========================================================================
+   Chapter 20 -- the figures of the page.
+   ========================================================================== */
+'use strict';
+
+const WIDGETS19 = {};
+const MCOL = { reinforce: '--slate', rloo: '--amber', grpo: '--petrol', ppo: '--plum' };
+const MLAB = { reinforce: 'REINFORCE', rloo: 'RLOO', grpo: 'GRPO', ppo: 'PPO' };
+
+/* --------------------------------------------------------------- PPO clipping --- */
+WIDGETS19.clip = function (mount) {
+  const b = Bench(mount, { title: 'The clipped objective of PPO', note: 'One token, as a function of the ratio ρ = π_θ / π_old.' });
+  const A = mkCanvas(b, { cap: '(a) positive advantage', height: 240 });
+  const B = mkCanvas(b, { cap: '(b) negative advantage', height: 240 });
+  const st = { eps: 0.2, rho: 1.1, a: 1 };
+  b.slider({ label: 'clipping ε', min: 0.05, max: 0.5, step: 0.01, value: st.eps, fmt: v => fmt(v, 2), onInput: v => { st.eps = v; draw(); } });
+  b.slider({ label: 'ratio ρ', min: 0.5, max: 1.5, step: 0.01, value: st.rho, fmt: v => fmt(v, 2), onInput: v => { st.rho = v; draw(); } });
+  b.slider({ label: 'size of the advantage |Â|', min: 0.2, max: 2, step: 0.1, value: st.a, fmt: v => fmt(v, 1), onInput: v => { st.a = v; draw(); } });
+  b.hint('The gradient with respect to ρ is zero where the clipped term is selected and flat, and equal to Â elsewhere.');
+  const obj = (r, A_, e) => Math.min(r * A_, Math.min(Math.max(r, 1 - e), 1 + e) * A_);
+  const grad = (r, A_, e) => {
+    const h = 1e-6; return (obj(r + h, A_, e) - obj(r - h, A_, e)) / (2 * h);
+  };
+  function panel(P, A_) {
+    const lo = Math.min(0.5 * A_, 1.5 * A_), hi = Math.max(0.5 * A_, 1.5 * A_);
+    P.setLimits([0.5, 1.5], [lo - 0.1 * st.a, hi + 0.1 * st.a]); P.resize(); P.clear();
+    P.frame({ xlabel: 'ratio ρ', ylabel: 'objective', xticks: [0.6, 0.8, 1, 1.2, 1.4] });
+    rect(P, 1 - st.eps, lo - 0.1 * st.a, 1 + st.eps, hi + 0.1 * st.a, C('--tint-example'), 0.6);
+    const xs = linspace(0.5, 1.5, 300);
+    P.line(xs.map(x => [x, x * A_]), { color: C('--slate'), width: 1.2, dash: [4, 3] });
+    P.line(xs.map(x => [x, obj(x, A_, st.eps)]), { color: C('--petrol'), width: 2.4 });
+    P.dot(1, A_, { color: C('--ink'), r: 4 });
+    P.dot(st.rho, obj(st.rho, A_, st.eps), { color: C('--rose'), r: 5 });
+    P.legend([{ label: 'unclipped ρÂ', color: C('--slate'), kind: 'dash' }, { label: 'clipped objective', color: C('--petrol'), kind: 'line' }], { corner: A_ > 0 ? 'tl' : 'tr' });
+  }
+  function draw() {
+    panel(A, st.a); panel(B, -st.a);
+    const gp = grad(st.rho, st.a, st.eps), gn = grad(st.rho, -st.a, st.eps);
+    b.setReadout([['clipping interval', `${fmt(1 - st.eps, 2)} to ${fmt(1 + st.eps, 2)}`],
+      ['positive advantage', `objective ${fmt(obj(st.rho, st.a, st.eps), 3)}, gradient ${fmt(gp, 2)}`],
+      ['negative advantage', `objective ${fmt(obj(st.rho, -st.a, st.eps), 3)}, gradient ${fmt(gn, 2)}`]]);
+  }
+  watch(A, draw); draw(); REDRAW.push(draw);
+};
+
+/* ------------------------------------------------------ the four methods --- */
+WIDGETS19.methods = function (mount) {
+  const M = DATA.methods;
+  const b = Bench(mount, { title: 'Four policy-gradient methods', note: 'Same rewards, same learning rate, 128 answers per iteration.' });
+  const A = mkCanvas(b, { cap: '(a) accuracy on the test prompts', height: 250 });
+  const B = mkCanvas(b, { cap: '(b) KL divergence from the start', height: 250 });
+  const its = M.grpo.it;
+  const st = { k: its.length - 1 };
+  b.slider({ label: 'iteration', min: 0, max: its.length - 1, step: 1, value: st.k, fmt: v => String(its[v]), onInput: v => { st.k = v; draw(); } });
+  b.hint('The four curves lie within about one percentage point of each other at every evaluation after the first.');
+  function draw() {
+    const x1 = its[its.length - 1];
+    A.setLimits([0, x1], [83, 97]); A.resize(); A.clear();
+    A.frame({ xlabel: 'iteration', ylabel: 'greedy accuracy (%)', xfmt: v => String(v) });
+    B.setLimits([0, x1], [0, 0.62]); B.resize(); B.clear();
+    B.frame({ xlabel: 'iteration', ylabel: 'nats per answer', xfmt: v => String(v) });
+    const leg = [];
+    for (const n of ['reinforce', 'rloo', 'grpo', 'ppo']) {
+      const c = C(MCOL[n]);
+      A.line(M[n].it.map((x, i) => [x, 100 * M[n].acc[i]]), { color: c, width: 1.8 });
+      B.line(M[n].it.map((x, i) => [x, M[n].kl[i]]), { color: c, width: 1.8 });
+      A.dot(its[st.k], 100 * M[n].acc[st.k], { color: c, r: 4 });
+      B.dot(its[st.k], M[n].kl[st.k], { color: c, r: 4 });
+      leg.push({ label: MLAB[n], color: c, kind: 'line' });
+    }
+    A.legend(leg, { corner: 'br' });
+    b.setReadout(['reinforce', 'rloo', 'grpo', 'ppo'].map(n => [MLAB[n],
+      `${fmt(100 * M[n].acc[st.k], 1)}%, KL ${fmt(M[n].kl[st.k], 2)} nats, run ${Math.round(M[n].seconds)} s`]));
+  }
+  watch(A, draw); draw(); REDRAW.push(draw);
+};
+
+/* ----------------------------------------------- reward model instead of verifier --- */
+WIDGETS19.rm = function (mount) {
+  const R = DATA.rm, H = DATA.hack;
+  const b = Bench(mount, { title: 'Optimizing a learned reward', note: 'GRPO against the reward model of Chapter 19.' });
+  const A = mkCanvas(b, { cap: '(a) accuracy measured by the verifier', height: 250 });
+  const B = mkCanvas(b, { cap: '(b) reward used for training', height: 250 });
+  const runs = [['grpo_rm', 'β = 0', '--rose'], ['grpo_rm_kl', 'β = 0.1', '--amber'], ['grpo_rm_kl1', 'β = 1', '--petrol']];
+  const st = { run: 'grpo_rm', ex: 0 };
+  b.toggle({ label: 'KL penalty', options: runs.map(r => ({ label: r[1], value: r[0] })), value: st.run, onChange: v => { st.run = v; draw(); } });
+  b.slider({ label: 'test prompt', min: 0, max: H.examples.length - 1, step: 1, value: st.ex, fmt: v => H.examples[v].task + ' ' + H.examples[v].word, onInput: v => { st.ex = v; draw(); } });
+  b.hint('The readout shows the greedy answer of the selected model after 200 iterations.');
+  function draw() {
+    A.setLimits([0, 200], [0, 100]); A.resize(); A.clear();
+    A.frame({ xlabel: 'iteration', ylabel: 'accuracy (%)', yticks: [0, 25, 50, 75, 100], xfmt: v => String(v) });
+    B.setLimits([0, 200], [0.2, 1.25]); B.resize(); B.clear();
+    B.frame({ xlabel: 'iteration', ylabel: 'score of the reward model', xfmt: v => String(v) });
+    A.line(R.grpo.it.map((x, i) => [x, 100 * R.grpo.acc[i]]), { color: C('--slate'), width: 1.2, dash: [4, 3] });
+    const leg = [{ label: 'verifier, β = 0.04', color: C('--slate'), kind: 'dash' }];
+    for (const [n, lab, col] of runs) {
+      const w = n === st.run ? 2.6 : 1.2;
+      A.line(R[n].it.map((x, i) => [x, 100 * R[n].acc[i]]), { color: C(col), width: w });
+      B.line(R[n].it.map((x, i) => [x, R[n].rm[i]]), { color: C(col), width: w });
+      leg.push({ label: 'reward model, ' + lab, color: C(col), kind: 'line' });
+    }
+    A.legend(leg, { corner: 'bl' });
+    const r = R[st.run], e = H.examples[st.ex], k = r.it.length - 1;
+    const ans = e[st.run];
+    b.setReadout([['accuracy, start → end', `${fmt(100 * r.acc[0], 1)}% → ${fmt(100 * r.acc[k], 1)}%`],
+      ['score of the reward model', `${fmt(r.rm[0], 2)} → ${fmt(r.rm[k], 2)} (correct answers: ${fmt(H.mean_rm.correct, 2)})`],
+      ['KL from the start', fmt(r.kl[k], 2) + ' nats'],
+      [`${e.task} ${e.word}`, `answer “${ans}”, ${ans === e.correct ? 'correct' : 'wrong, correct is “' + e.correct + '”'}`]]);
+  }
+  watch(A, draw); draw(); REDRAW.push(draw);
+};
+
+/* ------------------------------------------------------------- pass@k --- */
+function passAtK(n, c, k) {
+  if (n - c < k) return 1;
+  let p = 1;                                  // C(n-c, k) / C(n, k) as a product
+  for (let i = 0; i < k; i++) p *= (n - c - i) / (n - i);
+  return 1 - p;
+}
+WIDGETS19.passk = function (mount) {
+  const Pk = DATA.passk;
+  const b = Bench(mount, { title: 'pass@k and majority voting', note: '64 answers at temperature 1 for each of 600 test prompts.' });
+  const A = mkCanvas(b, { cap: '(a) pass@k', height: 250 });
+  const B = mkCanvas(b, { cap: '(b) majority vote, cons@k', height: 250 });
+  const st = { c: 8 };
+  b.slider({ label: 'correct answers c among N = 64', min: 0, max: 64, step: 1, value: st.c, fmt: v => String(v), onInput: v => { st.c = v; draw(); } });
+  b.hint('The dashed curve in (a) is pass@k for a single prompt with c correct answers among its 64 samples, from the unbiased estimator of the text.');
+  const ks = Pk.sft.ks, lx = ks.map(k => Math.log2(k));
+  function draw() {
+    A.setLimits([0, 6], [0, 100]); A.resize(); A.clear();
+    A.frame({ xlabel: 'number of samples k', ylabel: 'pass@k (%)', xticks: [0, 1, 2, 3, 4, 5, 6], xfmt: v => String(Math.pow(2, v)), yticks: [0, 25, 50, 75, 100] });
+    B.setLimits([0, 6], [75, 100]); B.resize(); B.clear();
+    B.frame({ xlabel: 'number of samples k', ylabel: 'accuracy of the vote (%)', xticks: [0, 1, 2, 3, 4, 5, 6], xfmt: v => String(Math.pow(2, v)) });
+    for (const [n, lab, col] of [['sft', 'before RL', '--slate'], ['grpo', 'after RL (GRPO)', '--petrol']]) {
+      A.line(lx.map((x, i) => [x, 100 * Pk[n].pass_at_k[i]]), { color: C(col), width: 2 });
+      lx.forEach((x, i) => A.dot(x, 100 * Pk[n].pass_at_k[i], { color: C(col), r: 3 }));
+      B.line(lx.map((x, i) => [x, 100 * Pk[n].cons[i]]), { color: C(col), width: 2 });
+      lx.forEach((x, i) => B.dot(x, 100 * Pk[n].cons[i], { color: C(col), r: 3 }));
+    }
+    const xs = linspace(0, 6, 61);
+    A.line(xs.map(x => [x, 100 * passAtK(64, st.c, Math.round(Math.pow(2, x)))]), { color: C('--rose'), width: 1.4, dash: [4, 3] });
+    A.legend([{ label: 'before RL', color: C('--slate'), kind: 'line' }, { label: 'after RL (GRPO)', color: C('--petrol'), kind: 'line' },
+      { label: 'one prompt, c correct', color: C('--rose'), kind: 'dash' }], { corner: 'br' });
+    b.setReadout([['one prompt: pass@1, pass@8, pass@64', [1, 8, 64].map(k => fmt(passAtK(64, st.c, k), 3)).join(', ')],
+      ['distinct answers per prompt', `${fmt(Pk.sft.distinct, 2)} → ${fmt(Pk.grpo.distinct, 2)}`],
+      ['never solved in 64 samples', `${fmt(100 * Pk.sft.never, 1)}% → ${fmt(100 * Pk.grpo.never, 1)}%`]]);
+  }
+  watch(A, draw); draw(); REDRAW.push(draw);
+};
+
+/* ------------------------------------------------------------- distillation --- */
+WIDGETS19.distill = function (mount) {
+  const D = DATA.distill;
+  const b = Bench(mount, { title: 'Distillation into a smaller model', note: 'Student with d = 64, teacher with d = 128.' });
+  const A = span(mkCanvas(b, { cap: 'greedy accuracy of the student', height: 270 }));
+  const st = { n: 3200 };
+  b.slider({ label: 'answers sampled after the common start', min: 0, max: 25600, step: 64, value: st.n, fmt: v => v.toLocaleString('en-US'), onInput: v => { st.n = v; draw(); } });
+  b.hint('Each readout is the last evaluation at or before the chosen number of answers. GRPO samples 128 answers per iteration, the two distillation methods 64 per step.');
+  const runs = [['sft_traces', 'SFT on answers of the teacher', '--amber'], ['on_policy', 'on-policy distillation', '--petrol'], ['rl', 'GRPO with the verifier', '--plum']];
+  const at = (r, n) => { let v = r.acc[0]; r.answers.forEach((a, i) => { if (a <= n) v = r.acc[i]; }); return v; };
+  function draw() {
+    A.setLimits([0, 25600], [80, 100]); A.resize(); A.clear();
+    A.frame({ xlabel: 'answers sampled after the common start', ylabel: 'accuracy (%)', xticks: [0, 5000, 10000, 15000, 20000, 25000], xfmt: v => v.toLocaleString('en-US') });
+    A.line([[0, 100 * D.teacher], [25600, 100 * D.teacher]], { color: C('--ink'), width: 1, dash: [2, 3] });
+    A.line([[0, 100 * D.warm], [25600, 100 * D.warm]], { color: C('--slate'), width: 1, dash: [2, 3] });
+    A.line([[st.n, 80], [st.n, 100]], { color: C('--slate'), width: 1 });
+    const leg = [];
+    for (const [n, lab, col] of runs) {
+      A.line(D[n].answers.map((x, i) => [x, 100 * D[n].acc[i]]), { color: C(col), width: 2 });
+      D[n].answers.forEach((x, i) => A.dot(x, 100 * D[n].acc[i], { color: C(col), r: 2.5 }));
+      leg.push({ label: lab, color: C(col), kind: 'line' });
+    }
+    leg.push({ label: 'teacher', color: C('--ink'), kind: 'dash' });
+    A.legend(leg, { corner: 'br' });
+    b.setReadout(runs.map(([n, lab]) => [lab, fmt(100 * at(D[n], st.n), 1) + '%']).concat([['start, teacher', D.start_txt]]));
+  }
+  watch(A, draw); draw(); REDRAW.push(draw);
+};
+
+/* ==========================================================================
+   Chapter 20 -- mounting the figures, the contents rail and the theme button.
+   ========================================================================== */
+const WIDGETS = WIDGETS19;
+const CODELABS = {};
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof mountWidgets === 'function') mountWidgets();
+  const links = [...document.querySelectorAll('.rail a[href^="#sec-"]')];
+  const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  if (links.length) {
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => {
+        if (e.isIntersecting) {
+          links.forEach(a => a.classList.remove('on'));
+          const a = map.get(e.target.id); if (a) a.classList.add('on');
+        }
+      });
+    }, { rootMargin: '-10% 0px -80% 0px' });
+    document.querySelectorAll('h2.sec-h').forEach(h => io.observe(h));
+  }
+  const btn = document.querySelector('.themebtn');
+  if (btn) {
+    const setLabel = () => {
+      const t = document.documentElement.getAttribute('data-theme');
+      btn.textContent = t === 'dark' ? 'Light' : t === 'light' ? 'Dark' : 'Invert';
+    };
+    btn.addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const dark = cur ? cur === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+      setLabel();
+      if (typeof REDRAW !== 'undefined') REDRAW.forEach(f => f());
+    });
+    setLabel();
+  }
+});
+
+</script>
+</body>
+</html>

@@ -1,0 +1,2251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Appendix A of the lecture notes Deep Learning with Neural Networks: Probability Review.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400;1,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>*,*::before,*::after{box-sizing:border-box} img{max-width:100%} [hidden]{display:none!important}</style>
+<title>Probability Review</title>
+<style>
+/* ==========================================================================
+   Deep Learning with Neural Networks — the shared look of every chapter.
+   Palette and box language are the course house style; the typography is its
+   screen equivalent (Source Serif for the argument, IBM Plex for the
+   instruments). Every color is a token so both themes come from one set.
+   ========================================================================== */
+
+:root {
+  /* ground + ink */
+  --paper:      #FBF9F5;
+  --surface:    #FFFFFF;
+  --bench:      #F3F1EC;
+  --ink:        #14323B;
+  --ink-2:      #33525C;
+  --muted:      #5C6B70;
+  --rule:       #D9E0DE;
+  --grid:       #B9C6C4;
+  --grid-faint: #E8EDEB;
+  /* accents (the course palette) */
+  --petrol:     #2B8A94;
+  --petrold:    #1E6E78;
+  --amber:      #B8821F;
+  --plum:       #6E4B6E;
+  --rose:       #B0506A;
+  --slate:      #5C6B70;
+  /* box tints */
+  --tint-intuition: #E6F1F1;
+  --tint-key:       #FBF1DC;
+  --tint-deep:      #F0EAF0;
+  --tint-example:   #EDEFEC;
+  --tint-pitfall:   #FAEAEE;
+  --tint-code:      #FFFFFF;
+  /* probability field: petrol → neutral → rose */
+  --field-lo:  #2B8A94;
+  --field-mid: #F3F1EC;
+  --field-hi:  #B0506A;
+  /* status */
+  --good: #1E6E78;
+  --warn: #B8821F;
+  --bad:  #B0506A;
+
+  --wide: min(1000px, calc(100vw - 3rem));
+  --col: 40rem;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:      #0D1A1E;
+    --surface:    #122327;
+    --bench:      #16292E;
+    --ink:        #E7EFEC;
+    --ink-2:      #C0D2D1;
+    --muted:      #93A7AB;
+    --rule:       #263C41;
+    --grid:       #355056;
+    --grid-faint: #1B3036;
+    --petrol:     #57B7C0;
+    --petrold:    #7FCDD3;
+    --amber:      #DFAE55;
+    --plum:       #B695B6;
+    --rose:       #E08FA4;
+    --slate:      #93A7AB;
+    --tint-intuition: #102E33;
+    --tint-key:       #2B2415;
+    --tint-deep:      #221C26;
+    --tint-example:   #17262A;
+    --tint-pitfall:   #2B1920;
+    --tint-code:      #0E1F23;
+    --field-lo:  #1E6E78;
+    --field-mid: #16292E;
+    --field-hi:  #A34A62;
+    --good: #7FCDD3;
+    --warn: #DFAE55;
+    --bad:  #E08FA4;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper:      #0D1A1E;
+  --surface:    #122327;
+  --bench:      #16292E;
+  --ink:        #E7EFEC;
+  --ink-2:      #C0D2D1;
+  --muted:      #93A7AB;
+  --rule:       #263C41;
+  --grid:       #355056;
+  --grid-faint: #1B3036;
+  --petrol:     #57B7C0;
+  --petrold:    #7FCDD3;
+  --amber:      #DFAE55;
+  --plum:       #B695B6;
+  --rose:       #E08FA4;
+  --slate:      #93A7AB;
+  --tint-intuition: #102E33;
+  --tint-key:       #2B2415;
+  --tint-deep:      #221C26;
+  --tint-example:   #17262A;
+  --tint-pitfall:   #2B1920;
+  --tint-code:      #0E1F23;
+  --field-lo:  #1E6E78;
+  --field-mid: #16292E;
+  --field-hi:  #A34A62;
+  --good: #7FCDD3;
+  --warn: #DFAE55;
+  --bad:  #E08FA4;
+  color-scheme: dark;
+}
+
+/* ----------------------------------------------------------------- base -- */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Source Serif 4", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  font-size: 17.5px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a { color: var(--petrold); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--petrol); outline-offset: 2px; border-radius: 2px;
+}
+
+.page {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 0 2.5rem;
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 6rem;
+}
+main { min-width: 0; width: 100%; max-width: var(--col); margin: 0 auto; }
+
+/* ----------------------------------------------------------------- rail -- */
+.rail { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; padding: 3.2rem 0 2rem; }
+.rail-title {
+  font: 600 11px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+  margin: 0 0 .9rem;
+}
+.rail ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .1rem; }
+.rail a {
+  display: grid; grid-template-columns: 1.4rem 1fr; gap: .35rem;
+  font: 400 13.5px/1.35 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--muted); text-decoration: none; padding: .32rem .5rem .32rem 0;
+  border-left: 2px solid transparent; padding-left: .6rem;
+}
+.rail a:hover { color: var(--ink); }
+.rail a .n { color: var(--petrol); font-variant-numeric: tabular-nums; }
+.rail a.on { color: var(--ink); border-left-color: var(--petrol); font-weight: 500; }
+.rail a.pending, .toc-mobile a.pending { color: var(--muted); opacity: .45; cursor: default; }
+.rail a.pending::after {
+  content: "soon"; grid-column: 2; font-size: 9.5px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--amber); opacity: .8;
+}
+.xref-soon { color: var(--muted); border-bottom: 1px dotted var(--rule); cursor: help; }
+.rail-foot { margin-top: 1.4rem; padding-left: .6rem; }
+.rail-foot a { padding: .2rem 0; }
+
+.themebtn {
+  margin-top: 1rem; margin-left: .6rem;
+  font: 500 11.5px/1 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .06em; text-transform: uppercase;
+  background: transparent; color: var(--muted);
+  border: 1px solid var(--rule); border-radius: 999px;
+  padding: .45rem .75rem; cursor: pointer;
+}
+.themebtn:hover { color: var(--ink); border-color: var(--petrol); }
+
+/* ------------------------------------------------------------ masthead -- */
+.masthead { padding: 3.2rem 0 0; }
+.eyebrow {
+  font: 600 11px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--petrol);
+}
+.masthead .rule { height: 1.5px; background: var(--petrol); margin: .7rem 0 1.4rem; }
+.masthead h1 {
+  font: 600 clamp(1.9rem, 4.4vw, 2.6rem)/1.15 "IBM Plex Sans", system-ui, sans-serif;
+  margin: 0 0 .6rem; letter-spacing: -.015em; text-wrap: balance;
+}
+.masthead h1 span { display: block; color: var(--ink-2); font-weight: 400; font-size: .72em; margin-top: .3rem; }
+.masthead .dek { color: var(--muted); font-size: 1.05rem; margin: 0 0 1.2rem; max-width: 34rem; }
+.masthead .by { font: 400 14px/1.5 "IBM Plex Sans", system-ui, sans-serif; color: var(--ink-2); }
+.masthead .by em { color: var(--muted); font-style: normal; display: block; font-size: 13px; }
+
+.howto {
+  margin: 2rem 0 2.6rem; padding: 1.2rem 1.3rem;
+  background: var(--tint-intuition); border: 1px solid color-mix(in srgb, var(--petrol) 30%, transparent);
+  border-radius: 3px;
+}
+.howto h2 {
+  font: 600 11px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--petrold); margin: 0 0 .7rem;
+}
+.howto p { margin: 0 0 .7rem; font-size: .96rem; }
+.howto ul { list-style: none; margin: .2rem 0 0; padding: 0; display: grid; gap: .3rem; font-size: .94rem; }
+.howto li { display: grid; grid-template-columns: 1.4rem 1fr; }
+.howto .k { font-weight: 600; }
+
+/* -------------------------------------------------------------- prose --- */
+.prose { margin-top: 2.4rem; }
+.prose p { margin: 0 0 1.05rem; }
+.sec-h {
+  font: 600 1.42rem/1.25 "IBM Plex Sans", system-ui, sans-serif;
+  margin: 3.4rem 0 1.1rem; padding-bottom: .5rem;
+  border-bottom: 1.5px solid var(--petrol);
+  display: flex; align-items: baseline; gap: .7rem; text-wrap: balance;
+}
+.sec-h .secnum {
+  font-size: .72em; font-variant-numeric: tabular-nums;
+  background: var(--petrold); color: var(--paper);
+  padding: .12em .5em; border-radius: 2px; flex: none;
+}
+.sub-h {
+  font: 600 1.06rem/1.3 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--petrold); margin: 2rem 0 .7rem;
+}
+.par-h {
+  font: 600 .96rem/1.3 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--plum); margin: 1.5rem 0 .5rem;
+}
+.xref { font-variant-numeric: tabular-nums; }
+code {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .88em; background: var(--tint-example); padding: .1em .32em; border-radius: 2px;
+}
+
+/* --------------------------------------------------------------- boxes -- */
+.box { margin: 1.5rem 0; border-radius: 3px; padding: .95rem 1.15rem; }
+.box-head { display: flex; align-items: center; gap: .5rem; margin-bottom: .5rem; }
+.box-icon { font-size: .85rem; }
+.box-title {
+  font: 600 10.5px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .12em; text-transform: uppercase;
+}
+.box-body > p:last-child { margin-bottom: 0; }
+.box-body p { font-size: .97rem; }
+
+.box-intuition { background: var(--tint-intuition); border-left: 3px solid var(--petrol); }
+.box-intuition .box-icon, .box-intuition .box-title { color: var(--petrold); }
+.box-key { background: var(--tint-key); border: 1px solid var(--amber); }
+.box-key .box-icon, .box-key .box-title { color: var(--amber); }
+.box-example { background: var(--tint-example); border-left: 3px solid var(--slate); }
+.box-example .box-icon, .box-example .box-title { color: var(--slate); }
+.box-pitfall { background: var(--tint-pitfall); border-left: 3px solid var(--rose); }
+.box-pitfall .box-icon, .box-pitfall .box-title { color: var(--rose); }
+.box-code { background: var(--tint-code); border: 1px solid var(--ink); }
+.box-code .box-icon, .box-code .box-title { color: var(--ink); }
+.box-code .box-body { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .84rem; line-height: 1.75; }
+.box-code .ind { display: inline-block; width: 1.6em; }
+.box-code .cmt { color: var(--muted); font-style: italic; }
+
+/* lists carried over from the LaTeX source */
+.tex-list { margin: .2rem 0 1rem; padding-left: 1.25rem; }
+.tex-list li { margin: 0 0 .4rem; }
+.box-body .tex-list { margin-bottom: .2rem; font-size: .97rem; }
+
+details.box-deep { background: var(--tint-deep); border-left: 3px solid var(--plum); padding: 0; }
+details.box-deep summary {
+  display: flex; align-items: center; gap: .5rem; cursor: pointer;
+  padding: .8rem 1.15rem; list-style: none;
+}
+details.box-deep summary::-webkit-details-marker { display: none; }
+details.box-deep summary::after {
+  content: "+"; margin-left: auto; color: var(--plum);
+  font: 400 1.1rem/1 "IBM Plex Sans", system-ui, sans-serif;
+}
+details.box-deep[open] summary::after { content: "–"; }
+details.box-deep summary .box-icon, details.box-deep summary .box-title { color: var(--plum); }
+details.box-deep .box-hint {
+  font: 400 11.5px/1 "IBM Plex Sans", system-ui, sans-serif; color: var(--muted);
+  font-style: italic;
+}
+details.box-deep[open] .box-hint { display: none; }
+details.box-deep .box-body { padding: 0 1.15rem 1rem; }
+
+/* --------------------------------------------------------------- panel -- */
+.panel {
+  width: var(--wide);
+  margin: 2.2rem 0 2.4rem calc((100% - var(--wide)) / 2);
+}
+.panel figcaption {
+  font: 400 13.5px/1.55 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--ink-2); margin-top: .7rem; max-width: 46rem;
+}
+.panel figcaption .figlab { font-weight: 600; color: var(--petrold); }
+.panel-pending { display: none; }
+
+.bench {
+  background: var(--bench);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--petrol);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.bench-head {
+  display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap;
+  padding: .8rem 1.1rem .1rem;
+}
+.bench-title { font: 600 .98rem/1.3 "IBM Plex Sans", system-ui, sans-serif; margin: 0; }
+.bench-note {
+  font: 400 12px/1.4 "IBM Plex Sans", system-ui, sans-serif; color: var(--muted);
+  font-style: italic; margin-left: auto;
+}
+.bench-body { display: grid; grid-template-columns: minmax(0, 1fr) 15.5rem; gap: 0; align-items: stretch; }
+.stage { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem 1rem; padding: .8rem 1rem; min-width: 0; }
+.stage-3 { grid-template-columns: 1.15fr 1fr 1fr; }
+.stage-1 { grid-template-columns: 1fr; }
+.stage-1 canvas { max-height: 380px; }
+.cv-wrap { position: relative; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+.cv-wrap canvas { width: 100%; flex: 1 1 auto; min-height: 230px; max-height: 330px; display: block; touch-action: none; }
+
+.cv-cap {
+  font: 500 10.5px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+  margin-bottom: .1rem;
+}
+
+.controls {
+  border-left: 1px solid var(--rule);
+  padding: .9rem 1rem; display: flex; flex-direction: column; gap: .75rem;
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+.ctl { display: flex; flex-direction: column; gap: .3rem; }
+.ctl-label { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.ctl-name {
+  font: 500 12px/1.3 "IBM Plex Sans", system-ui, sans-serif; color: var(--ink-2);
+}
+.ctl-value {
+  font: 500 12px/1.3 "IBM Plex Mono", ui-monospace, monospace; color: var(--petrold);
+  font-variant-numeric: tabular-nums;
+}
+.ctl-track { position: relative; padding-bottom: .1rem; }
+.ctl-marks { position: relative; height: .9rem; }
+.ctl-mark {
+  position: absolute; top: 0; transform: translateX(-50%);
+  font: 500 9.5px/1 "IBM Plex Sans", system-ui, sans-serif; color: var(--amber);
+  white-space: nowrap;
+}
+.ctl-mark::before {
+  content: ""; position: absolute; left: 50%; top: -.55rem; width: 1px; height: .4rem;
+  background: var(--amber);
+}
+
+input[type="range"] {
+  -webkit-appearance: none; appearance: none; width: 100%; background: transparent; margin: 0;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 3px; background: var(--rule); border-radius: 2px;
+}
+input[type="range"]::-moz-range-track { height: 3px; background: var(--rule); border-radius: 2px; }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 15px; height: 15px; margin-top: -6px; border-radius: 50%;
+  background: var(--petrold); border: 2px solid var(--surface); cursor: grab;
+  box-shadow: 0 1px 2px rgba(0,0,0,.25);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 13px; height: 13px; border-radius: 50%;
+  background: var(--petrold); border: 2px solid var(--surface); cursor: grab;
+}
+
+.seg { display: flex; border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; }
+.seg-btn {
+  flex: 1; padding: .35rem .4rem; border: 0; background: transparent; cursor: pointer;
+  font: 500 11.5px/1.3 "IBM Plex Sans", system-ui, sans-serif; color: var(--muted);
+}
+.seg-btn.on { background: var(--petrold); color: var(--paper); }
+.ctl-toggle { gap: .35rem; }
+
+.ctl-buttons { flex-direction: row; flex-wrap: wrap; gap: .35rem; }
+.btn {
+  font: 500 11.5px/1.3 "IBM Plex Sans", system-ui, sans-serif;
+  padding: .38rem .6rem; border: 1px solid var(--rule); background: var(--surface);
+  color: var(--ink-2); border-radius: 3px; cursor: pointer;
+}
+.btn:hover { border-color: var(--petrol); color: var(--ink); }
+.btn-primary { background: var(--petrold); border-color: var(--petrold); color: var(--paper); }
+.btn-primary:hover { color: var(--paper); filter: brightness(1.08); }
+.ctl-check { flex-direction: row; align-items: center; gap: .45rem; }
+.ctl-check input { accent-color: var(--petrold); }
+.ctl-hint {
+  margin: auto 0 0; padding-top: .6rem; border-top: 1px dashed var(--rule);
+  font: 400 11.5px/1.55 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--muted);
+}
+.ctl-hint::first-line { font-weight: 500; }
+
+.bench-legend {
+  display: flex; flex-wrap: wrap; gap: .15rem 1.15rem;
+  padding: .45rem 1rem .5rem; border-top: 1px dashed var(--rule);
+  font: 400 12px/1.7 "IBM Plex Sans", system-ui, sans-serif; color: var(--ink-2);
+  background: var(--bench);
+}
+.bench-legend .lg { display: inline-flex; align-items: center; gap: .4rem; }
+.bench-legend .lg-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.bench-legend .lg-ring { width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+  border: 1.5px solid; background: transparent; }
+.bench-legend .lg-line { width: 15px; height: 2.4px; border-radius: 2px; display: inline-block; }
+.bench-legend .lg-dash { width: 15px; height: 0; display: inline-block;
+  border-top: 2px dashed; }
+.bench-legend .lg-band { width: 15px; height: 9px; border-radius: 2px; display: inline-block;
+  opacity: .45; }
+
+.readout {
+  display: flex; flex-wrap: wrap; gap: 0 1.2rem;
+  padding: .55rem 1.1rem; border-top: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  font: 400 12px/1.9 "IBM Plex Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.ro-k { color: var(--muted); }
+.ro-v { color: var(--ink); margin-left: .4em; }
+.ro.dim .ro-v { color: var(--muted); }
+.ro.live .ro-v { color: var(--petrold); }
+.ro.good .ro-v { color: var(--good); }
+.ro.warn .ro-v { color: var(--warn); }
+.ro.bad .ro-v { color: var(--bad); }
+
+.codeline {
+  padding: .5rem 1.1rem .6rem; border-top: 1px solid var(--rule);
+  font: 400 12px/1.6 "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--ink-2); background: var(--tint-code);
+  display: flex; gap: 1rem; flex-wrap: wrap;
+}
+.code-py { white-space: pre; }
+.code-cmt { color: var(--muted); font-style: italic; }
+
+/* ------------------------------------------------------------- codelab -- */
+.codelab {
+  margin: 1.7rem 0;
+  background: var(--tint-code);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--ink);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.codelab-head {
+  display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap;
+  padding: .6rem .9rem .2rem;
+}
+.codelab-head .eyebrow { color: var(--ink-2); }
+.codelab-note {
+  font: 400 11.5px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--muted); font-style: italic; margin-left: auto;
+}
+.codelab-body {
+  margin: 0; padding: .5rem .9rem .9rem;
+  font: 400 13px/1.85 "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--ink-2);
+  overflow-x: auto; white-space: pre;
+}
+.codelab-body .c-kw  { color: var(--plum); }
+.codelab-body .c-str { color: var(--petrold); }
+.codelab-body .c-num { color: var(--amber); }
+.codelab-body .c-cmt { color: var(--muted); font-style: italic; }
+
+.codenum {
+  font: 500 13px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--paper); background: var(--petrold);
+  border: 0; border-radius: 3px; padding: 0 .3em;
+  text-align: center; cursor: text;
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, black 18%, transparent);
+}
+.codenum:hover { filter: brightness(1.12); }
+.codenum:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
+.codenum-word { background: var(--plum); }
+
+/* --------------------------------------------------------------- misc --- */
+.eq { margin: 1rem 0; overflow-x: auto; overflow-y: hidden; }
+mjx-container { max-width: 100%; }
+mjx-container[display="true"] {
+  overflow-x: auto; overflow-y: hidden;
+  min-width: 0 !important;              /* MathJax sets one inline for the tag column */
+  margin: 1rem 0 !important; padding-block: 2px;
+}
+mjx-container[display="true"] > svg { max-width: none; }
+
+.endnote {
+  margin: 4rem 0 0; padding: 1.1rem 1.2rem; border: 1px dashed var(--rule);
+  border-radius: 3px; color: var(--muted); font-size: .95rem;
+}
+.endnote strong { color: var(--ink); }
+
+.toc-mobile { display: none; }
+
+@media (max-width: 1180px) {
+  .page { grid-template-columns: minmax(0, 1fr); }
+  .rail { display: none; }
+  .toc-mobile { display: block; margin: 1.5rem 0 0; }
+  .toc-mobile summary { font: 600 11px/1.4 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); cursor: pointer; }
+  .toc-mobile ol { list-style: none; padding: .6rem 0 0; margin: 0; display: grid; gap: .25rem; }
+  .toc-mobile a { font: 400 14px/1.4 "IBM Plex Sans", system-ui, sans-serif; color: var(--ink-2); text-decoration: none; }
+}
+@media (max-width: 900px) {
+  .bench-body { grid-template-columns: minmax(0, 1fr); }
+  .controls { border-left: 0; border-top: 1px solid var(--rule); }
+  .ctl { max-width: 26rem; }
+}
+@media (max-width: 900px) {
+  .stage-3 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 620px) {
+  body { font-size: 16.5px; }
+  .stage, .stage-3 { grid-template-columns: minmax(0, 1fr); }
+  .codelab-body { font-size: 12px; }
+  .page { padding: 0 1rem 4rem; }
+  :root { --wide: calc(100vw - 2rem); }
+}
+
+@media print {
+  .rail, .controls, .themebtn { display: none; }
+  .bench { break-inside: avoid; }
+}
+
+/* ==========================================================================
+   Site chrome: the bar that sits on top of every chapter, and the hub page.
+   Uses the same tokens as style.css — nothing new is invented here.
+   ========================================================================== */
+
+/* ---- the bar on every chapter ---- */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; gap: .55rem;
+  padding: .5rem max(1.2rem, calc((100vw - var(--wide)) / 2));
+  background: color-mix(in srgb, var(--paper) 96%, transparent);
+  backdrop-filter: saturate(1.2) blur(8px);
+  border-bottom: 1px solid var(--rule);
+  font: 400 13px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--muted);
+}
+.topbar a { color: var(--ink-2); text-decoration: none; }
+.topbar a:hover { color: var(--petrold); }
+.tb-home { font-weight: 600; letter-spacing: .01em; white-space: nowrap; }
+.tb-sep { color: var(--rule); }
+.tb-ch { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tb-ch b { color: var(--ink-2); font-weight: 500; }
+.tb-nav { margin-left: auto; display: flex; align-items: center; gap: .1rem; flex: none; }
+.tb-nav a, .tb-nav span {
+  padding: .2rem .5rem; border-radius: 3px; white-space: nowrap;
+  border: 1px solid transparent;
+}
+.tb-nav a:hover { border-color: var(--rule); background: var(--surface); }
+.tb-nav .off { color: var(--muted); opacity: .4; }
+@media (max-width: 700px) {
+  .tb-ch { display: none; }
+  .tb-sep { display: none; }
+}
+/* the rail sits under the bar rather than behind it */
+.page { padding-top: 0; }
+.rail { top: 2.6rem; height: calc(100vh - 2.6rem); }
+
+/* ---- the hub ---- */
+.hub { max-width: var(--wide); margin: 0 auto; padding: 0 1.2rem 5rem; }
+.hub-head { padding: 4rem 0 0; max-width: 47rem; }
+.hub-head .eyebrow {
+  font: 500 12px/1 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--petrol); margin: 0;
+}
+.hub-head .rule { height: 1.5px; background: var(--petrol); margin: .7rem 0 1.4rem; }
+.hub-head h1 {
+  font: 600 clamp(2.1rem, 5vw, 3rem)/1.08 "Source Serif 4", Georgia, serif;
+  color: var(--ink); margin: 0 0 .5rem; letter-spacing: -.015em;
+}
+.hub-head .dek { color: var(--ink-2); font-size: 1.08rem; margin: 0 0 .8rem; }
+.hub-head .dek2 { color: var(--muted); font-size: .98rem; margin: 0 0 1.2rem; }
+.hub-head .by { font: 400 14px/1.6 "IBM Plex Sans", system-ui, sans-serif; color: var(--muted); }
+.hub-head .by b { color: var(--ink-2); font-weight: 500; }
+
+.hub h2.hub-h {
+  font: 600 .78rem/1 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--muted);
+  margin: 3.2rem 0 1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--rule);
+}
+
+.chlist { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.chcard {
+  display: grid; grid-template-columns: 3.2rem 1fr; align-items: baseline;
+  gap: 0 1rem; padding: 1rem 1.2rem; border: 1px solid var(--rule); border-radius: 4px;
+  background: var(--surface); text-decoration: none; color: inherit;
+  transition: border-color .15s, transform .15s;
+}
+a.chcard:hover { border-color: var(--petrol); transform: translateY(-1px); }
+.chcard .num {
+  grid-column: 1; grid-row: 1 / span 3;
+  font: 600 1.55rem/1 "Source Serif 4", Georgia, serif; color: var(--petrol);
+  font-variant-numeric: tabular-nums;
+}
+.chcard .t { grid-column: 2; grid-row: 1;
+  font: 600 1.06rem/1.3 "Source Serif 4", Georgia, serif; color: var(--ink); margin: 0; }
+.chcard .t em { font-style: normal; font-weight: 400; color: var(--ink-2); }
+.chcard .b { grid-column: 2; grid-row: 2; color: var(--ink-2); font-size: .93rem;
+  margin: .35rem 0 0; max-width: 46rem; }
+.chcard .s { grid-column: 2; grid-row: 3; margin: .5rem 0 0;
+  font: 400 12px/1.6 "IBM Plex Sans", system-ui, sans-serif; color: var(--muted); }
+.chcard.soon { background: transparent; border-style: dashed; }
+.chcard.soon .num, .chcard.soon .t { color: var(--muted); }
+.chcard.soon .s { font-style: italic; }
+@media (max-width: 640px) {
+  .chcard { grid-template-columns: 2.2rem 1fr; }
+  .chcard .t, .chcard .b, .chcard .s { grid-column: 2; }
+}
+
+.hub-foot { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--rule);
+  color: var(--muted); font-size: .9rem; max-width: 40rem; }
+.hub-foot p { margin: 0 0 .6rem; }
+.hub .themebtn { position: fixed; right: 1rem; bottom: 1rem; background: var(--surface); }
+
+
+/* phones: the topbar is the only thing that does not fit at 390px */
+@media (max-width: 640px) {
+  .topbar { flex-wrap: wrap; row-gap: .2rem; }
+  .tb-sep, .tb-ch { display: none; }
+  .tb-nav { margin-left: auto; }
+}
+
+/* margin note: floated into the text column, the prose wraps around it */
+aside.recall {
+  float: right; clear: right; width: min(250px, 42%); margin: .15rem 0 .7rem 1.3rem;
+  background: var(--tint-key, #FBF1DC); border-left: 3px solid var(--amber, #B8821F);
+  border-radius: 3px; padding: .6rem .75rem; font-size: 13.5px; line-height: 1.5;
+  color: var(--ink);
+}
+aside.recall b {
+  display: block; margin-bottom: .3rem; color: var(--amber, #B8821F);
+  font: 600 10.5px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .09em; text-transform: uppercase;
+}
+@media (max-width: 720px) { aside.recall { float: none; width: auto; margin: .8rem 0; } }
+.ctl-hint.ctl-try { color: var(--ink); border-top: 1px dashed var(--rule);
+  padding-top: .5rem; margin-top: .55rem; }
+span.sans { font: 500 13px/1.5 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .01em; }
+/* pseudocode inside a code box: an indent, and a right-aligned side comment */
+.pcind { display: inline-block; width: 1.6em; }
+.pcfill { display: inline-block; width: 1.4em; }
+.box-code .box-body p { text-indent: 0; }
+</style>
+<style id="theme-uc3m">
+/* ==========================================================================
+   Theme (2026-11): white page, Carlito, a palette of UC3M-like blues and
+   grays for the page itself. The data colors of the figures (--petrol,
+   --amber, --plum, --rose) are unchanged, so the drawings match the PDF.
+   ========================================================================== */
+:root {
+  --paper: #FFFFFF; --surface: #FFFFFF; --bench: #F5F7FA;
+  --ink: #1B2230; --ink-2: #384152; --muted: #636B78;
+  --rule: #D6DBE3; --grid: #BCC4CF; --grid-faint: #E9ECF1;
+  --navy: #0B2A6F; --blue: #1F4FA0; --blue-2: #3A6CC0; --sky: #EAF0F9; --gray-t: #F2F4F7;
+  --red: #A8322D; --red-t: #FBEFEE;
+  --tint-key: #EEF3FB; --tint-deep: #F3F4F7; --tint-pitfall: #FBEFEE; --tint-example: #F2F4F7;
+  --tint-intuition: #EEF3FB; --tint-code: #FFFFFF;
+  --col: 48rem; --wide: var(--col);
+  --sans: "Carlito", "Calibri", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #11151C; --surface: #161B24; --bench: #1A202B;
+  --ink: #E6E9EF; --ink-2: #C5CBD6; --muted: #949CAA;
+  --rule: #2B3342; --grid: #3A4456; --grid-faint: #222A36;
+  --navy: #9DB8F0; --blue: #8AAAE8; --blue-2: #6F93DD; --sky: #18233A; --gray-t: #1C222D;
+  --red: #E58C86; --red-t: #2A1A1C;
+  --tint-key: #18233A; --tint-deep: #1C222D; --tint-pitfall: #2A1A1C; --tint-example: #1C222D;
+  --tint-intuition: #18233A; --tint-code: #141922;
+} }
+:root[data-theme="dark"] {
+  --paper: #11151C; --surface: #161B24; --bench: #1A202B;
+  --ink: #E6E9EF; --ink-2: #C5CBD6; --muted: #949CAA;
+  --rule: #2B3342; --grid: #3A4456; --grid-faint: #222A36;
+  --navy: #9DB8F0; --blue: #8AAAE8; --blue-2: #6F93DD; --sky: #18233A; --gray-t: #1C222D;
+  --red: #E58C86; --red-t: #2A1A1C;
+  --tint-key: #18233A; --tint-deep: #1C222D; --tint-pitfall: #2A1A1C; --tint-example: #1C222D;
+  --tint-intuition: #18233A; --tint-code: #141922;
+}
+
+/* ---- type ---- */
+body { font-family: var(--sans); font-size: 16.5px; line-height: 1.45; background: var(--paper); }
+.prose p, .box-body p, .howto p, .prose li { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.prose p { margin: 0 0 .75rem; }
+a { color: var(--blue); }
+.topbar, .rail-title, .rail a, .themebtn, .eyebrow, .masthead .by, .howto h2, .sec-h, .sub-h, .par-h,
+.box-title, .bench-title, .bench-note, .cv-cap, .ctl-name, .seg-btn, .btn, .ctl-hint, .bench-legend,
+.panel figcaption, .codelab-note, .toc-mobile summary, .toc-mobile a, aside.recall b, span.sans,
+.chcard .s, .hub-head .by, .hub h2.hub-h, .hub-head .eyebrow, .ctl-mark, .rail a.pending::after {
+  font-family: var(--sans);
+}
+
+/* ---- layout: one column for text and figures ---- */
+.page { grid-template-columns: 13rem minmax(0, 1fr); gap: 0 2.2rem; max-width: 68rem; }
+.panel { width: 100%; margin: 1.4rem 0 1.6rem; }
+.panel figcaption { font-size: 14.5px; line-height: 1.45; max-width: none; text-align: justify; hyphens: auto; color: var(--ink-2); }
+.panel figcaption .figlab { color: var(--navy); }
+
+/* ---- page header: small ---- */
+.masthead { padding: 1.8rem 0 0; }
+.masthead .eyebrow { font-size: 11.5px; color: var(--blue); }
+.masthead .rule { height: 1px; background: var(--navy); margin: .45rem 0 .9rem; }
+.masthead h1 { font: 700 1.85rem/1.15 var(--sans); color: var(--navy); letter-spacing: 0; margin: 0 0 .35rem; }
+.masthead .by { font-size: 14.5px; }
+.masthead .by em { font-size: 13.5px; }
+.howto { margin: 1.2rem 0 1.4rem; padding: .8rem 1rem; background: var(--gray-t); border: 0; border-left: 3px solid var(--navy); border-radius: 2px; }
+.howto h2 { color: var(--navy); font-size: 11.5px; margin-bottom: .4rem; }
+.howto p { font-size: 15.5px; margin-bottom: 0; }
+
+/* ---- headings ---- */
+.prose { margin-top: 1.2rem; }
+.sec-h { font: 700 1.3rem/1.25 var(--sans); color: var(--navy); margin: 2.2rem 0 .7rem; padding-bottom: .3rem; border-bottom: 1px solid var(--navy); }
+.sec-h .secnum { background: var(--navy); color: #FFFFFF; font-size: .8em; padding: .05em .45em; }
+:root[data-theme="dark"] .sec-h .secnum { color: var(--paper); }
+.sub-h { font: 700 1.05rem/1.3 var(--sans); color: var(--blue); margin: 1.4rem 0 .45rem; }
+.par-h { font: 700 .98rem/1.3 var(--sans); color: var(--ink); margin: 1rem 0 .3rem; }
+
+/* ---- rail and top bar ---- */
+.rail { padding-top: 2rem; }
+.rail a { font-size: 14px; padding-top: .22rem; padding-bottom: .22rem; }
+.rail a .n { color: var(--blue); }
+.rail a.on { border-left-color: var(--navy); }
+.topbar { font-size: 13.5px; background: color-mix(in srgb, var(--paper) 96%, transparent); padding-left: max(1.2rem, calc((100vw - 68rem) / 2 + 1.5rem)); padding-right: max(1.2rem, calc((100vw - 68rem) / 2 + 1.5rem)); }
+.tb-home { color: var(--navy) !important; }
+.themebtn:hover { border-color: var(--blue); }
+
+/* ---- boxes ---- */
+.box { margin: 1.1rem 0; padding: .75rem .95rem; border-radius: 2px; }
+.box-body p { font-size: 15.5px; }
+.box-key { background: var(--tint-key); border: 1px solid var(--blue); border-left: 3px solid var(--navy); }
+.box-key .box-icon, .box-key .box-title { color: var(--navy); }
+details.box-deep { background: var(--tint-deep); border-left: 3px solid #6B7486; }
+details.box-deep summary .box-icon, details.box-deep summary .box-title, details.box-deep summary::after { color: var(--ink-2); }
+.box-pitfall { background: var(--tint-pitfall); border-left: 3px solid var(--red); }
+.box-pitfall .box-icon, .box-pitfall .box-title { color: var(--red); }
+.box-intuition { background: var(--tint-intuition); border-left-color: var(--blue); }
+.box-code { border: 1px solid var(--ink-2); }
+.box-body { overflow-x: auto; overflow-y: hidden; }
+/* algorithms and listings: the text of the steps is prose, not code, and is not justified */
+.box-code .box-body { font-family: var(--sans); font-size: 15.5px; line-height: 1.45; }
+.box-code .box-body p, .box-code .box-body li { text-align: left; hyphens: manual; }
+.box-body .boxlist, .box-body .tex-list, .box-body ol, .box-body ul { margin: .3rem 0 .4rem; padding-left: 1.5rem; }
+.box-body li { margin: .2rem 0; }
+/* a reminder of an earlier definition: a short note after the paragraph that uses it */
+aside.recall { float: none; clear: none; width: auto; margin: -.2rem 0 .9rem; padding: .45rem .8rem;
+  background: var(--gray-t); border-left: 3px solid var(--blue); border-radius: 2px; font-size: 14.5px; line-height: 1.45; }
+aside.recall b { display: inline; margin: 0 .5rem 0 0; color: var(--navy); }
+
+/* ---- equations never leave their box ---- */
+.prose, .box-body, .panel figcaption { min-width: 0; }
+mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; margin: .7rem 0 !important; }
+mjx-container:not([display="true"]) { max-width: 100%; }
+
+/* ---- figures: one frame for all of them ---- */
+.bench { background: var(--bench); border: 1px solid var(--rule); border-top: 2px solid var(--navy); border-radius: 2px; }
+.bench-head { padding: .55rem .85rem .05rem; }
+.bench .eyebrow { color: var(--navy); }
+.bench-title { font: 700 .98rem/1.3 var(--sans); }
+.bench-note { font-size: 12.5px; }
+.bench-body { grid-template-columns: minmax(0, 1fr); }
+.stage { padding: .6rem .85rem; }
+.controls { border-left: 0; border-top: 1px solid var(--rule); padding: .6rem .85rem .7rem;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); gap: .55rem 1.2rem; align-items: start; background: var(--surface); }
+.controls .ctl-hint { grid-column: 1 / -1; margin: 0; padding-top: .45rem; font-size: 13px; }
+.controls .ctl-buttons { align-self: end; }
+.ctl { max-width: none; }
+.ctl-name, .seg-btn, .btn { font-size: 13px; }
+.ctl-value, .ctl-name i { color: var(--blue); }
+.seg-btn.on, .btn-primary { background: var(--navy); border-color: var(--navy); color: #FFFFFF; }
+:root[data-theme="dark"] .seg-btn.on, :root[data-theme="dark"] .btn-primary { color: var(--paper); }
+input[type="range"]::-webkit-slider-thumb { background: var(--navy); }
+input[type="range"]::-moz-range-thumb { background: var(--navy); }
+.cv-cap { font-size: 11px; }
+.readout { padding: .4rem .85rem; font-size: 12px; background: var(--surface); }
+.codelab { border-left-color: var(--navy); }
+.codenum { background: var(--blue); }
+
+/* a figure without controls: the printed drawing inside the same frame */
+.bench-static .stage-static { padding: .6rem .85rem .75rem; }
+.panel .bench-static img.static-fig { display: block; width: 100%; max-width: 100%; margin: 0; padding: 6px;
+  background: #FFFFFF; border-radius: 2px; }
+
+/* parts of a frame that a figure does not use */
+.controls:empty, .readout:empty, .codeline:empty { display: none; }
+.cv-wrap.cv-square-sm canvas { aspect-ratio: 1 / 1; height: auto; min-height: 0; max-height: none; }
+
+/* tables and code */
+table.numtab { font-size: 14.5px; }
+pre.codeblock { font-size: 12.5px; line-height: 1.5; }
+
+@media (max-width: 1100px) {
+  .page { grid-template-columns: minmax(0, 1fr); }
+  .rail { display: none; }
+  .toc-mobile { display: block; margin: 1rem 0 0; }
+}
+@media (max-width: 620px) {
+  body { font-size: 16px; }
+  .prose p, .box-body p, .panel figcaption { text-align: left; }
+  .controls { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* the hub page */
+.hub { max-width: 60rem; }
+.hub-head h1 { font: 700 clamp(1.8rem, 4vw, 2.3rem)/1.1 var(--sans); color: var(--navy); }
+.hub-head .rule { background: var(--navy); }
+.hub-head .eyebrow { color: var(--blue); }
+.chcard .num { font: 700 1.45rem/1 var(--sans); color: var(--navy); }
+.chcard .t { font: 700 1.05rem/1.3 var(--sans); }
+a.chcard:hover { border-color: var(--blue); }
+
+.cv-wrap.cv-square { max-width: 470px; margin-inline: auto; width: 100%; }
+.cv-wrap.cv-square canvas { aspect-ratio: 1 / 1; max-height: 430px; }
+.boxlist { margin: .4rem 0 .2rem 1.1rem; padding: 0; }
+.boxlist li { margin: .25rem 0; }
+pre.codeblock {
+  font: 400 12.5px/1.55 "IBM Plex Mono", ui-monospace, monospace;
+  background: var(--tint-code); border: 1px solid var(--rule); border-radius: 4px;
+  padding: .7rem .85rem; overflow-x: auto; margin: .6rem 0; color: var(--ink);
+}
+.tablewrap { overflow-x: auto; margin: .6rem 0; }
+p code, li code { overflow-wrap: anywhere; }
+table.numtab { border-collapse: collapse; font-size: 14px; width: 100%; }
+table.numtab th, table.numtab td { padding: .38rem .55rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+table.numtab thead th { color: var(--muted); font: 600 11px/1.4 "Carlito", "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .08em; text-transform: uppercase; }
+/* the kernel editor of the filter figure */
+.ctl.k3 { display: grid; gap: .35rem; }
+.k3-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; max-width: 12rem; }
+.k3-in { width: 100%; box-sizing: border-box; font: 500 12.5px/1.3 "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--plum); background: var(--tint-deep); border: 1px solid var(--rule); border-radius: 3px;
+  padding: .3rem .35rem; text-align: center; }
+.k3-in:focus { outline: 2px solid var(--plum); outline-offset: -1px; }
+.seg { flex-wrap: wrap; }
+.seg-btn { flex: 1 1 auto; }
+.moe-text { font: 500 15px/2.1 "IBM Plex Mono", ui-monospace, monospace; word-break: break-all; padding: .3rem 0; }
+.moe-ch { display: inline-block; min-width: .62em; text-align: center; color: #fff; margin: 0 1px 2px 0; border-radius: 2px; }
+.moe-input { width: 100%; box-sizing: border-box; font: 400 13px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 3px; padding: .3rem; }
+.stage.stage-shift { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); }
+@media (max-width: 720px) { .moe-text { font: 500 15px/2.1 "IBM Plex Mono", ui-monospace, monospace; word-break: break-all; padding: .3rem 0; }
+.moe-ch { display: inline-block; min-width: .62em; text-align: center; color: #fff; margin: 0 1px 2px 0; border-radius: 2px; }
+.moe-input { width: 100%; box-sizing: border-box; font: 400 13px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 3px; padding: .3rem; }
+.stage.stage-shift { grid-template-columns: minmax(0, 1fr); } }
+p.tablecap { font-size: .92rem; color: var(--ink-2, var(--ink)); margin: 1.2rem 0 .3rem; }
+img.static-fig { display: block; width: 100%; max-width: 760px; margin: .4rem auto .2rem;
+  background: #fff; border-radius: 4px; padding: 6px; box-sizing: border-box; }
+</style>
+<script>
+/* a displayed equation wider than its column is scaled down to fit (to 55% at most), then scrolls */
+function fitEquations() {
+  document.querySelectorAll('mjx-container[display="true"]').forEach(m => {
+    m.style.fontSize = '';
+    const avail = m.clientWidth, need = m.scrollWidth;
+    if (need > avail + 1) m.style.fontSize = Math.max(0.55, avail / need) * 100 + '%';
+  });
+}
+window.addEventListener('load', () => {
+  const go = () => (window.MathJax && MathJax.startup && MathJax.startup.promise ? MathJax.startup.promise : Promise.resolve()).then(fitEquations);
+  setTimeout(go, 50);
+  let t = null; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fitEquations, 150); });
+});
+/* figures shown as the printed drawing get the frame, the number and a title, like the others */
+document.addEventListener('DOMContentLoaded', () => {
+  /* a recall note goes after the paragraph that uses the definition */
+  document.querySelectorAll('aside.recall').forEach(a => {
+    let p = a.nextElementSibling;
+    while (p && p.tagName === 'ASIDE') p = p.nextElementSibling;
+    if (p && p.tagName === 'P') p.after(a);
+  });
+  document.querySelectorAll('figure.panel img.static-fig').forEach(img => {
+    const fig = img.closest('figure'), lab = fig.querySelector('.figlab'), cap = fig.querySelector('figcaption');
+    let t = cap ? cap.cloneNode(true) : null;
+    if (t) { const l = t.querySelector('.figlab'); if (l) l.remove(); }
+    let title = t ? t.textContent.trim() : '';
+    const m = title.match(/^(.*?[a-z0-9)\]])\.\s/);
+    title = (m ? m[1] : title).replace(/\s+/g, ' ');
+    if (title.length > 90 || /\$|\\\(/.test(title)) title = '';
+    const bench = document.createElement('div'); bench.className = 'bench bench-static';
+    const head = document.createElement('div'); head.className = 'bench-head';
+    const eb = document.createElement('span'); eb.className = 'eyebrow'; eb.textContent = lab ? lab.textContent.replace(/\.\s*$/, '') : '';
+    head.append(eb);
+    if (title) { const h = document.createElement('h5'); h.className = 'bench-title'; h.textContent = title; head.append(h); }
+    const st = document.createElement('div'); st.className = 'stage-static';
+    img.replaceWith(bench); st.append(img); bench.append(head, st);
+  });
+});
+</script>
+<script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "displayMath": [["$$", "$$"], ["\\[", "\\]"]], "processEnvironments": true, "tags": "ams", "macros": {"xv": "\\mathbf{x}", "wv": "\\mathbf{w}", "Wm": "\\mathbf{W}", "uv": "\\mathbf{u}", "gv": "\\mathbf{g}", "Hm": "\\mathbf{H}", "Xm": "\\mathbf{X}", "Idm": "\\mathbf{I}", "ev": "\\mathbf{e}", "bphi": "\\boldsymbol{\\phi}", "data": "\\mathcal{D}", "sig": "\\sigma", "Loss": "\\mathcal{L}", "Lreg": "\\mathcal{L}_\\lambda", "pred": "\\hat{y}", "softmax": "\\mathrm{softmax}", "R": "\\mathbb{R}", "E": "\\mathbb{E}", "N": "\\mathcal{N}", "KL": "\\mathrm{KL}", "given": "\\,|\\,", "half": "\\tfrac{1}{2}", "Tr": "\\mathrm{Tr}", "dd": "\\mathrm{d}", "argmin": "\\mathop{\\mathrm{arg\\,min}}", "argmax": "\\mathop{\\mathrm{arg\\,max}}", "ind": ["\\mathbb{1}\\!\\left[#1\\right]", 1], "bv": "\\mathbf{b}", "av": "\\mathbf{a}", "zv": "\\mathbf{z}", "hv": "\\mathbf{h}", "dv": "\\boldsymbol{\\delta}", "relu": "\\mathrm{ReLU}", "diag": "\\mathrm{diag}", "Var": "\\mathrm{Var}", "Pm": "\\mathbf{P}", "qv": "\\mathbf{q}", "yv": "\\mathbf{y}", "Wl": ["\\mathbf{W}^{(#1)}", 1], "bl": ["\\mathbf{b}^{(#1)}", 1], "zl": ["\\mathbf{z}^{(#1)}", 1], "hl": ["\\mathbf{h}^{(#1)}", 1], "dl": ["\\boldsymbol{\\delta}^{(#1)}", 1], "coloneqq": "\\mathrel{:=}", "Am": "\\mathbf{A}", "Dm": "\\mathbf{D}", "Pg": "\\hat{\\mathbf{A}}", "Hg": ["\\mathbf{H}^{(#1)}", 1], "Gm": "\\mathbf{G}", "Fm": "\\mathbf{F}", "IoU": "\\mathrm{IoU}", "cv": "\\mathbf{c}", "fv": "\\mathbf{f}", "iv": "\\mathbf{i}", "ov": "\\mathbf{o}", "rv": "\\mathbf{r}", "Jm": "\\mathbf{J}", "Qm": "\\mathbf{Q}", "Bm": "\\mathbf{B}", "Cm": "\\mathbf{C}", "Lam": "\\boldsymbol{\\Lambda}", "Em": "\\mathbf{E}", "vv": "\\mathbf{v}", "sv": "\\mathbf{s}", "Um": "\\mathbf{U}", "PMI": "\\mathrm{PMI}", "kv": "\\mathbf{k}", "Km": "\\mathbf{K}", "Vm": "\\mathbf{V}", "Ym": "\\mathbf{Y}", "Sm": "\\mathbf{S}", "Mm": "\\mathbf{M}", "pv": "\\mathbf{p}", "LN": "\\mathrm{LN}", "FFN": "\\mathrm{FFN}", "GELU": "\\mathrm{GELU}", "Attn": "\\mathrm{Attn}", "RMS": "\\mathrm{RMSNorm}", "SiLU": "\\mathrm{SiLU}", "Rm": "\\mathbf{R}", "cvl": "\\mathbf{c}", "gvec": "\\mathbf{g}", "xlt": ["\\mathbf{x}_{<#1}", 1], "Mk": "\\mathbf{M}", "muv": "\\boldsymbol{\\mu}", "epsv": "\\boldsymbol{\\epsilon}", "Cmat": "\\mathbf{C}", "Mmat": "\\mathbf{M}", "ELBO": "\\mathrm{ELBO}", "sg": "\\mathrm{sg}", "tr": "\\mathrm{tr}", "JS": "\\mathrm{JS}", "pdata": "p_{\\mathrm{data}}", "pth": "p_\\theta"}, "packages": {"[+]": ["boldsymbol"]}}, "svg": {"fontCache": "global", "scale": 1.0}, "options": {"skipHtmlTags": ["script", "noscript", "style", "textarea", "pre", "code"]}, "startup": {"typeset": true}, "loader": {"load": ["[tex]/boldsymbol"]}};</script>
+<script id="MathJax-script" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
+
+</head>
+<body>
+
+<nav class="topbar">
+  <a class="tb-home" href="index.html">Deep Learning with Neural Networks</a><span class="tb-sep">&#9656;</span>
+  <span class="tb-ch"><b>Appendix A</b> &nbsp;Probability Review</span>
+  <span class="tb-nav"><a href="index.html">Course index</a></span>
+</nav>
+<div class="page">
+<aside class="rail">
+  <p class="rail-title">Contents</p>
+  <ol>
+<li><a href="#sec-dist"><span class="n">1</span><span>Random variables and distributions</span></a></li>
+<li><a href="#sec-gauss"><span class="n">2</span><span>The Gaussian distribution</span></a></li>
+<li><a href="#sec-joint"><span class="n">3</span><span>Joint, marginal and conditional distributions</span></a></li>
+<li><a href="#sec-exp"><span class="n">4</span><span>Expectations and averages</span></a></li>
+<li><a href="#sec-ml"><span class="n">5</span><span>Maximum likelihood</span></a></li>
+<li><a href="#sec-kl"><span class="n">6</span><span>Entropy, cross-entropy and the KL divergence</span></a></li>
+  </ol>
+  <button class="themebtn" type="button">Invert</button>
+</aside>
+
+<main>
+  <header class="masthead">
+    <p class="eyebrow">Appendix A &nbsp;&#9656;&nbsp; Deep Learning with Neural Networks</p>
+    <div class="rule"></div>
+    <h1>Probability Review</h1>
+    <p class="by">Alejandro Lancho &middot; Pablo M. Olmos<em>Departamento de Teor&iacute;a de la Se&ntilde;al y Comunicaciones, Universidad Carlos III de Madrid</em></p>
+  </header>
+
+  <div class="howto">
+    <h2>About this appendix</h2>
+    <p>This appendix reviews the probability that the course uses, for readers who have not studied it or
+need a reminder. It defines discrete and continuous distributions and the Gaussian, then joint,
+marginal and conditional distributions and Bayes' rule, with a small linear Gaussian model in
+which every quantity has a closed form. It distinguishes the expectation of a distribution from
+the average of samples, and shows how fast the average approaches the expectation. It ends with
+maximum likelihood and with entropy, cross-entropy and the KL divergence. Chapter 2 and the
+generative models of Chapters 11, 12 and 14 to 16 rely on these concepts.</p>
+  </div>
+
+  <details class="toc-mobile">
+    <summary>Contents</summary>
+    <ol><li><a href="#sec-dist"><span class="n">1</span><span>Random variables and distributions</span></a></li>
+<li><a href="#sec-gauss"><span class="n">2</span><span>The Gaussian distribution</span></a></li>
+<li><a href="#sec-joint"><span class="n">3</span><span>Joint, marginal and conditional distributions</span></a></li>
+<li><a href="#sec-exp"><span class="n">4</span><span>Expectations and averages</span></a></li>
+<li><a href="#sec-ml"><span class="n">5</span><span>Maximum likelihood</span></a></li>
+<li><a href="#sec-kl"><span class="n">6</span><span>Entropy, cross-entropy and the KL divergence</span></a></li></ol>
+  </details>
+
+  <article class="prose">
+<h2 id="sec-dist" class="sec-h"><span class="secnum">1</span>Random variables and distributions</h2>
+<p>This appendix collects the probability that the course uses. Chapter 2 trains a classifier by
+maximum likelihood, and Chapters 11, 12 and 14 to 16 describe generative models, whose language is that of
+probability distributions, conditional distributions, expectations and divergences. Each section
+defines one group of concepts and works through a small example with numbers. The two examples
+of Sections <a class="xref" href="#sec-gauss">2</a> and <a class="xref" href="#sec-joint">3</a> are the ones that Chapter 12 develops into
+principal component analysis and probabilistic PCA.</p>
+<h3 class="sub-h" id="sec-discrete">Discrete variables</h3>
+<p>A random variable is a quantity whose value is uncertain, for example the class of an image or
+the result of throwing a die. A discrete variable takes values in a finite or countable set, and
+its distribution assigns a probability $P(x = k)$ to each value $k$. The probabilities are not
+negative and they add up to one,
+\begin{equation}
+  P(x = k) \ge 0, \qquad \sum_{k} P(x = k) = 1 .
+  \label{eq:pmf}
+\end{equation}
+Figure <a class="xref" href="#fig-densities">1</a>(a) shows a categorical distribution over six values. The most probable
+value is $3$, with probability $0.40$, and the probability of a set of values is the sum of
+their probabilities, for example $P(x \le 2) = 0.05 + 0.10 = 0.15$. The softmax output of a
+classifier with $K$ classes (Chapter 2) is a categorical distribution of this kind.</p>
+<h3 class="sub-h" id="sec-continuous">Continuous variables and densities</h3>
+<p>A continuous variable, such as the intensity of a pixel or a coordinate of a code, can take any
+value in an interval. The probability of any single value is then zero, and the distribution is
+described by a density $p(x)$. The probability that $x$ falls in an interval is the area under
+the density over that interval, and the total area is one,
+\begin{equation}
+  P(a \le x \le b) = \int_a^b p(x)\, \dd x, \qquad p(x) \ge 0, \qquad \int_{-\infty}^{\infty} p(x)\, \dd x = 1 .
+  \label{eq:density}
+\end{equation}
+In Figure <a class="xref" href="#fig-densities">1</a>(b) the area under the wide density between $-1$ and $1$ is
+$0.68$. The narrow density has a peak of $1.33$. A density is not a probability, and it
+can be larger than one where the variable is concentrated in a small interval. Its unit is the
+inverse of the unit of $x$. For several variables $\xv = (x_1, \dots, x_D)$ the density
+$p(\xv)$ is integrated over regions of $\R^D$ in the same way.</p>
+<p>In the course we write $p$ both for the probabilities of discrete variables and for the densities
+of continuous ones. Sums over values and integrals over densities then play the same role, and we
+write the integral when both are meant.</p>
+<div class="box box-pitfall"><div class="box-head"><span class="box-icon">&#10007;</span><span class="box-title">Caution</span></div><div class="box-body"><p>A density is not a probability. A density can be larger than one, so its logarithm can be
+positive, and the log-likelihood of continuous data can be any real number. Probabilities of
+discrete data, such as the binarized images of Chapter 12, are at most one, and their negative
+log-likelihood is never negative. The two numbers can only be compared after a correction such as
+the dequantization of Chapter 11.</p></div></div>
+<figure class="panel" id="fig-densities"><div class="panel-mount" data-widget="densities"></div><figcaption><span class="figlab">Figure 1.</span> (a) A categorical distribution over six values. (b) The standard Gaussian (dashed) and a Gaussian $\mathcal{N}(\mu, \sigma^2)$ with the chosen mean and standard deviation, with the interval $\mu \pm k\sigma$ shaded. The figure of the text uses $\mu = 2.5$, $\sigma = 0.3$ and $k = 1$. (c) The two-dimensional Gaussian with mean $(3, 2)$, variances $5$ and $2$ and the chosen covariance, with $300$ samples, the contours at one, two and three standard deviations, and the directions of its eigenvectors. The covariance $2$ gives the example of the text.</figcaption></figure>
+<h2 id="sec-gauss" class="sec-h"><span class="secnum">2</span>The Gaussian distribution</h2>
+<p>The Gaussian, or normal, distribution is the density used most in the course. It is the noise
+model of probabilistic PCA, the prior and the encoder of the variational autoencoder, and the
+noise of diffusion models.</p>
+<h3 class="sub-h" id="sec-gauss1">One dimension</h3>
+<p>The Gaussian density with mean $\mu$ and variance $\sigma^2$ is
+\begin{equation}
+  \N(x;\, \mu, \sigma^2) = \frac{1}{\sqrt{2\pi\sigma^2}}\, \exp\Big( -\frac{(x - \mu)^2}{2\sigma^2} \Big) .
+  \label{eq:gauss1}
+\end{equation}
+The density is symmetric around $\mu$ and its width is set by the standard deviation $\sigma$. The
+interval $\mu \pm \sigma$ has probability $0.68$ and the interval $\mu \pm 2\sigma$ has
+probability $0.95$. The standard Gaussian is $\N(0, 1)$. Any Gaussian variable is obtained from
+a standard one by a shift and a change of scale,
+\begin{equation}
+  x = \mu + \sigma\epsilon, \qquad \epsilon \sim \N(0, 1) \quad\Longrightarrow\quad x \sim \N(\mu, \sigma^2) .
+  \label{eq:reparam}
+\end{equation}
+This is how Gaussian samples are drawn in practice, and it is the reparameterization trick of the
+variational autoencoder (Chapter 12). The random part $\epsilon$ does not depend on $\mu$ and
+$\sigma$, so a sample can be differentiated with respect to them.</p>
+<p>The logarithm of the density is used more often than the density itself,
+\begin{equation}
+  \log \N(x;\, \mu, \sigma^2) = -\frac{(x - \mu)^2}{2\sigma^2} - \frac{1}{2}\log(2\pi\sigma^2) .
+  \label{eq:loggauss}
+\end{equation}
+For a fixed $\sigma$, the log-density is a constant minus the squared error $(x - \mu)^2$ scaled by
+$1/(2\sigma^2)$. Maximizing a Gaussian log-likelihood with a fixed variance is therefore the same
+as minimizing a squared error. This is the reason why the squared error of the autoencoders of
+Chapter 12 corresponds to a Gaussian model of the pixels.</p>
+<h3 class="sub-h" id="sec-gaussD">Several dimensions</h3>
+<p>A vector $\xv \in \R^D$ is Gaussian with mean $\muv \in \R^D$ and covariance matrix
+$\boldsymbol{\Sigma} \in \R^{D \times D}$ when its density is
+\begin{equation}
+  \N(\xv;\, \muv, \boldsymbol{\Sigma}) = \frac{1}{(2\pi)^{D/2}\, |\boldsymbol{\Sigma}|^{1/2}}\,
+  \exp\Big( -\tfrac{1}{2}(\xv - \muv)^\top \boldsymbol{\Sigma}^{-1} (\xv - \muv) \Big),
+  \label{eq:gaussD}
+\end{equation}
+where $|\boldsymbol{\Sigma}|$ is the determinant of the covariance matrix. The entry
+$\Sigma_{jj}$ is the variance of $x_j$ and the entry $\Sigma_{jk}$ is the covariance of $x_j$ and
+$x_k$. The density is constant on the ellipses $(\xv - \muv)^\top\boldsymbol{\Sigma}^{-1}(\xv -
+\muv) = c$. The axes of these ellipses point along the eigenvectors of $\boldsymbol{\Sigma}$, and the
+standard deviation along each axis is the square root of the corresponding eigenvalue.</p>
+<p>Figure <a class="xref" href="#fig-densities">1</a>(c) shows the Gaussian with mean $(3, 2)$ and the covariance matrix of the
+example of Chapter 12,
+\begin{equation*}
+  \boldsymbol{\Sigma} = \begin{pmatrix} 5 & 2 \\ 2 & 2 \end{pmatrix} .
+\end{equation*}
+Its eigenvalues are $6$ and $1$, so the standard deviations along the two axes of the ellipses are
+$\sqrt{6} \approx 2.45$ and $1$. Principal component analysis finds exactly these axes
+from data.</p>
+<p>When $\boldsymbol{\Sigma}$ is diagonal, the exponent of Eq. \eqref{eq:gaussD} is a sum of one
+term per coordinate and the density is the product of $D$ one-dimensional Gaussians. The
+coordinates are then independent (Section <a class="xref" href="#sec-indep">3.4</a>). The prior $\N(\mathbf{0}, \Idm)$ and the
+encoder of the variational autoencoder, which has a diagonal covariance, are of this kind.
+A sample of Eq. \eqref{eq:gaussD} is $\xv = \muv + \mathbf{L}\epsv$ with $\epsv \sim \N(\mathbf{0},
+\Idm)$ and any matrix $\mathbf{L}$ such that $\mathbf{L}\mathbf{L}^\top = \boldsymbol{\Sigma}$, for example the Cholesky
+factor.</p>
+<h2 id="sec-joint" class="sec-h"><span class="secnum">3</span>Joint, marginal and conditional distributions</h2>
+<p>Generative models with a latent variable describe two variables at once, a code $\zv$ that is not
+observed and an observation $\xv$. This section introduces the distributions that relate them,
+with a one-dimensional example in which every quantity has a closed form.</p>
+<h3 class="sub-h" id="sec-three">The three distributions</h3>
+<p>The joint distribution $p(\xv, \zv)$ gives the probability, or the density, of each pair of values.
+The marginal distribution of one variable is obtained by summing or integrating the joint
+distribution over the other variable,
+\begin{equation}
+  p(\xv) = \int p(\xv, \zv)\, \dd\zv .
+  \label{eq:marginal}
+\end{equation}
+The conditional distribution of $\xv$ given $\zv$ describes $\xv$ when the value of $\zv$ is known.
+It is the slice of the joint distribution at that value of $\zv$, divided by its area so that it
+integrates to one,
+\begin{equation}
+  p(\xv \given \zv) = \frac{p(\xv, \zv)}{p(\zv)} .
+  \label{eq:conditional}
+\end{equation}
+Written the other way, the joint distribution is the product of a marginal and a conditional,
+$p(\xv, \zv) = p(\xv \given \zv)\, p(\zv)$. This product rule describes a way to generate a pair.
+We first draw $\zv$ from $p(\zv)$ and then draw $\xv$ from $p(\xv \given \zv)$. Every latent
+variable model of the course generates data in these two steps.</p>
+<h3 class="sub-h" id="sec-bayes">Bayes' rule</h3>
+<p>The product rule holds in both orders, $p(\xv \given \zv)\, p(\zv) = p(\zv \given \xv)\, p(\xv)$.
+Dividing by $p(\xv)$ gives Bayes' rule,
+\begin{equation}
+  p(\zv \given \xv) = \frac{p(\xv \given \zv)\, p(\zv)}{p(\xv)}
+  = \frac{p(\xv \given \zv)\, p(\zv)}{\int p(\xv \given \zv')\, p(\zv')\, \dd\zv'} .
+  \label{eq:bayes}
+\end{equation}
+In a latent variable model the four distributions have names. $p(\zv)$ is the prior, the
+distribution of the code before any observation. $p(\xv \given \zv)$ is the likelihood of the code,
+which in the models of the course is computed by the decoder. $p(\xv)$ is the marginal likelihood or
+evidence, the probability that the model gives to an observation. $p(\zv \given \xv)$ is the
+posterior, the distribution of the code after observing $\xv$. Computing the posterior is the task
+of the encoder. The denominator of Eq. \eqref{eq:bayes} is an integral over all codes, and it is
+the reason why the variational autoencoder needs an approximation.</p>
+<div class="box box-key"><div class="box-head"><span class="box-icon">&#9660;</span><span class="box-title">Key result</span></div><div class="box-body"><p>For two variables $\xv$ and $\zv$,
+\begin{equation*}
+  p(\xv) = \int p(\xv, \zv)\, \dd\zv, \qquad
+  p(\xv, \zv) = p(\xv \given \zv)\, p(\zv), \qquad
+  p(\zv \given \xv) = \frac{p(\xv \given \zv)\, p(\zv)}{p(\xv)} .
+\end{equation*}
+The first is the sum rule, the second the product rule, and the third Bayes' rule. For discrete
+variables the integral is a sum.</p></div></div>
+<h3 class="sub-h" id="sec-linex">A linear Gaussian example</h3>
+<p>Let the code be a standard Gaussian and the observation a scaled copy of it with Gaussian noise,
+\begin{equation}
+  z \sim \N(0, 1), \qquad x \given z \sim \N(w z,\, s^2), \qquad w = 1.5,\ s = 0.8 .
+  \label{eq:linex}
+\end{equation}
+This is probabilistic PCA (Chapter 12) with one latent coordinate and one observed coordinate.
+Figure <a class="xref" href="#fig-joint">2</a>(a) shows the joint density, an ellipse elongated along the line $x = wz$.
+The marginal density of $z$ is drawn above it and the marginal density of $x$ to its right.</p>
+<p>Each distribution of Section <a class="xref" href="#sec-three">3.1</a> has a closed form. The vertical line at $z = 1$ cuts
+the conditional $p(x \given z = 1) = \N(1.5,\, 0.64)$. The observation $x = wz + \epsilon$ is a sum
+of two independent Gaussian terms, so its marginal is Gaussian with variance $w^2 + s^2 = 2.25 +
+0.64 = 2.89$, a standard deviation of $1.70$. The horizontal line at $x = -2$ cuts the
+posterior, which Bayes' rule gives as
+\begin{equation}
+  p(z \given x) = \N\Big( z;\ \frac{w x}{w^2 + s^2},\ \frac{s^2}{w^2 + s^2} \Big) .
+  \label{eq:linpost}
+\end{equation}
+For $x = -2$ the posterior mean is $1.5 \cdot (-2) / 2.89 = -1.04$ and the posterior
+standard deviation is $\sqrt{0.64 / 2.89} = 0.47$. Figure <a class="xref" href="#fig-joint">2</a>(b) compares the
+prior with the posteriors for three observations. Each posterior is centered near the code that
+best explains its observation, and it is narrower than the prior because the observation carries
+information about the code. Its width does not depend on $x$, a property of linear Gaussian models
+that the variational autoencoder does not share.</p>
+<details class="box box-deep"><summary><span class="box-icon">&#10050;</span><span class="box-title">Derivation</span><span class="box-hint">show the derivation</span></summary><div class="box-body"><p><em>Claim.</em> For $z \sim \N(0, 1)$ and $x \given z \sim \N(wz, s^2)$, the posterior is
+Eq. \eqref{eq:linpost}.</p>
+<p><em>Proof.</em> By Bayes' rule $p(z \given x)$ is proportional to $p(x \given z)\, p(z)$, as a
+function of $z$ for the fixed observation $x$. The logarithm of this product is, up to terms that
+do not depend on $z$,
+\begin{equation*}
+  -\frac{(x - wz)^2}{2s^2} - \frac{z^2}{2}
+  = -\frac{1}{2}\Big( \frac{w^2}{s^2} + 1 \Big) z^2 + \frac{wx}{s^2}\, z + \text{const} .
+\end{equation*}
+A quadratic function of $z$ with a negative leading coefficient is the logarithm of a Gaussian
+density. For $\N(m, v)$ the logarithm is $-z^2/(2v) + mz/v + \text{const}$. Matching the two
+coefficients gives $1/v = w^2/s^2 + 1$, so $v = s^2/(w^2 + s^2)$, and $m/v = wx/s^2$, so $m = wx /
+(w^2 + s^2)$. The denominator $p(x)$ of Bayes' rule only normalizes the result. The same
+computation with vectors and matrices gives the posterior of probabilistic PCA in Chapter 12.</p></div></details>
+<figure class="panel" id="fig-joint"><div class="panel-mount" data-widget="joint"></div><figcaption><span class="figlab">Figure 2.</span> The linear Gaussian model of Eq.&nbsp;\eqref{eq:linex}, with $w = 1.5$ and $s = 0.8$ at the start. (a) The joint density $p(x, z)$, the conditional $p(x \mid z)$ along the vertical line and the posterior $p(z \mid x)$ along the horizontal line, both drawn to scale along their lines. (b) The prior $p(z)$ and the posterior for the chosen observation.</figcaption></figure>
+<h3 class="sub-h" id="sec-indep">Independence</h3>
+<p>Two variables are independent when knowing one does not change the distribution of the other,
+$p(\xv \given \zv) = p(\xv)$, or equivalently when the joint distribution is the product of the
+marginals, $p(\xv, \zv) = p(\xv)\, p(\zv)$. In the example above $x$ and $z$ are not independent,
+since the conditional depends on $z$.</p>
+<p>Independence makes products of many distributions appear. The $N$ examples of a training set are
+usually assumed independent and identically distributed (i.i.d.), each drawn from the same
+distribution, so their joint probability is the product $\prod_n p(\xv_n)$ (Section <a class="xref" href="#sec-ml">5</a>).
+The pixels of an image are not independent, but several models of the course assume that they are
+independent given the code, so that the decoder gives $p(\xv \given \zv) = \prod_d p(x_d \given
+\zv)$. All the dependence between the pixels then comes from the shared code.</p>
+<h2 id="sec-exp" class="sec-h"><span class="secnum">4</span>Expectations and averages</h2>
+<p>The expectation of a quantity is a property of a distribution. The average is computed from
+samples or from data. Losses, likelihoods and their gradients are averages that estimate
+expectations, and this section explains how good the estimate is.</p>
+<h3 class="sub-h" id="sec-expdef">Expectation, variance and covariance</h3>
+<p>The expectation of a function $f$ of a random variable $x$ with distribution $p$ is the mean value
+of $f(x)$, weighted by the probability of each value,
+\begin{equation}
+  \E_{p(x)}\big[f(x)\big] = \int f(x)\, p(x)\, \dd x .
+  \label{eq:exp}
+\end{equation}
+For a discrete variable the integral is the sum $\sum_k f(k)\, P(x = k)$. The subscript names the
+distribution and is dropped when it is clear. The expectation is a fixed
+number that depends only on $p$ and $f$. It is linear, $\E[a f(x) + b\, g(x)] = a\E[f(x)] + b\,
+\E[g(x)]$, for any two functions and constants $a$ and $b$. The mean of $x$ is $\E[x]$, its variance
+is $\Var[x] = \E[(x - \E[x])^2] = \E[x^2] - \E[x]^2$, and the covariance of two variables is
+$\E[(x_j - \E[x_j])(x_k - \E[x_k])]$. For the Gaussian of Eq. \eqref{eq:gaussD} these are the
+parameters $\muv$ and $\boldsymbol{\Sigma}$. The expectation of a sum is the sum of the
+expectations for any variables, while the variance of a sum is the sum of the variances only for
+independent variables.</p>
+<p>For the categorical distribution of Figure <a class="xref" href="#fig-densities">1</a>(a) the mean is $1 \cdot 0.05 +
+2 \cdot 0.10 + 3 \cdot 0.40$ $+\, 4 \cdot 0.25 + 5 \cdot 0.15 + 6 \cdot 0.05 = 3.50$. For a standard
+Gaussian $\E[x] = 0$, $\E[x^2] = 1$ and $\Var[x^2] = \E[x^4] - 1 = 3 - 1 = 2$.</p>
+<h3 class="sub-h" id="sec-avg">The average of samples</h3>
+<p>Given $N$ independent samples $x_1, \dots, x_N$ drawn from $p$, the average of $f$ is
+\begin{equation}
+  \bar f_N = \frac{1}{N}\sum_{n=1}^{N} f(x_n) .
+  \label{eq:avg}
+\end{equation}
+The average is a random number, since another set of samples gives another value. By linearity its
+expectation is $\E[f(x)]$, so it is an unbiased estimate of the expectation. The samples are
+independent, so the variance of the sum is the sum of the variances and
+\begin{equation}
+  \Var\big[\bar f_N\big] = \frac{\Var[f(x)]}{N}, \qquad
+  \text{standard deviation of } \bar f_N = \frac{\sqrt{\Var[f(x)]}}{\sqrt{N}} .
+  \label{eq:mcvar}
+\end{equation}
+The average therefore approaches the expectation as $N$ grows, the law of large numbers, and its
+error decreases as $1/\sqrt{N}$. Estimating an expectation by an average of samples is called the
+Monte Carlo method.</p>
+<p>Figure <a class="xref" href="#fig-average">3</a> shows the average of $x_n^2$ for samples of a standard Gaussian, whose
+expectation is $1$. With $\Var[x^2] = 2$, Eq. \eqref{eq:mcvar} gives a standard deviation of
+$\sqrt{2/10} = 0.45$ for $N = 10$, $0.14$ for $N = 100$ and $0.045$ for $N = 1{,}000$.
+Over $4{,}000$ repetitions the measured standard deviations are $0.45$ and $0.044$. A hundred
+times more samples reduce the error ten times.</p>
+<figure class="panel" id="fig-average"><div class="panel-mount" data-widget="average"></div><figcaption><span class="figlab">Figure 3.</span> The average of $x_n^2$ for $N$ samples of $\mathcal{N}(0, 1)$, an estimate of $\mathbb{E}[x^2] = 1$. (a) The running average for five independent sequences, with the band of two standard deviations $\pm 2\sqrt{2/N}$. (b) Histogram of the average over $4{,}000$ repetitions, for the chosen $N$. The samples are drawn in the page, so the measured values differ slightly from those of the text.</figcaption></figure>
+<div class="box box-key"><div class="box-head"><span class="box-icon">&#9660;</span><span class="box-title">Key result</span></div><div class="box-body"><p>An average of $N$ independent samples estimates the expectation without bias, with a standard
+deviation of $\sqrt{\Var[f(x)]/N}$. The expectation belongs to the distribution and the average to
+the samples.</p></div></div>
+<figure class="panel" id="fig-likelihood"><div class="panel-mount" data-widget="likelihood"></div><figcaption><span class="figlab">Figure 4.</span> Maximum likelihood. (a) The log-likelihood of a Bernoulli parameter $\theta$, minus its maximum, for the chosen frequency of ones and number of observations. The shaded band holds the values within $2$ of the maximum. (b) Samples of $\mathcal{N}(2, 1.5^2)$, the true density and the Gaussian of maximum likelihood. The samples are drawn in the page, so the fitted values differ from those of the text.</figcaption></figure>
+<h3 class="sub-h" id="sec-data">Averages over data</h3>
+<p>A training set $\xv_1, \dots, \xv_N$ is treated as a set of samples from an unknown data
+distribution $p_{\mathrm{data}}(\xv)$. Every loss of the course is an average over the training
+set, $\frac{1}{N}\sum_n \ell(\xv_n)$, and it estimates the expectation $\E_{p_{\mathrm{data}}}[\ell(\xv)]$,
+which is the quantity we would like to minimize. The minibatch gradient of stochastic gradient
+descent is an average over $B$ examples that estimates the gradient over the training set, with an
+error of order $1/\sqrt{B}$. The test error is an average over the test set that estimates the error
+on new data, and it is reliable only when the test set is large enough. The variational
+autoencoder estimates an expectation over codes, $\E_{q(\zv)}[\log p_\theta(\xv \given \zv)]$, with
+a single sample of $\zv$ for each image and each step. This estimate is noisy but unbiased, and
+the averaging over the examples of a minibatch and over the steps of training reduces its noise.</p>
+<h2 id="sec-ml" class="sec-h"><span class="secnum">5</span>Maximum likelihood</h2>
+<p>A model gives a distribution $p_\theta(\xv)$ with parameters $\theta$. Maximum likelihood chooses the
+parameters that give the largest probability to the training data. This principle gives the losses
+of Chapter 2 and the training objective of the generative models.</p>
+<h3 class="sub-h" id="sec-lik">The likelihood of a training set</h3>
+<p>For $N$ independent examples, the probability of the training set is the product of the
+probabilities of the examples. Its logarithm turns the product into a sum, which is easier to
+optimize and does not underflow. Dividing by $N$ gives the average log-likelihood,
+\begin{equation}
+  \frac{1}{N}\log \prod_{n=1}^{N} p_\theta(\xv_n) = \frac{1}{N}\sum_{n=1}^{N} \log p_\theta(\xv_n) ,
+  \qquad
+  \hat\theta = \argmax_\theta \frac{1}{N}\sum_{n=1}^{N} \log p_\theta(\xv_n) .
+  \label{eq:ml}
+\end{equation}
+The negative average log-likelihood is the loss of maximum likelihood. Section <a class="xref" href="#sec-data">4.3</a>
+applies to it. It is an average over the data that estimates $\E_{p_{\mathrm{data}}}[\log
+p_\theta(\xv)]$.</p>
+<aside class="recall"><b>Recall: Binary cross-entropy</b>The loss of logistic regression, $-\frac{1}{N}\sum_n [y_n \log \hat
+y_n + (1 - y_n)\log(1 - \hat y_n)]$, with $\hat y_n$ the predicted probability of class $1$
+(Chapter 2).</aside><p><em>Bernoulli variable.</em> A binary variable $x \in \{0, 1\}$ with $P(x = 1) = \theta$ has
+$\log p_\theta(x) = x\log\theta + (1 - x)\log(1 - \theta)$. With $7$ ones in $10$ observations,
+the average log-likelihood is $0.7\log\theta + 0.3\log(1 - \theta)$. Its derivative,
+$0.7/\theta - 0.3/(1 - \theta)$, is zero at $\hat\theta = 0.7$, the frequency of ones.
+The binary cross-entropy of Chapter 2 is this negative log-likelihood, with a probability $\hat
+y_n$ predicted for each example. Figure <a class="xref" href="#fig-likelihood">4</a>(a) compares $10$ observations with
+$100$ observations that have the same frequency. The maximum is at $0.7$ in both cases, but with
+more data the log-likelihood falls faster away from the maximum. The values of $\theta$ whose
+log-likelihood is within $2$ of the maximum lie between $0.39$ and $0.92$ for $10$
+observations and between $0.60$ and $0.79$ for $100$. More data determine the parameter
+more precisely.</p>
+<p><em>Gaussian variable.</em> For $N$ samples of a Gaussian, Eq. \eqref{eq:loggauss} gives the average
+log-likelihood $-\frac{1}{N}\sum_n (x_n - \mu)^2 / (2\sigma^2) - \frac{1}{2}\log(2\pi\sigma^2)$.
+Setting its derivatives with respect to $\mu$ and $\sigma^2$ to zero gives
+\begin{equation}
+  \hat\mu = \frac{1}{N}\sum_{n=1}^{N} x_n, \qquad
+  \hat\sigma^2 = \frac{1}{N}\sum_{n=1}^{N} (x_n - \hat\mu)^2 .
+  \label{eq:gaussml}
+\end{equation}
+The maximum-likelihood mean is the sample mean and the maximum-likelihood variance is the sample
+variance with the factor $1/N$. For vectors, the same computation gives the sample mean vector and
+the sample covariance matrix with $1/N$, which are the mean and covariance of principal component
+analysis and of the Gaussian fitted to the codes of an autoencoder in Chapter 12.
+Figure <a class="xref" href="#fig-likelihood">4</a>(b) fits a Gaussian to $50$ samples of $\N(2, 1.5^2)$ and obtains
+$\hat\mu = 2.04$ and $\hat\sigma = 1.64$, close to the true values but not equal to them,
+because $50$ samples determine the parameters only approximately.</p>
+<h2 id="sec-kl" class="sec-h"><span class="secnum">6</span>Entropy, cross-entropy and the KL divergence</h2>
+<p>The last group of concepts measures how many nats or bits a distribution needs, and how far one
+distribution is from another. The Kullback–Leibler (KL) divergence appears in the evidence lower
+bound of the variational autoencoder and in the analysis of diffusion models.</p>
+<h3 class="sub-h" id="sec-entropy">Entropy and cross-entropy</h3>
+<p>The entropy of a distribution $p$ is the expected negative log-probability of its values,
+\begin{equation}
+  H(p) = -\E_{p(x)}\big[\log p(x)\big] .
+  \label{eq:entropy}
+\end{equation}
+It measures the uncertainty of $x$. With the natural logarithm it is measured in nats, and with the
+logarithm in base $2$ in bits, where $1$ nat $= 1/\ln 2 \approx 1.443$ bits. A Bernoulli variable
+with $\theta = 0.7$ has entropy $-(0.7\ln 0.7 + 0.3\ln 0.3) = 0.611$ nats, or $0.881$ bits.
+By Shannon's source coding theorem, no code can describe the values of $x$ with fewer bits on
+average, and an ideal code assigns about $-\log_2 p(x)$ bits to the value $x$. This is why the
+negative log-likelihood of a model is reported in bits per dimension in Chapters 11 and 12. It is
+the length of the description of the data with a code built from the model.</p>
+<p>The cross-entropy of $p$ relative to another distribution $q$ is the expected negative
+log-probability under $q$ of values drawn from $p$,
+\begin{equation}
+  H(p, q) = -\E_{p(x)}\big[\log q(x)\big] .
+  \label{eq:crossentropy}
+\end{equation}
+It is the average number of nats needed when the data come from $p$ but the code is built for $q$.
+The negative average log-likelihood of Eq. \eqref{eq:ml} is the cross-entropy of the data
+relative to the model, estimated by an average over the training set. This is the origin of the
+name of the cross-entropy loss.</p>
+<h3 class="sub-h" id="sec-kldef">The KL divergence</h3>
+<p>The KL divergence of $q$ from $p$ is the difference between the cross-entropy and the entropy, the
+extra cost of using $q$ when the data come from $p$,
+\begin{equation}
+  \KL(p \,\|\, q) = H(p, q) - H(p) = \E_{p(x)}\Big[ \log \frac{p(x)}{q(x)} \Big] .
+  \label{eq:kl}
+\end{equation}
+The KL divergence is never negative, and it is zero only when $p = q$. This is Gibbs'
+inequality, a consequence of Jensen's inequality for the logarithm. It is not symmetric,
+$\KL(p \,\|\, q) \ne \KL(q \,\|\, p)$ in general, so it is not a distance, and the order of its
+arguments matters.</p>
+<p>The entropy $H(p_{\mathrm{data}})$ does not depend on the model. Maximizing the expected
+log-likelihood, which is minimizing the cross-entropy $H(p_{\mathrm{data}}, p_\theta)$, is therefore
+the same as minimizing $\KL(p_{\mathrm{data}} \,\|\, p_\theta)$. Maximum likelihood fits the model to
+the data in the sense of this divergence. The minimum possible negative log-likelihood is the
+entropy of the data, which is why the best models of Chapter 11 approach a limit and do not reach
+zero.</p>
+<div class="box box-key"><div class="box-head"><span class="box-icon">&#9660;</span><span class="box-title">Key result</span></div><div class="box-body"><p>Maximum likelihood minimizes the KL divergence from the data distribution to the model,
+\begin{equation*}
+  \argmax_\theta \E_{p_{\mathrm{data}}}\big[\log p_\theta(\xv)\big]
+  = \argmin_\theta \KL\big(p_{\mathrm{data}} \,\|\, p_\theta\big) ,
+\end{equation*}
+since the two objectives differ by the entropy of the data, which does not depend on $\theta$.</p></div></div>
+<p>For two Gaussians the KL divergence has a closed form. The case used by the variational
+autoencoder compares a Gaussian with the standard Gaussian,
+\begin{equation}
+  \KL\big(\N(\mu, \sigma^2) \,\|\, \N(0, 1)\big) = \frac{1}{2}\big( \mu^2 + \sigma^2 - 1 - \log\sigma^2 \big) .
+  \label{eq:klgauss}
+\end{equation}
+For $\mu = 1$ and $\sigma = 0.5$ it is $\frac{1}{2}(1 + 0.25 - 1 - \ln 0.25) = 0.82$ nats. The
+divergence is zero only for $\mu = 0$ and $\sigma = 1$. The term $\mu^2$ penalizes a mean far from
+zero, and the terms $\sigma^2 - 1 - \log\sigma^2$ penalize a variance different from one in either
+direction. For a Gaussian with a diagonal covariance in $m$ dimensions the divergence is the sum of
+$m$ such terms, one per coordinate. This sum is the regularization term of the variational
+autoencoder in Chapter 12.</p>
+  </article>
+
+  <div class="endnote" id="endnote">
+    <p><a href="index.html">Course index</a></p>
+  </div>
+</main>
+</div>
+<script>
+const DATA = {"cat": [0.05, 0.1, 0.4, 0.25, 0.15, 0.05]};
+</script>
+<script>
+
+/* ==========================================================================
+   Shared framework: plotting, the bench, the store, and mounting
+   Everything here mirrors the derivations in the text: the same average loss,
+   the same gradient (p - y)x, the same Hessian X'SX/N. The dataset is the one
+   the printed figures use, embedded verbatim, so every number on the page
+   agrees with the numbers in the notes.
+   ========================================================================== */
+'use strict';
+
+/* ==========================================================================
+   Plot — a small canvas layer. Colors are read from the CSS custom
+   properties at draw time, so both themes are drawn from one code path.
+   ========================================================================== */
+class Plot {
+  constructor(canvas, { xlim = [-1, 1], ylim = [-1, 1], pad = [40, 12, 34, 14], equal = false } = {}) {
+    this.cv = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.xlim = xlim.slice();
+    this.ylim = ylim.slice();
+    this.base = { xlim: xlim.slice(), ylim: ylim.slice() };
+    this.equal = equal;                   // one unit of x = one unit of y on screen
+    this.pad = pad;                       // left, right, bottom, top
+    this.resize();
+  }
+  setLimits(xlim, ylim) {
+    this.base = { xlim: xlim.slice(), ylim: ylim.slice() };
+    this.applyLimits();
+  }
+  applyLimits() {
+    this.xlim = this.base.xlim.slice();
+    this.ylim = this.base.ylim.slice();
+    if (!this.equal) return;
+    const B = this.box;
+    const s = Math.min(B.w / (this.xlim[1] - this.xlim[0]), B.h / (this.ylim[1] - this.ylim[0]));
+    const cx = (this.xlim[0] + this.xlim[1]) / 2, cy = (this.ylim[0] + this.ylim[1]) / 2;
+    this.xlim = [cx - B.w / (2 * s), cx + B.w / (2 * s)];
+    this.ylim = [cy - B.h / (2 * s), cy + B.h / (2 * s)];
+  }
+  static css(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+  resize() {
+    const r = this.cv.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.w = Math.max(r.width, 10);
+    this.h = Math.max(r.height, 10);
+    this.cv.width = Math.round(this.w * dpr);
+    this.cv.height = Math.round(this.h * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (this.base) this.applyLimits();
+  }
+  get box() {
+    const [l, r, b, t] = this.pad;
+    return { x0: l, x1: this.w - r, y0: this.h - b, y1: t, w: this.w - l - r, h: this.h - b - t };
+  }
+  X(v) { const B = this.box; return B.x0 + (v - this.xlim[0]) / (this.xlim[1] - this.xlim[0]) * B.w; }
+  Y(v) { const B = this.box; return B.y0 - (v - this.ylim[0]) / (this.ylim[1] - this.ylim[0]) * B.h; }
+  invX(px) { const B = this.box; return this.xlim[0] + (px - B.x0) / B.w * (this.xlim[1] - this.xlim[0]); }
+  invY(py) { const B = this.box; return this.ylim[0] + (B.y0 - py) / B.h * (this.ylim[1] - this.ylim[0]); }
+  clear() {
+    this.ctx.clearRect(0, 0, this.w, this.h);
+  }
+  clip(fn) {
+    const B = this.box, c = this.ctx;
+    c.save(); c.beginPath(); c.rect(B.x0, B.y1, B.w, B.h); c.clip(); fn(); c.restore();
+  }
+  frame({ xlabel = '', ylabel = '', xticks = null, yticks = null, grid = false,
+          xfmt = null, yfmt = null } = {}) {
+    const c = this.ctx, B = this.box;
+    const rule = Plot.css('--rule'), muted = Plot.css('--muted');
+    c.save();
+    c.font = '11px "Carlito", "IBM Plex Sans", system-ui, sans-serif';
+    c.strokeStyle = rule; c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(B.x0, B.y1); c.lineTo(B.x0, B.y0); c.lineTo(B.x1, B.y0);
+    c.stroke();
+    const tx = xticks || Plot.ticks(this.xlim), ty = yticks || Plot.ticks(this.ylim);
+    c.fillStyle = muted; c.textAlign = 'center'; c.textBaseline = 'top';
+    for (const t of tx) {
+      const x = this.X(t);
+      if (x < B.x0 - 1 || x > B.x1 + 1) continue;
+      if (grid) { c.strokeStyle = Plot.css('--grid-faint'); c.beginPath(); c.moveTo(x, B.y0); c.lineTo(x, B.y1); c.stroke(); }
+      c.strokeStyle = rule; c.beginPath(); c.moveTo(x, B.y0); c.lineTo(x, B.y0 + 4); c.stroke();
+      c.fillText(xfmt ? xfmt(t) : Plot.fmt(t), x, B.y0 + 7);
+    }
+    c.textAlign = 'right'; c.textBaseline = 'middle';
+    for (const t of ty) {
+      const y = this.Y(t);
+      if (y > B.y0 + 1 || y < B.y1 - 1) continue;
+      if (grid) { c.strokeStyle = Plot.css('--grid-faint'); c.beginPath(); c.moveTo(B.x0, y); c.lineTo(B.x1, y); c.stroke(); }
+      c.strokeStyle = rule; c.beginPath(); c.moveTo(B.x0 - 4, y); c.lineTo(B.x0, y); c.stroke();
+      c.fillText(yfmt ? yfmt(t) : Plot.fmt(t), B.x0 - 7, y);
+    }
+    c.fillStyle = muted;
+    if (xlabel) { c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(xlabel, (B.x0 + B.x1) / 2, this.h - 1); }
+    if (ylabel) {
+      c.save(); c.translate(10, (B.y0 + B.y1) / 2); c.rotate(-Math.PI / 2);
+      c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(ylabel, 0, 0); c.restore();
+    }
+    c.restore();
+  }
+  /* A legend inside the axes. items: {label, color, kind} where kind is
+     'dot' (filled marker), 'ring' (hollow marker), 'line', 'dash' or 'band'.
+     Every figure that draws more than one thing should carry one. */
+  legend(items, { corner = 'tr', size = 10.5, pad = 7 } = {}) {
+    if (!items || !items.length) return;
+    const c = this.ctx, B = this.box;
+    c.save();
+    c.font = `400 ${size}px "Carlito", "IBM Plex Sans", system-ui, sans-serif`;
+    const sw = 15, gap = 5, lh = size + 5.5;
+    let w = 0;
+    for (const it of items) w = Math.max(w, sw + gap + c.measureText(it.label).width);
+    const h = items.length * lh;
+    const right = corner[1] === 'r';
+    const bottom = corner[0] === 'b';
+    const x0 = right ? B.x1 - w - pad : B.x0 + pad;
+    const y0 = bottom ? B.y0 - h - pad : B.y1 + pad;
+    c.fillStyle = Plot.css('--surface');
+    c.globalAlpha = 0.82;
+    c.beginPath();
+    c.roundRect(x0 - 5, y0 - 4, w + 10, h + 7, 3);
+    c.fill();
+    c.globalAlpha = 1;
+    c.strokeStyle = Plot.css('--rule');
+    c.lineWidth = 0.8;
+    c.stroke();
+    items.forEach((it, i) => {
+      const y = y0 + i * lh + lh / 2 - 1;
+      c.strokeStyle = it.color; c.fillStyle = it.color; c.lineWidth = it.width || 2;
+      c.setLineDash(it.kind === 'dash' ? [3, 2.5] : []);
+      if (it.kind === 'dot' || it.kind === 'ring') {
+        c.beginPath(); c.arc(x0 + sw / 2, y, 3.4, 0, 7);
+        if (it.kind === 'ring') { c.lineWidth = 1.3; c.stroke(); } else c.fill();
+      } else if (it.kind === 'band') {
+        c.globalAlpha = 0.35; c.fillRect(x0, y - 4, sw, 8); c.globalAlpha = 1;
+      } else {
+        c.beginPath(); c.moveTo(x0, y); c.lineTo(x0 + sw, y); c.stroke();
+      }
+      c.setLineDash([]);
+      c.fillStyle = Plot.css('--ink-2');
+      c.textAlign = 'left'; c.textBaseline = 'middle';
+      c.fillText(it.label, x0 + sw + gap, y);
+    });
+    c.restore();
+  }
+  static fmt(v) {
+    if (Math.abs(v) >= 1000 || (Math.abs(v) < 0.01 && v !== 0)) return v.toExponential(0).replace('e+', 'e');
+    const s = (Math.round(v * 1000) / 1000).toString();
+    return s === '-0' ? '0' : s;
+  }
+  static ticks([a, b], n = 5) {
+    const span = b - a, raw = span / n;
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const norm = raw / mag;
+    const step = (norm < 1.5 ? 1 : norm < 3 ? 2 : norm < 7 ? 5 : 10) * mag;
+    const out = [];
+    for (let t = Math.ceil(a / step) * step; t <= b + 1e-9; t += step) out.push(Math.abs(t) < 1e-12 ? 0 : t);
+    return out;
+  }
+  line(pts, { color, width = 1.8, dash = null, alpha = 1 } = {}) {
+    const c = this.ctx;
+    if (pts.length < 2) return;
+    c.save(); c.globalAlpha = alpha; c.strokeStyle = color; c.lineWidth = width;
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    if (dash) c.setLineDash(dash);
+    c.beginPath();
+    c.moveTo(this.X(pts[0][0]), this.Y(pts[0][1]));
+    for (let i = 1; i < pts.length; i++) c.lineTo(this.X(pts[i][0]), this.Y(pts[i][1]));
+    c.stroke(); c.restore();
+  }
+  dot(x, y, { color, r = 3, ring = null, alpha = 1 } = {}) {
+    const c = this.ctx;
+    c.save(); c.globalAlpha = alpha;
+    c.beginPath(); c.arc(this.X(x), this.Y(y), r, 0, 7);
+    if (ring) { c.strokeStyle = color; c.lineWidth = 1.2; c.stroke(); }
+    else { c.fillStyle = color; c.fill(); }
+    c.restore();
+  }
+  star(x, y, { color, r = 9 } = {}) {
+    const c = this.ctx, cx = this.X(x), cy = this.Y(y);
+    c.save(); c.fillStyle = color; c.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r;
+      const px = cx + rr * Math.cos(a), py = cy + rr * Math.sin(a);
+      i ? c.lineTo(px, py) : c.moveTo(px, py);
+    }
+    c.closePath(); c.fill();
+    c.strokeStyle = Plot.css('--surface'); c.lineWidth = 1.2; c.stroke();
+    c.restore();
+  }
+  arrow(x0, y0, x1, y1, { color, width = 1.6, head = 7 } = {}) {
+    const c = this.ctx;
+    const X0 = this.X(x0), Y0 = this.Y(y0), X1 = this.X(x1), Y1 = this.Y(y1);
+    const a = Math.atan2(Y1 - Y0, X1 - X0);
+    c.save(); c.strokeStyle = color; c.fillStyle = color; c.lineWidth = width; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(X0, Y0); c.lineTo(X1 - head * 0.6 * Math.cos(a), Y1 - head * 0.6 * Math.sin(a)); c.stroke();
+    c.beginPath();
+    c.moveTo(X1, Y1);
+    c.lineTo(X1 - head * Math.cos(a - 0.4), Y1 - head * Math.sin(a - 0.4));
+    c.lineTo(X1 - head * Math.cos(a + 0.4), Y1 - head * Math.sin(a + 0.4));
+    c.closePath(); c.fill(); c.restore();
+  }
+  label(x, y, text, { color, align = 'left', baseline = 'middle', size = 11, weight = 400, halo = false, clamp = false } = {}) {
+    const c = this.ctx;
+    if (clamp) {
+      const B = this.box;
+      x = Math.max(this.invX(B.x0 + 4), Math.min(this.invX(B.x1 - 4), x));
+      y = Math.max(this.invY(B.y0 - 9), Math.min(this.invY(B.y1 + 9), y));
+    }
+    c.save();
+    c.font = `${weight} ${size}px "Carlito", "IBM Plex Sans", system-ui, sans-serif`;
+    c.textAlign = align; c.textBaseline = baseline;
+    if (halo) { c.strokeStyle = Plot.css('--surface'); c.lineWidth = 3; c.strokeText(text, this.X(x), this.Y(y)); }
+    c.fillStyle = color; c.fillText(text, this.X(x), this.Y(y));
+    c.restore();
+  }
+  /* per-pixel field, painted from a value -> rgba function */
+  field(fn, ramp, { step = 2 } = {}) {
+    const B = this.box, c = this.ctx;
+    const w = Math.max(1, Math.round(B.w / step)), h = Math.max(1, Math.round(B.h / step));
+    const img = c.createImageData(w, h);
+    for (let j = 0; j < h; j++) {
+      const yv = this.ylim[1] - (j + 0.5) / h * (this.ylim[1] - this.ylim[0]);
+      for (let i = 0; i < w; i++) {
+        const xv = this.xlim[0] + (i + 0.5) / w * (this.xlim[1] - this.xlim[0]);
+        const [r, g, b, a] = ramp(fn(xv, yv));
+        const k = 4 * (j * w + i);
+        img.data[k] = r; img.data[k + 1] = g; img.data[k + 2] = b; img.data[k + 3] = a;
+      }
+    }
+    const off = document.createElement('canvas');
+    off.width = w; off.height = h;
+    off.getContext('2d').putImageData(img, 0, 0);
+    c.save();
+    c.imageSmoothingEnabled = true;
+    c.drawImage(off, B.x0, B.y1, B.w, B.h);
+    c.restore();
+  }
+  /* marching squares on a scalar grid */
+  contour(fn, levels, { color, width = 0.8, n = 90, alpha = 1, dash = null } = {}) {
+    const Z = [], xs = [], ys = [];
+    for (let i = 0; i <= n; i++) xs.push(this.xlim[0] + i / n * (this.xlim[1] - this.xlim[0]));
+    for (let j = 0; j <= n; j++) ys.push(this.ylim[0] + j / n * (this.ylim[1] - this.ylim[0]));
+    for (let j = 0; j <= n; j++) { const row = []; for (let i = 0; i <= n; i++) row.push(fn(xs[i], ys[j])); Z.push(row); }
+    const c = this.ctx;
+    c.save(); c.globalAlpha = alpha; c.strokeStyle = color; c.lineWidth = width;
+    if (dash) c.setLineDash(dash);
+    c.beginPath();
+    const seg = (x1, y1, x2, y2) => { c.moveTo(this.X(x1), this.Y(y1)); c.lineTo(this.X(x2), this.Y(y2)); };
+    const ip = (a, b, va, vb, L) => a + (b - a) * (L - va) / (vb - va || 1e-12);
+    for (const L of levels) {
+      for (let j = 0; j < n; j++) {
+        for (let i = 0; i < n; i++) {
+          const v = [Z[j][i], Z[j][i + 1], Z[j + 1][i + 1], Z[j + 1][i]];
+          let idx = 0;
+          for (let k = 0; k < 4; k++) if (v[k] > L) idx |= 1 << k;
+          if (idx === 0 || idx === 15) continue;
+          const x0 = xs[i], x1 = xs[i + 1], y0 = ys[j], y1 = ys[j + 1];
+          const e = [
+            [ip(x0, x1, v[0], v[1], L), y0],
+            [x1, ip(y0, y1, v[1], v[2], L)],
+            [ip(x0, x1, v[3], v[2], L), y1],
+            [x0, ip(y0, y1, v[0], v[3], L)],
+          ];
+          const table = {
+            1: [[0, 3]], 2: [[0, 1]], 3: [[1, 3]], 4: [[1, 2]], 5: [[0, 1], [2, 3]], 6: [[0, 2]],
+            7: [[2, 3]], 8: [[2, 3]], 9: [[0, 2]], 10: [[0, 3], [1, 2]], 11: [[1, 2]], 12: [[1, 3]],
+            13: [[0, 1]], 14: [[0, 3]],
+          };
+          for (const [a, b] of table[idx]) seg(e[a][0], e[a][1], e[b][0], e[b][1]);
+        }
+      }
+    }
+    c.stroke(); c.restore();
+  }
+}
+
+/* the diverging ramp used for every probability field: petrol (class 0) ->
+   neutral -> rose (class 1), i.e. the same two hues the scatter points use */
+function probRamp(alpha = 150) {
+  const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const c0 = hex(Plot.css('--field-lo')), cm = hex(Plot.css('--field-mid')), c1 = hex(Plot.css('--field-hi'));
+  return p => {
+    const t = Math.max(0, Math.min(1, p));
+    const [a, b, u] = t < 0.5 ? [c0, cm, t * 2] : [cm, c1, (t - 0.5) * 2];
+    return [
+      Math.round(a[0] + (b[0] - a[0]) * u),
+      Math.round(a[1] + (b[1] - a[1]) * u),
+      Math.round(a[2] + (b[2] - a[2]) * u),
+      alpha,
+    ];
+  };
+}
+
+/* ==========================================================================
+   The bench: the chrome every live figure shares — a stage for the drawing,
+   a strip of controls, a readout of the numbers, and the line of PyTorch the
+   controls correspond to.
+   ========================================================================== */
+'use strict';
+
+const REDRAW = [];
+
+/* ==========================================================================
+   Store — the one place a figure and its code block agree on a value.
+   A slider writes here; the code block below the figure reads here, and the
+   other way round, so the two are always showing the same number.
+   ========================================================================== */
+const Store = (() => {
+  const val = {}, subs = {};
+  return {
+    get: k => val[k],
+    init(k, v) { if (!(k in val)) val[k] = v; return val[k]; },
+    set(k, v, from) {
+      if (val[k] === v) return;
+      val[k] = v;
+      (subs[k] || []).forEach(f => { if (f !== from) f(v); });
+    },
+    on(k, f) { (subs[k] = subs[k] || []).push(f); return f; },
+  };
+})();
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function el(tag, cls, html) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html != null) n.innerHTML = html;
+  return n;
+}
+
+function Bench(mount, { eyebrow, title, note }) {
+  const root = el('div', 'bench');
+  const head = el('div', 'bench-head');
+  /* the eyebrow is the figure number of the enclosing figure, as in print */
+  const fl = mount.closest('figure') && mount.closest('figure').querySelector('.figlab');
+  head.append(el('span', 'eyebrow', fl ? fl.textContent.replace(/\.\s*$/, '') : (eyebrow || '')));
+  head.append(el('h5', 'bench-title', title));
+  if (note) head.append(el('span', 'bench-note', note));
+  const body = el('div', 'bench-body');
+  const stage = el('div', 'stage');
+  const ctrl = el('div', 'controls');
+  const read = el('div', 'readout');
+  const code = el('div', 'codeline');
+  const leg = el('div', 'bench-legend');
+  leg.hidden = true;
+  body.append(stage, ctrl);
+  root.append(head, body, leg, read, code);
+  mount.append(root);
+
+  const api = {
+    root, stage, ctrl,
+    canvas(cls, opts) {
+      const wrap = el('div', 'cv-wrap ' + (cls || ''));
+      const cap = opts && opts.cap ? el('div', 'cv-cap', opts.cap) : null;
+      const cv = document.createElement('canvas');
+      if (cap) wrap.append(cap);
+      wrap.append(cv);
+      stage.append(wrap);
+      return cv;
+    },
+    slider({ label, min, max, value, step = 0.01, fmt = v => v.toFixed(2), marks = [], onInput }) {
+      const row = el('div', 'ctl ctl-slider');
+      const lab = el('label', 'ctl-label');
+      const name = el('span', 'ctl-name', label);
+      const val = el('span', 'ctl-value', fmt(value));
+      lab.append(name, val);
+      const input = el('input');
+      input.type = 'range';
+      input.min = min; input.max = max; input.step = step; input.value = value;
+      input.setAttribute('aria-label', label.replace(/<[^>]+>/g, ''));
+      const track = el('div', 'ctl-track');
+      track.append(input);
+      if (marks.length) {
+        const m = el('div', 'ctl-marks');
+        for (const mk of marks) {
+          const t = el('span', 'ctl-mark', mk.label);
+          t.style.left = ((mk.at - min) / (max - min) * 100) + '%';
+          m.append(t);
+        }
+        track.append(m);
+      }
+      row.append(lab, track);
+      ctrl.append(row);
+      input.addEventListener('input', () => {
+        val.textContent = fmt(+input.value);
+        onInput(+input.value);
+      });
+      return {
+        set(v) { input.value = v; val.textContent = fmt(+v); },
+        get() { return +input.value; },
+      };
+    },
+    toggle({ label, options, value, onChange }) {
+      const row = el('div', 'ctl ctl-toggle');
+      row.append(el('span', 'ctl-name', label));
+      const grp = el('div', 'seg');
+      const btns = options.map(o => {
+        const b = el('button', 'seg-btn' + (o.value === value ? ' on' : ''), o.label);
+        b.type = 'button';
+        b.addEventListener('click', () => {
+          grp.querySelectorAll('.seg-btn').forEach(x => x.classList.remove('on'));
+          b.classList.add('on');
+          onChange(o.value);
+        });
+        grp.append(b);
+        return b;
+      });
+      row.append(grp);
+      ctrl.append(row);
+      return { set(v) { btns.forEach((b, i) => b.classList.toggle('on', options[i].value === v)); } };
+    },
+    buttons(list) {
+      const row = el('div', 'ctl ctl-buttons');
+      const made = list.map(o => {
+        const b = el('button', 'btn' + (o.primary ? ' btn-primary' : ''), o.label);
+        b.type = 'button';
+        b.addEventListener('click', () => o.onClick(b));
+        row.append(b);
+        return b;
+      });
+      ctrl.append(row);
+      return made;
+    },
+    check({ label, value, onChange }) {
+      const row = el('div', 'ctl ctl-check');
+      const id = 'c' + Math.random().toString(36).slice(2, 8);
+      const input = el('input');
+      input.type = 'checkbox'; input.checked = value; input.id = id;
+      const lab = el('label', 'ctl-name', label);
+      lab.setAttribute('for', id);
+      row.append(input, lab);
+      ctrl.append(row);
+      input.addEventListener('change', () => onChange(input.checked));
+      return { set(v) { input.checked = v; } };
+    },
+    /* a figure legend under the drawing, where it covers no data */
+    legend(items) {
+      leg.hidden = !items || !items.length;
+      leg.innerHTML = (items || []).map(it => {
+        const k = it.kind || 'line';
+        const sw = k === 'dot' ? `<span class="lg-dot" style="background:${it.color}"></span>`
+          : k === 'ring' ? `<span class="lg-ring" style="border-color:${it.color}"></span>`
+          : k === 'dash' ? `<span class="lg-dash" style="border-top-color:${it.color}"></span>`
+          : k === 'band' ? `<span class="lg-band" style="background:${it.color}"></span>`
+          : `<span class="lg-line" style="background:${it.color}"></span>`;
+        return `<span class="lg">${sw}${it.label}</span>`;
+      }).join('');
+    },
+    setReadout(items) {
+      read.innerHTML = items
+        .map(([k, v, cls]) => `<span class="ro ${cls || ''}"><span class="ro-k">${k}</span><span class="ro-v">${v}</span></span>`)
+        .join('');
+    },
+    hint(text, tryIt) {
+      const h = el('p', 'ctl-hint', text);
+      ctrl.append(h);
+      /* an optional second paragraph: what to look for with the controls */
+      if (tryIt) ctrl.append(el('p', 'ctl-hint ctl-try', tryIt));
+      return h;
+    },
+    setCode(text, comment) {
+      code.innerHTML = `<span class="code-py">${text}</span>` + (comment ? `<span class="code-cmt"># ${comment}</span>` : '');
+    },
+  };
+  return api;
+}
+
+/* ==========================================================================
+   A code block whose numbers are the figure's controls. Write the snippet
+   with {{key|format}} where a bound value goes; the field it becomes is
+   wired to the Store in both directions.
+   ========================================================================== */
+function CodeLab(mount, { lang = 'python', title, note, lines, fields = {} }) {
+  const root = el('figure', 'codelab');
+  const head = el('figcaption', 'codelab-head');
+  head.append(el('span', 'eyebrow', title || 'In code'));
+  if (note) head.append(el('span', 'codelab-note', note));
+  const pre = el('pre', 'codelab-body');
+  root.append(head, pre);
+  mount.append(root);
+
+  const src = Array.isArray(lines) ? lines.join('\n') : lines;
+  const parts = src.split(/(\{\{[^}]+\}\})/);
+  for (const part of parts) {
+    const m = part.match(/^\{\{([^|}]+)(?:\|([^}]+))?\}\}$/);
+    if (!m) { pre.append(highlight(part)); continue; }
+    const key = m[1].trim();
+    const spec = fields[key] || {};
+    const fmt = spec.fmt || (v => String(v));
+    const input = el('input', 'codenum');
+    input.type = 'text';
+    input.inputMode = 'decimal';
+    input.size = Math.max(3, fmt(Store.init(key, spec.value)).length);
+    input.value = fmt(Store.get(key));
+    input.setAttribute('aria-label', spec.label || key);
+    if (spec.options) input.classList.add('codenum-word');
+    const push = v => {
+      input.value = fmt(v);
+      input.size = Math.max(3, input.value.length);
+    };
+    Store.on(key, push);
+    const commit = () => {
+      let v = input.value.trim();
+      if (spec.options) {
+        if (!spec.options.includes(v.replace(/["']/g, ''))) { push(Store.get(key)); return; }
+        v = v.replace(/["']/g, '');
+      } else {
+        const n = Number(v);
+        if (!isFinite(n)) { push(Store.get(key)); return; }
+        v = Math.min(spec.max ?? Infinity, Math.max(spec.min ?? -Infinity, n));
+      }
+      Store.set(key, v, push);
+      push(v);
+    };
+    input.addEventListener('change', commit);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); input.blur(); } });
+    pre.append(input);
+  }
+  return root;
+}
+
+/* a very small Python highlighter: keywords, strings, comments, numbers */
+function highlight(text) {
+  const frag = document.createDocumentFragment();
+  const re = /(#[^\n]*)|('[^']*'|"[^"]*")|\b(for|in|range|def|return|with|import|from|if|else|not|and|or|True|False|None)\b|\b(\d+\.?\d*(?:e-?\d+)?)\b/g;
+  let last = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > last) frag.append(document.createTextNode(text.slice(last, m.index)));
+    const cls = m[1] ? 'c-cmt' : m[2] ? 'c-str' : m[3] ? 'c-kw' : 'c-num';
+    const span = el('span', cls);
+    span.textContent = m[0];
+    frag.append(span);
+    last = m.index + m[0].length;
+  }
+  frag.append(document.createTextNode(text.slice(last)));
+  return frag;
+}
+
+/* one animation clock per widget */
+function Ticker(step) {
+  let id = null, running = false;
+  const loop = () => { if (!running) return; step(); id = requestAnimationFrame(loop); };
+  return {
+    get running() { return running; },
+    play() { if (!running) { running = true; id = requestAnimationFrame(loop); } },
+    pause() { running = false; if (id) cancelAnimationFrame(id); },
+    toggle() { running ? this.pause() : this.play(); },
+  };
+}
+
+/* redraw everything when the theme flips or the layout changes size */
+function watch(plot, draw) {
+  const run = () => { plot.resize(); draw(); };
+  REDRAW.push(run);
+  new ResizeObserver(run).observe(plot.cv.parentElement);
+  return run;
+}
+
+(function themeWatch() {
+  const fire = () => REDRAW.forEach(f => f());
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', fire);
+  new MutationObserver(fire).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();
+
+/* pointer helper: returns data coordinates, and drags */
+function onDrag(cv, plot, handler) {
+  let active = false;
+  const pos = ev => {
+    const r = cv.getBoundingClientRect();
+    const t = ev.touches ? ev.touches[0] : ev;
+    return [plot.invX(t.clientX - r.left), plot.invY(t.clientY - r.top)];
+  };
+  const down = ev => { active = true; handler(pos(ev), 'down', ev); ev.preventDefault(); };
+  const move = ev => { if (active) handler(pos(ev), 'move', ev); };
+  const up = () => { active = false; };
+  cv.addEventListener('pointerdown', down);
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up);
+  cv.addEventListener('pointermove', ev => { if (!active) handler(pos(ev), 'hover', ev); });
+  cv.addEventListener('pointerleave', () => handler(null, 'leave'));
+}
+
+/* ==========================================================================
+   Mounting. Every chapter declares WIDGETS (id -> builder) and CODELABS
+   (id -> spec); this walks the page and builds each one the first time it
+   comes near the viewport.
+   ========================================================================== */
+'use strict';
+
+function mountWidgets() {
+  /* build a figure the first time it comes near the viewport: ten of them at
+     once would block the first paint for no reason */
+  const build = m => {
+    if (m.dataset.built) return;
+    m.dataset.built = '1';
+    const f = WIDGETS[m.dataset.widget];
+    if (f) { try { f(m); } catch (e) { console.error('widget', m.dataset.widget, e); } }
+    else { const p = m.closest('.panel'); if (p) p.classList.add('panel-pending'); }
+  };
+  const io = new IntersectionObserver((es, obs) => {
+    es.forEach(e => { if (e.isIntersecting) { build(e.target); obs.unobserve(e.target); } });
+  }, { rootMargin: '1200px 0px' });
+  document.querySelectorAll('.panel-mount').forEach(m => io.observe(m));
+  document.querySelectorAll('[data-codelab]').forEach(m => {
+    const spec = CODELABS[m.dataset.codelab];
+    if (spec) { try { CodeLab(m, spec); } catch (e) { console.error('codelab', m.dataset.codelab, e); } }
+  });
+}
+
+/* ==========================================================================
+   Chapter 3 — the network itself, in the browser.
+
+   Everything the figures show is computed here: the forward pass of
+   Eq. (3), the backward recursion of Eqs. (10)-(12), and a full-batch Adam
+   loop. The dataset is the one the printed figures use, so a readout that
+   says 84.8% is the number in the text.
+   ========================================================================== */
+'use strict';
+
+
+/* ==========================================================================
+   Appendix A -- the probability functions the figures use.
+   ========================================================================== */
+'use strict';
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+/* a standard Gaussian draw (Box-Muller) */
+function gauss(r) {
+  let u = 0;
+  while (u === 0) u = r();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r());
+}
+/* error function, Abramowitz and Stegun 7.1.26 (absolute error below 1.5e-7) */
+function erf(x) {
+  const s = Math.sign(x), a = Math.abs(x), t = 1 / (1 + 0.3275911 * a);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a);
+  return s * y;
+}
+const normpdf = (x, m = 0, s = 1) => Math.exp(-0.5 * ((x - m) / s) ** 2) / (s * Math.sqrt(2 * Math.PI));
+const normcdf = (x, m = 0, s = 1) => 0.5 * (1 + erf((x - m) / (s * Math.SQRT2)));
+const linspace = (a, b, n) => Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
+
+/* ==========================================================================
+   Appendix A -- the figures of the page.
+   ========================================================================== */
+'use strict';
+
+const C = name => Plot.css(name);
+const WIDGETSA = {};
+const fmt = (v, d = 2) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+
+function mkCanvas(b, { cap, height = 260 } = {}) {
+  const wrap = el('div', 'cv-wrap');
+  if (cap) wrap.append(el('div', 'cv-cap', cap));
+  const cv = document.createElement('canvas');
+  cv.style.height = height + 'px'; cv.style.maxHeight = 'none'; cv.style.minHeight = '0';
+  wrap.append(cv);
+  b.stage.append(wrap);
+  return new Plot(cv, { xlim: [0, 1], ylim: [0, 1], pad: [44, 12, 36, 14] });
+}
+const span = P => { P.cv.parentElement.style.gridColumn = '1 / -1'; return P; };
+function rgbOf(s) { return s.startsWith('#') ? [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)) : s.match(/[\d.]+/g).slice(0, 3).map(Number); }
+function fillUnder(P, pts, color, alpha = 0.22) {
+  const c = P.ctx;
+  c.save(); c.globalAlpha = alpha; c.fillStyle = color; c.beginPath();
+  c.moveTo(P.X(pts[0][0]), P.Y(0));
+  pts.forEach(p => c.lineTo(P.X(p[0]), P.Y(p[1])));
+  c.lineTo(P.X(pts[pts.length - 1][0]), P.Y(0)); c.closePath(); c.fill(); c.restore();
+}
+function bars(P, xs, hs, width, color, alpha = 0.75) {
+  const c = P.ctx;
+  c.save(); c.globalAlpha = alpha; c.fillStyle = color;
+  xs.forEach((x, i) => { const x0 = P.X(x - width / 2), x1 = P.X(x + width / 2); c.fillRect(x0, P.Y(hs[i]), x1 - x0, P.Y(0) - P.Y(hs[i])); });
+  c.restore();
+}
+/* ellipse {x : (x - mu)' S^-1 (x - mu) = k^2} of a 2 x 2 covariance */
+function ellipse(S, mu, k, n = 120) {
+  const a = S[0][0], b = S[0][1], d = S[1][1], tr = a + d, det = a * d - b * b, disc = Math.sqrt(Math.max(tr * tr / 4 - det, 0));
+  const l1 = tr / 2 + disc, l2 = tr / 2 - disc, ang = Math.abs(b) < 1e-12 ? (a >= d ? 0 : Math.PI / 2) : Math.atan2(l1 - a, b);
+  return { l1, l2, ang, pts: linspace(0, 2 * Math.PI, n).map(t => {
+    const u = k * Math.sqrt(l1) * Math.cos(t), v = k * Math.sqrt(Math.max(l2, 0)) * Math.sin(t);
+    return [mu[0] + u * Math.cos(ang) - v * Math.sin(ang), mu[1] + u * Math.sin(ang) + v * Math.cos(ang)];
+  }) };
+}
+
+/* ------------------------------------------------ distributions and densities --- */
+WIDGETSA.densities = function (mount) {
+  const CAT = DATA.cat;
+  const b = Bench(mount, { title: 'Probabilities and densities', note: 'A categorical distribution and two Gaussians.' });
+  const A = mkCanvas(b, { cap: '(a) a categorical distribution', height: 250 });
+  const B = mkCanvas(b, { cap: '(b) a Gaussian density and an interval', height: 250 });
+  const G = span(mkCanvas(b, { cap: '(c) a Gaussian in two dimensions', height: 300 }));
+  G.equal = true;
+  const st = { mu: 2.5, sd: 0.3, k: 1, c: 2 };
+  b.slider({ label: 'mean <i>μ</i>', min: -2, max: 3, step: 0.1, value: st.mu, fmt: v => v.toFixed(1), onInput: v => { st.mu = v; draw(); } });
+  b.slider({ label: 'standard deviation <i>σ</i>', min: 0.1, max: 2, step: 0.05, value: st.sd, fmt: v => v.toFixed(2), onInput: v => { st.sd = v; draw(); } });
+  b.slider({ label: 'interval <i>μ</i> ± <i>k σ</i>', min: 0.25, max: 3, step: 0.25, value: st.k, fmt: v => 'k = ' + v.toFixed(2), onInput: v => { st.k = v; draw(); } });
+  b.slider({ label: 'covariance Σ<sub>12</sub> in (c)', min: -3, max: 3, step: 0.1, value: st.c, fmt: v => fmt(v, 1), onInput: v => { st.c = v; draw(); } });
+  b.hint('The area of the interval does not depend on μ and σ, only on k. The peak height is 1 / (σ √(2π)), larger than 1 when σ is below 0.4.');
+  const R = mulberry32(1), EPS = Array.from({ length: 300 }, () => [gauss(R), gauss(R)]);
+  function draw() {
+    A.setLimits([0.4, 6.6], [0, 0.5]); A.resize(); A.clear();
+    A.frame({ xlabel: 'value k', ylabel: 'P(x = k)', xticks: [1, 2, 3, 4, 5, 6], yticks: [0, 0.1, 0.2, 0.3, 0.4, 0.5] });
+    bars(A, [1, 2, 3, 4, 5, 6], CAT, 0.6, C('--petrol'), 0.85);
+    CAT.forEach((p, i) => A.label(i + 1, p + 0.018, p.toFixed(2), { color: C('--ink'), align: 'center', size: 10.5 }));
+    B.setLimits([-4, 5], [0, 1.5]); B.resize(); B.clear();
+    B.frame({ xlabel: 'x', ylabel: 'density p(x)', yticks: [0, 0.5, 1, 1.5] });
+    const xs = linspace(-4, 5, 600), lo = st.mu - st.k * st.sd, hi = st.mu + st.k * st.sd;
+    B.clip(() => {
+      B.line([[-4, 1], [5, 1]], { color: C('--grid-faint'), width: 1, dash: [2, 3] });
+      B.line(xs.map(x => [x, normpdf(x)]), { color: C('--slate'), width: 1.4, dash: [4, 3] });
+      fillUnder(B, xs.filter(x => x >= lo && x <= hi).map(x => [x, normpdf(x, st.mu, st.sd)]), C('--rose'));
+      B.line(xs.map(x => [x, normpdf(x, st.mu, st.sd)]), { color: C('--rose'), width: 2.2 });
+    });
+    const S = [[5, st.c], [st.c, 2]], mu = [3, 2];
+    G.setLimits([-4, 10], [-3.5, 7.5]); G.resize(); G.clear();
+    G.frame({ xlabel: 'x₁', ylabel: 'x₂' });
+    const L11 = Math.sqrt(5), L21 = st.c / L11, L22 = Math.sqrt(Math.max(2 - L21 * L21, 1e-9));
+    G.clip(() => {
+      EPS.forEach(e => G.dot(mu[0] + L11 * e[0], mu[1] + L21 * e[0] + L22 * e[1], { color: C('--slate'), r: 1.8, alpha: 0.55 }));
+      [1, 2, 3].forEach((k, i) => G.line(ellipse(S, mu, k).pts, { color: C('--ink'), width: 1.3, dash: [null, [5, 4], [2, 3]][i] }));
+      const E = ellipse(S, mu, 1);
+      G.arrow(mu[0], mu[1], mu[0] + Math.sqrt(E.l1) * Math.cos(E.ang), mu[1] + Math.sqrt(E.l1) * Math.sin(E.ang), { color: C('--amber'), width: 2 });
+      G.arrow(mu[0], mu[1], mu[0] - Math.sqrt(Math.max(E.l2, 0)) * Math.sin(E.ang), mu[1] + Math.sqrt(Math.max(E.l2, 0)) * Math.cos(E.ang), { color: C('--amber'), width: 2 });
+    });
+    const E = ellipse(S, mu, 1);
+    b.legend([{ label: 'N(0, 1)', color: C('--slate'), kind: 'dash' }, { label: 'N(μ, σ²) and the interval', color: C('--rose'), kind: 'line' },
+      { label: 'contours at 1, 2 and 3 standard deviations', color: C('--ink'), kind: 'line' }, { label: 'eigenvectors of Σ', color: C('--amber'), kind: 'line' }]);
+    b.setReadout([['P(μ − kσ ≤ x ≤ μ + kσ)', fmt(normcdf(st.k) - normcdf(-st.k), 3)], ['peak of the density', fmt(1 / (st.sd * Math.sqrt(2 * Math.PI)), 2)],
+      ['eigenvalues of Σ in (c)', `${fmt(E.l1, 2)} and ${fmt(E.l2, 2)}`], ['correlation in (c)', fmt(st.c / Math.sqrt(10), 2)]]);
+  }
+  watch(A, draw); draw();
+};
+
+/* ------------------------------------------- joint, marginal, conditional, posterior --- */
+WIDGETSA.joint = function (mount) {
+  const b = Bench(mount, { title: 'A linear Gaussian model', note: 'z ~ N(0, 1), x | z ~ N(w z, s²).' });
+  const A = mkCanvas(b, { cap: '(a) joint density, a conditional and a posterior', height: 330 });
+  A.pad = [40, 10, 36, 10];
+  const P = mkCanvas(b, { cap: '(b) prior and posterior of the code', height: 330 });
+  const st = { w: 1.5, s: 0.8, z0: 1, x0: -2 };
+  b.slider({ label: 'weight <i>w</i>', min: 0, max: 3, step: 0.1, value: st.w, fmt: v => v.toFixed(1), onInput: v => { st.w = v; draw(); } });
+  b.slider({ label: 'noise <i>s</i>', min: 0.2, max: 2, step: 0.05, value: st.s, fmt: v => v.toFixed(2), onInput: v => { st.s = v; draw(); } });
+  b.slider({ label: 'code <i>z</i> of the conditional', min: -2.5, max: 2.5, step: 0.1, value: st.z0, fmt: v => fmt(v, 1), onInput: v => { st.z0 = v; draw(); } });
+  b.slider({ label: 'observation <i>x</i> of the posterior', min: -4.5, max: 4.5, step: 0.1, value: st.x0, fmt: v => fmt(v, 1), onInput: v => { st.x0 = v; draw(); } });
+  b.hint('With w = 0 the observation says nothing about the code and the posterior equals the prior. A smaller noise s gives a narrower posterior.');
+  function draw() {
+    const { w, s, z0, x0 } = st, pv = s * s / (w * w + s * s), pm = w * x0 / (w * w + s * s), psd = Math.sqrt(pv), msd = Math.sqrt(w * w + s * s);
+    A.setLimits([-3.2, 3.2], [-5.2, 5.2]); A.resize(); A.clear();
+    const top = normpdf(0) * normpdf(0, 0, s), base = rgbOf(C('--surface')), hi = rgbOf(C('--petrold'));
+    A.field((z, x) => normpdf(z) * normpdf(x, w * z, s) / top, t => {
+      const u = Math.min(1, Math.max(0, t)) ** 0.8; return [0, 1, 2].map(k => Math.round(base[k] + (hi[k] - base[k]) * u)).concat([255]);
+    }, { step: 3 });
+    A.frame({ xlabel: 'latent z', ylabel: 'observation x' });
+    const zs = linspace(-3.2, 3.2, 300), xs = linspace(-5.2, 5.2, 300);
+    A.clip(() => {
+      A.line([[z0, -5.2], [z0, 5.2]], { color: C('--amber'), width: 1.4 });
+      A.line(xs.map(x => [z0 + 1.6 * normpdf(x, w * z0, s), x]), { color: C('--amber'), width: 2.2 });
+      A.line([[-3.2, x0], [3.2, x0]], { color: C('--rose'), width: 1.4 });
+      A.line(zs.map(z => [z, x0 + 1.9 * normpdf(z, pm, psd)]), { color: C('--rose'), width: 2.2 });
+    });
+    P.setLimits([-3.2, 3.2], [0, 2.1]); P.resize(); P.clear();
+    P.frame({ xlabel: 'latent z', yticks: [0, 0.5, 1, 1.5, 2] });
+    P.clip(() => {
+      P.line(zs.map(z => [z, normpdf(z)]), { color: C('--slate'), width: 1.6, dash: [5, 4] });
+      fillUnder(P, zs.map(z => [z, normpdf(z, pm, psd)]), C('--rose'), 0.18);
+      P.line(zs.map(z => [z, normpdf(z, pm, psd)]), { color: C('--rose'), width: 2.2 });
+    });
+    b.legend([{ label: 'joint density p(x, z)', color: C('--petrol'), kind: 'band' }, { label: 'conditional p(x | z)', color: C('--amber'), kind: 'line' },
+      { label: 'posterior p(z | x)', color: C('--rose'), kind: 'line' }, { label: 'prior p(z)', color: C('--slate'), kind: 'dash' }]);
+    b.setReadout([['conditional p(x | z)', `N(${fmt(w * z0)}, ${fmt(s * s)})`], ['marginal p(x)', `N(0, ${fmt(w * w + s * s)}), standard deviation ${fmt(msd)}`],
+      ['posterior p(z | x)', `mean ${fmt(pm)}, standard deviation ${fmt(psd)}`]]);
+  }
+  watch(A, draw); draw();
+};
+
+/* ------------------------------------------------ expectation and average --- */
+WIDGETSA.average = function (mount) {
+  const b = Bench(mount, { title: 'The average of samples and the expectation', note: 'f(x) = x² for x ~ N(0, 1), so E[f(x)] = 1.' });
+  const A = mkCanvas(b, { cap: '(a) running average for five sequences', height: 280 });
+  A.pad = [40, 26, 36, 12];
+  const H = mkCanvas(b, { cap: '(b) the average of N samples over 4,000 repetitions', height: 280 });
+  H.pad = [12, 12, 36, 12];
+  const NS = [10, 30, 100, 300, 1000], L = Math.log10;
+  const st = { ni: 4, seed: 4 };
+  b.slider({ label: 'number of samples <i>N</i> in (b)', min: 0, max: NS.length - 1, step: 1, value: st.ni, fmt: v => NS[v].toLocaleString('en-US'), onInput: v => { st.ni = v; hist(); draw(); } });
+  b.buttons([{ label: 'New samples', primary: true, onClick: () => { st.seed++; runs(); hist(); draw(); } }]);
+  b.hint('The band is ±2√(2/N). The histogram narrows by a factor √10 each time N grows ten times.');
+  let R5 = [], AV = [];
+  function runs() {
+    const r = mulberry32(1000 + st.seed); R5 = [];
+    for (let k = 0; k < 5; k++) { let s = 0; const out = []; for (let n = 1; n <= 10000; n++) { const g = gauss(r); s += g * g; if (n < 100 || n % 10 === 0) out.push([L(n), s / n]); } R5.push(out); }
+  }
+  function hist() {
+    const r = mulberry32(7000 + st.seed + 31 * st.ni), N = NS[st.ni]; AV = new Float64Array(4000);
+    for (let i = 0; i < 4000; i++) { let s = 0; for (let n = 0; n < N; n++) { const g = gauss(r); s += g * g; } AV[i] = s / N; }
+  }
+  function draw() {
+    A.setLimits([0, 4], [0, 3]); A.resize(); A.clear();
+    A.frame({ xlabel: 'number of samples N', ylabel: 'average of xₙ²', xticks: [0, 1, 2, 3, 4], xfmt: v => (10 ** v).toLocaleString('en-US') });
+    const ls = linspace(0, 4, 200);
+    A.clip(() => {
+      const c = A.ctx; c.save(); c.globalAlpha = 0.14; c.fillStyle = C('--petrol'); c.beginPath();
+      ls.forEach((l, i) => { const y = 1 + 2 * Math.sqrt(2 / 10 ** l); i ? c.lineTo(A.X(l), A.Y(y)) : c.moveTo(A.X(l), A.Y(y)); });
+      ls.slice().reverse().forEach(l => c.lineTo(A.X(l), A.Y(1 - 2 * Math.sqrt(2 / 10 ** l)))); c.closePath(); c.fill(); c.restore();
+      const cols = ['--petrol', '--amber', '--plum', '--rose', '--slate'];
+      R5.forEach((run, k) => A.line(run, { color: C(cols[k]), width: 1.3 }));
+      A.line([[0, 1], [4, 1]], { color: C('--ink'), width: 1.4, dash: [5, 4] });
+    });
+    const N = NS[st.ni], bins = 75, w = 3 / bins, cnt = new Float64Array(bins);
+    let m = 0; for (const a of AV) m += a; m /= AV.length;
+    let v = 0; for (const a of AV) v += (a - m) ** 2; v /= AV.length;
+    for (const a of AV) { const i = Math.floor(a / w); if (i >= 0 && i < bins) cnt[i] += 1 / (AV.length * w); }
+    const ymax = Math.max(...cnt) * 1.08;
+    H.setLimits([0, 3], [0, ymax]); H.resize(); H.clear();
+    H.frame({ xlabel: 'value of the average', yticks: [] });
+    H.clip(() => {
+      bars(H, Array.from(cnt, (_, i) => (i + 0.5) * w), Array.from(cnt), w * 0.92, C('--petrol'), 0.7);
+      H.line([[1, 0], [1, ymax]], { color: C('--ink'), width: 1.4, dash: [5, 4] });
+    });
+    b.setReadout([['predicted standard deviation √(2/N)', fmt(Math.sqrt(2 / N), 3)], ['measured over 4,000 repetitions', fmt(Math.sqrt(v), 3)], ['mean of the averages', fmt(m, 3)]]);
+  }
+  runs(); hist();
+  watch(A, draw); draw();
+};
+
+/* ------------------------------------------------ maximum likelihood --- */
+WIDGETSA.likelihood = function (mount) {
+  const b = Bench(mount, { title: 'Maximum likelihood', note: 'A Bernoulli parameter and a Gaussian.' });
+  const A = mkCanvas(b, { cap: '(a) Bernoulli log-likelihood minus its maximum', height: 280 });
+  A.pad = [40, 12, 36, 12];
+  const B = mkCanvas(b, { cap: '(b) a Gaussian fitted to samples of N(2, 1.5²)', height: 280 });
+  B.pad = [12, 12, 36, 12];
+  const NS = [10, 30, 100, 300, 1000], GS = [10, 20, 50, 200, 1000];
+  const st = { f: 0.7, ni: 0, gi: 2, seed: 3 };
+  b.slider({ label: 'frequency of ones', min: 0.05, max: 0.95, step: 0.05, value: st.f, fmt: v => v.toFixed(2), onInput: v => { st.f = v; draw(); } });
+  b.slider({ label: 'observations in (a)', min: 0, max: NS.length - 1, step: 1, value: st.ni, fmt: v => NS[v].toLocaleString('en-US'), onInput: v => { st.ni = v; draw(); } });
+  b.slider({ label: 'samples in (b)', min: 0, max: GS.length - 1, step: 1, value: st.gi, fmt: v => GS[v].toLocaleString('en-US'), onInput: v => { st.gi = v; draw(); } });
+  b.buttons([{ label: 'New samples', primary: true, onClick: () => { st.seed++; draw(); } }]);
+  b.hint('The maximum is always at the frequency of ones. More observations make the curve narrower, so the data determine the parameter more precisely.');
+  function draw() {
+    const N = NS[st.ni], f = st.f, k = f * N, th = linspace(0.002, 0.998, 500);
+    const ll = th.map(t => k * Math.log(t) + (N - k) * Math.log(1 - t)), mx = Math.max(...ll);
+    A.setLimits([0, 1], [-12, 0.5]); A.resize(); A.clear();
+    A.frame({ xlabel: 'parameter θ', yticks: [-12, -10, -8, -6, -4, -2, 0] });
+    const inside = th.filter((t, i) => ll[i] - mx >= -2);
+    A.clip(() => {
+      const c = A.ctx; c.save(); c.globalAlpha = 0.18; c.fillStyle = C('--amber');
+      c.fillRect(A.X(inside[0]), A.Y(0.5), A.X(inside[inside.length - 1]) - A.X(inside[0]), A.Y(-12) - A.Y(0.5)); c.restore();
+      A.line([[0, -2], [1, -2]], { color: C('--grid-faint'), width: 1, dash: [3, 3] });
+      A.line(th.map((t, i) => [t, ll[i] - mx]), { color: C('--petrol'), width: 2.2 });
+      A.line([[f, -12], [f, 0.5]], { color: C('--slate'), width: 1, dash: [3, 3] });
+    });
+    const r = mulberry32(900 + st.seed), n = GS[st.gi], xs = Array.from({ length: n }, () => 2 + 1.5 * gauss(r));
+    const mh = xs.reduce((a, x) => a + x, 0) / n, sh = Math.sqrt(xs.reduce((a, x) => a + (x - mh) ** 2, 0) / n);
+    const bins = 20, w = 0.5, cnt = new Float64Array(bins);
+    xs.forEach(x => { const i = Math.floor((x + 3) / w); if (i >= 0 && i < bins) cnt[i] += 1 / (n * w); });
+    const ymax = Math.max(0.45, Math.max(...cnt) * 1.1), g = linspace(-3, 7, 300);
+    B.setLimits([-3, 7], [-0.03, ymax]); B.resize(); B.clear();
+    B.frame({ xlabel: 'x', yticks: [] });
+    B.clip(() => {
+      bars(B, Array.from(cnt, (_, i) => -3 + (i + 0.5) * w), Array.from(cnt), w * 0.92, C('--slate'), 0.3);
+      B.line(g.map(x => [x, normpdf(x, 2, 1.5)]), { color: C('--slate'), width: 1.6, dash: [5, 4] });
+      B.line(g.map(x => [x, normpdf(x, mh, sh)]), { color: C('--rose'), width: 2.2 });
+      if (n <= 200) xs.forEach(x => B.line([[x, -0.025], [x, -0.008]], { color: C('--ink'), width: 1 }));
+    });
+    b.legend([{ label: 'log-likelihood, values within 2 of the maximum shaded', color: C('--petrol'), kind: 'line' },
+      { label: 'true density', color: C('--slate'), kind: 'dash' }, { label: 'maximum-likelihood Gaussian', color: C('--rose'), kind: 'line' }]);
+    b.setReadout([['maximum of (a)', `θ = ${fmt(f)}`], ['values within 2 of the maximum', `${fmt(inside[0])} to ${fmt(inside[inside.length - 1])}`],
+      ['fitted Gaussian in (b)', `mean ${fmt(mh)}, standard deviation ${fmt(sh)} (true 2 and 1.5)`]]);
+  }
+  watch(A, draw); draw();
+};
+
+/* ==========================================================================
+   Appendix A -- mounting the figures, the contents rail and the theme button.
+   ========================================================================== */
+const WIDGETS = WIDGETSA;
+const CODELABS = {};
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof mountWidgets === 'function') mountWidgets();
+  const links = [...document.querySelectorAll('.rail a[href^="#sec-"]')];
+  const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  if (links.length) {
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => {
+        if (e.isIntersecting) {
+          links.forEach(a => a.classList.remove('on'));
+          const a = map.get(e.target.id); if (a) a.classList.add('on');
+        }
+      });
+    }, { rootMargin: '-10% 0px -80% 0px' });
+    document.querySelectorAll('h2.sec-h').forEach(h => io.observe(h));
+  }
+  const btn = document.querySelector('.themebtn');
+  if (btn) {
+    const setLabel = () => {
+      const t = document.documentElement.getAttribute('data-theme');
+      btn.textContent = t === 'dark' ? 'Light' : t === 'light' ? 'Dark' : 'Invert';
+    };
+    btn.addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const dark = cur ? cur === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+      setLabel();
+      if (typeof REDRAW !== 'undefined') REDRAW.forEach(f => f());
+    });
+    setLabel();
+  }
+});
+
+</script>
+</body>
+</html>

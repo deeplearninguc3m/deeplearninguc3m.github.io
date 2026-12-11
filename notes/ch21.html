@@ -1,0 +1,2248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Chapter 21 of the lecture notes Deep Learning with Neural Networks: Inference and Serving.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400;1,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>*,*::before,*::after{box-sizing:border-box} img{max-width:100%} [hidden]{display:none!important}</style>
+<title>Inference and Serving</title>
+<style>
+/* ==========================================================================
+   Deep Learning with Neural Networks — the shared look of every chapter.
+   Palette and box language are the course house style; the typography is its
+   screen equivalent (Source Serif for the argument, IBM Plex for the
+   instruments). Every color is a token so both themes come from one set.
+   ========================================================================== */
+
+:root {
+  /* ground + ink */
+  --paper:      #FBF9F5;
+  --surface:    #FFFFFF;
+  --bench:      #F3F1EC;
+  --ink:        #14323B;
+  --ink-2:      #33525C;
+  --muted:      #5C6B70;
+  --rule:       #D9E0DE;
+  --grid:       #B9C6C4;
+  --grid-faint: #E8EDEB;
+  /* accents (the course palette) */
+  --petrol:     #2B8A94;
+  --petrold:    #1E6E78;
+  --amber:      #B8821F;
+  --plum:       #6E4B6E;
+  --rose:       #B0506A;
+  --slate:      #5C6B70;
+  /* box tints */
+  --tint-intuition: #E6F1F1;
+  --tint-key:       #FBF1DC;
+  --tint-deep:      #F0EAF0;
+  --tint-example:   #EDEFEC;
+  --tint-pitfall:   #FAEAEE;
+  --tint-code:      #FFFFFF;
+  /* probability field: petrol → neutral → rose */
+  --field-lo:  #2B8A94;
+  --field-mid: #F3F1EC;
+  --field-hi:  #B0506A;
+  /* status */
+  --good: #1E6E78;
+  --warn: #B8821F;
+  --bad:  #B0506A;
+
+  --wide: min(1000px, calc(100vw - 3rem));
+  --col: 40rem;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:      #0D1A1E;
+    --surface:    #122327;
+    --bench:      #16292E;
+    --ink:        #E7EFEC;
+    --ink-2:      #C0D2D1;
+    --muted:      #93A7AB;
+    --rule:       #263C41;
+    --grid:       #355056;
+    --grid-faint: #1B3036;
+    --petrol:     #57B7C0;
+    --petrold:    #7FCDD3;
+    --amber:      #DFAE55;
+    --plum:       #B695B6;
+    --rose:       #E08FA4;
+    --slate:      #93A7AB;
+    --tint-intuition: #102E33;
+    --tint-key:       #2B2415;
+    --tint-deep:      #221C26;
+    --tint-example:   #17262A;
+    --tint-pitfall:   #2B1920;
+    --tint-code:      #0E1F23;
+    --field-lo:  #1E6E78;
+    --field-mid: #16292E;
+    --field-hi:  #A34A62;
+    --good: #7FCDD3;
+    --warn: #DFAE55;
+    --bad:  #E08FA4;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper:      #0D1A1E;
+  --surface:    #122327;
+  --bench:      #16292E;
+  --ink:        #E7EFEC;
+  --ink-2:      #C0D2D1;
+  --muted:      #93A7AB;
+  --rule:       #263C41;
+  --grid:       #355056;
+  --grid-faint: #1B3036;
+  --petrol:     #57B7C0;
+  --petrold:    #7FCDD3;
+  --amber:      #DFAE55;
+  --plum:       #B695B6;
+  --rose:       #E08FA4;
+  --slate:      #93A7AB;
+  --tint-intuition: #102E33;
+  --tint-key:       #2B2415;
+  --tint-deep:      #221C26;
+  --tint-example:   #17262A;
+  --tint-pitfall:   #2B1920;
+  --tint-code:      #0E1F23;
+  --field-lo:  #1E6E78;
+  --field-mid: #16292E;
+  --field-hi:  #A34A62;
+  --good: #7FCDD3;
+  --warn: #DFAE55;
+  --bad:  #E08FA4;
+  color-scheme: dark;
+}
+
+/* ----------------------------------------------------------------- base -- */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Source Serif 4", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  font-size: 17.5px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a { color: var(--petrold); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--petrol); outline-offset: 2px; border-radius: 2px;
+}
+
+.page {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 0 2.5rem;
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 6rem;
+}
+main { min-width: 0; width: 100%; max-width: var(--col); margin: 0 auto; }
+
+/* ----------------------------------------------------------------- rail -- */
+.rail { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; padding: 3.2rem 0 2rem; }
+.rail-title {
+  font: 600 11px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+  margin: 0 0 .9rem;
+}
+.rail ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .1rem; }
+.rail a {
+  display: grid; grid-template-columns: 1.4rem 1fr; gap: .35rem;
+  font: 400 13.5px/1.35 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--muted); text-decoration: none; padding: .32rem .5rem .32rem 0;
+  border-left: 2px solid transparent; padding-left: .6rem;
+}
+.rail a:hover { color: var(--ink); }
+.rail a .n { color: var(--petrol); font-variant-numeric: tabular-nums; }
+.rail a.on { color: var(--ink); border-left-color: var(--petrol); font-weight: 500; }
+.rail a.pending, .toc-mobile a.pending { color: var(--muted); opacity: .45; cursor: default; }
+.rail a.pending::after {
+  content: "soon"; grid-column: 2; font-size: 9.5px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--amber); opacity: .8;
+}
+.xref-soon { color: var(--muted); border-bottom: 1px dotted var(--rule); cursor: help; }
+.rail-foot { margin-top: 1.4rem; padding-left: .6rem; }
+.rail-foot a { padding: .2rem 0; }
+
+.themebtn {
+  margin-top: 1rem; margin-left: .6rem;
+  font: 500 11.5px/1 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .06em; text-transform: uppercase;
+  background: transparent; color: var(--muted);
+  border: 1px solid var(--rule); border-radius: 999px;
+  padding: .45rem .75rem; cursor: pointer;
+}
+.themebtn:hover { color: var(--ink); border-color: var(--petrol); }
+
+/* ------------------------------------------------------------ masthead -- */
+.masthead { padding: 3.2rem 0 0; }
+.eyebrow {
+  font: 600 11px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--petrol);
+}
+.masthead .rule { height: 1.5px; background: var(--petrol); margin: .7rem 0 1.4rem; }
+.masthead h1 {
+  font: 600 clamp(1.9rem, 4.4vw, 2.6rem)/1.15 "IBM Plex Sans", system-ui, sans-serif;
+  margin: 0 0 .6rem; letter-spacing: -.015em; text-wrap: balance;
+}
+.masthead h1 span { display: block; color: var(--ink-2); font-weight: 400; font-size: .72em; margin-top: .3rem; }
+.masthead .dek { color: var(--muted); font-size: 1.05rem; margin: 0 0 1.2rem; max-width: 34rem; }
+.masthead .by { font: 400 14px/1.5 "IBM Plex Sans", system-ui, sans-serif; color: var(--ink-2); }
+.masthead .by em { color: var(--muted); font-style: normal; display: block; font-size: 13px; }
+
+.howto {
+  margin: 2rem 0 2.6rem; padding: 1.2rem 1.3rem;
+  background: var(--tint-intuition); border: 1px solid color-mix(in srgb, var(--petrol) 30%, transparent);
+  border-radius: 3px;
+}
+.howto h2 {
+  font: 600 11px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--petrold); margin: 0 0 .7rem;
+}
+.howto p { margin: 0 0 .7rem; font-size: .96rem; }
+.howto ul { list-style: none; margin: .2rem 0 0; padding: 0; display: grid; gap: .3rem; font-size: .94rem; }
+.howto li { display: grid; grid-template-columns: 1.4rem 1fr; }
+.howto .k { font-weight: 600; }
+
+/* -------------------------------------------------------------- prose --- */
+.prose { margin-top: 2.4rem; }
+.prose p { margin: 0 0 1.05rem; }
+.sec-h {
+  font: 600 1.42rem/1.25 "IBM Plex Sans", system-ui, sans-serif;
+  margin: 3.4rem 0 1.1rem; padding-bottom: .5rem;
+  border-bottom: 1.5px solid var(--petrol);
+  display: flex; align-items: baseline; gap: .7rem; text-wrap: balance;
+}
+.sec-h .secnum {
+  font-size: .72em; font-variant-numeric: tabular-nums;
+  background: var(--petrold); color: var(--paper);
+  padding: .12em .5em; border-radius: 2px; flex: none;
+}
+.sub-h {
+  font: 600 1.06rem/1.3 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--petrold); margin: 2rem 0 .7rem;
+}
+.par-h {
+  font: 600 .96rem/1.3 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--plum); margin: 1.5rem 0 .5rem;
+}
+.xref { font-variant-numeric: tabular-nums; }
+code {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .88em; background: var(--tint-example); padding: .1em .32em; border-radius: 2px;
+}
+
+/* --------------------------------------------------------------- boxes -- */
+.box { margin: 1.5rem 0; border-radius: 3px; padding: .95rem 1.15rem; }
+.box-head { display: flex; align-items: center; gap: .5rem; margin-bottom: .5rem; }
+.box-icon { font-size: .85rem; }
+.box-title {
+  font: 600 10.5px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .12em; text-transform: uppercase;
+}
+.box-body > p:last-child { margin-bottom: 0; }
+.box-body p { font-size: .97rem; }
+
+.box-intuition { background: var(--tint-intuition); border-left: 3px solid var(--petrol); }
+.box-intuition .box-icon, .box-intuition .box-title { color: var(--petrold); }
+.box-key { background: var(--tint-key); border: 1px solid var(--amber); }
+.box-key .box-icon, .box-key .box-title { color: var(--amber); }
+.box-example { background: var(--tint-example); border-left: 3px solid var(--slate); }
+.box-example .box-icon, .box-example .box-title { color: var(--slate); }
+.box-pitfall { background: var(--tint-pitfall); border-left: 3px solid var(--rose); }
+.box-pitfall .box-icon, .box-pitfall .box-title { color: var(--rose); }
+.box-code { background: var(--tint-code); border: 1px solid var(--ink); }
+.box-code .box-icon, .box-code .box-title { color: var(--ink); }
+.box-code .box-body { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .84rem; line-height: 1.75; }
+.box-code .ind { display: inline-block; width: 1.6em; }
+.box-code .cmt { color: var(--muted); font-style: italic; }
+
+/* lists carried over from the LaTeX source */
+.tex-list { margin: .2rem 0 1rem; padding-left: 1.25rem; }
+.tex-list li { margin: 0 0 .4rem; }
+.box-body .tex-list { margin-bottom: .2rem; font-size: .97rem; }
+
+details.box-deep { background: var(--tint-deep); border-left: 3px solid var(--plum); padding: 0; }
+details.box-deep summary {
+  display: flex; align-items: center; gap: .5rem; cursor: pointer;
+  padding: .8rem 1.15rem; list-style: none;
+}
+details.box-deep summary::-webkit-details-marker { display: none; }
+details.box-deep summary::after {
+  content: "+"; margin-left: auto; color: var(--plum);
+  font: 400 1.1rem/1 "IBM Plex Sans", system-ui, sans-serif;
+}
+details.box-deep[open] summary::after { content: "–"; }
+details.box-deep summary .box-icon, details.box-deep summary .box-title { color: var(--plum); }
+details.box-deep .box-hint {
+  font: 400 11.5px/1 "IBM Plex Sans", system-ui, sans-serif; color: var(--muted);
+  font-style: italic;
+}
+details.box-deep[open] .box-hint { display: none; }
+details.box-deep .box-body { padding: 0 1.15rem 1rem; }
+
+/* --------------------------------------------------------------- panel -- */
+.panel {
+  width: var(--wide);
+  margin: 2.2rem 0 2.4rem calc((100% - var(--wide)) / 2);
+}
+.panel figcaption {
+  font: 400 13.5px/1.55 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--ink-2); margin-top: .7rem; max-width: 46rem;
+}
+.panel figcaption .figlab { font-weight: 600; color: var(--petrold); }
+.panel-pending { display: none; }
+
+.bench {
+  background: var(--bench);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--petrol);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.bench-head {
+  display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap;
+  padding: .8rem 1.1rem .1rem;
+}
+.bench-title { font: 600 .98rem/1.3 "IBM Plex Sans", system-ui, sans-serif; margin: 0; }
+.bench-note {
+  font: 400 12px/1.4 "IBM Plex Sans", system-ui, sans-serif; color: var(--muted);
+  font-style: italic; margin-left: auto;
+}
+.bench-body { display: grid; grid-template-columns: minmax(0, 1fr) 15.5rem; gap: 0; align-items: stretch; }
+.stage { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem 1rem; padding: .8rem 1rem; min-width: 0; }
+.stage-3 { grid-template-columns: 1.15fr 1fr 1fr; }
+.stage-1 { grid-template-columns: 1fr; }
+.stage-1 canvas { max-height: 380px; }
+.cv-wrap { position: relative; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+.cv-wrap canvas { width: 100%; flex: 1 1 auto; min-height: 230px; max-height: 330px; display: block; touch-action: none; }
+
+.cv-cap {
+  font: 500 10.5px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+  margin-bottom: .1rem;
+}
+
+.controls {
+  border-left: 1px solid var(--rule);
+  padding: .9rem 1rem; display: flex; flex-direction: column; gap: .75rem;
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+.ctl { display: flex; flex-direction: column; gap: .3rem; }
+.ctl-label { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.ctl-name {
+  font: 500 12px/1.3 "IBM Plex Sans", system-ui, sans-serif; color: var(--ink-2);
+}
+.ctl-value {
+  font: 500 12px/1.3 "IBM Plex Mono", ui-monospace, monospace; color: var(--petrold);
+  font-variant-numeric: tabular-nums;
+}
+.ctl-track { position: relative; padding-bottom: .1rem; }
+.ctl-marks { position: relative; height: .9rem; }
+.ctl-mark {
+  position: absolute; top: 0; transform: translateX(-50%);
+  font: 500 9.5px/1 "IBM Plex Sans", system-ui, sans-serif; color: var(--amber);
+  white-space: nowrap;
+}
+.ctl-mark::before {
+  content: ""; position: absolute; left: 50%; top: -.55rem; width: 1px; height: .4rem;
+  background: var(--amber);
+}
+
+input[type="range"] {
+  -webkit-appearance: none; appearance: none; width: 100%; background: transparent; margin: 0;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 3px; background: var(--rule); border-radius: 2px;
+}
+input[type="range"]::-moz-range-track { height: 3px; background: var(--rule); border-radius: 2px; }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 15px; height: 15px; margin-top: -6px; border-radius: 50%;
+  background: var(--petrold); border: 2px solid var(--surface); cursor: grab;
+  box-shadow: 0 1px 2px rgba(0,0,0,.25);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 13px; height: 13px; border-radius: 50%;
+  background: var(--petrold); border: 2px solid var(--surface); cursor: grab;
+}
+
+.seg { display: flex; border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; }
+.seg-btn {
+  flex: 1; padding: .35rem .4rem; border: 0; background: transparent; cursor: pointer;
+  font: 500 11.5px/1.3 "IBM Plex Sans", system-ui, sans-serif; color: var(--muted);
+}
+.seg-btn.on { background: var(--petrold); color: var(--paper); }
+.ctl-toggle { gap: .35rem; }
+
+.ctl-buttons { flex-direction: row; flex-wrap: wrap; gap: .35rem; }
+.btn {
+  font: 500 11.5px/1.3 "IBM Plex Sans", system-ui, sans-serif;
+  padding: .38rem .6rem; border: 1px solid var(--rule); background: var(--surface);
+  color: var(--ink-2); border-radius: 3px; cursor: pointer;
+}
+.btn:hover { border-color: var(--petrol); color: var(--ink); }
+.btn-primary { background: var(--petrold); border-color: var(--petrold); color: var(--paper); }
+.btn-primary:hover { color: var(--paper); filter: brightness(1.08); }
+.ctl-check { flex-direction: row; align-items: center; gap: .45rem; }
+.ctl-check input { accent-color: var(--petrold); }
+.ctl-hint {
+  margin: auto 0 0; padding-top: .6rem; border-top: 1px dashed var(--rule);
+  font: 400 11.5px/1.55 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--muted);
+}
+.ctl-hint::first-line { font-weight: 500; }
+
+.bench-legend {
+  display: flex; flex-wrap: wrap; gap: .15rem 1.15rem;
+  padding: .45rem 1rem .5rem; border-top: 1px dashed var(--rule);
+  font: 400 12px/1.7 "IBM Plex Sans", system-ui, sans-serif; color: var(--ink-2);
+  background: var(--bench);
+}
+.bench-legend .lg { display: inline-flex; align-items: center; gap: .4rem; }
+.bench-legend .lg-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.bench-legend .lg-ring { width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+  border: 1.5px solid; background: transparent; }
+.bench-legend .lg-line { width: 15px; height: 2.4px; border-radius: 2px; display: inline-block; }
+.bench-legend .lg-dash { width: 15px; height: 0; display: inline-block;
+  border-top: 2px dashed; }
+.bench-legend .lg-band { width: 15px; height: 9px; border-radius: 2px; display: inline-block;
+  opacity: .45; }
+
+.readout {
+  display: flex; flex-wrap: wrap; gap: 0 1.2rem;
+  padding: .55rem 1.1rem; border-top: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  font: 400 12px/1.9 "IBM Plex Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.ro-k { color: var(--muted); }
+.ro-v { color: var(--ink); margin-left: .4em; }
+.ro.dim .ro-v { color: var(--muted); }
+.ro.live .ro-v { color: var(--petrold); }
+.ro.good .ro-v { color: var(--good); }
+.ro.warn .ro-v { color: var(--warn); }
+.ro.bad .ro-v { color: var(--bad); }
+
+.codeline {
+  padding: .5rem 1.1rem .6rem; border-top: 1px solid var(--rule);
+  font: 400 12px/1.6 "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--ink-2); background: var(--tint-code);
+  display: flex; gap: 1rem; flex-wrap: wrap;
+}
+.code-py { white-space: pre; }
+.code-cmt { color: var(--muted); font-style: italic; }
+
+/* ------------------------------------------------------------- codelab -- */
+.codelab {
+  margin: 1.7rem 0;
+  background: var(--tint-code);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--ink);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.codelab-head {
+  display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap;
+  padding: .6rem .9rem .2rem;
+}
+.codelab-head .eyebrow { color: var(--ink-2); }
+.codelab-note {
+  font: 400 11.5px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--muted); font-style: italic; margin-left: auto;
+}
+.codelab-body {
+  margin: 0; padding: .5rem .9rem .9rem;
+  font: 400 13px/1.85 "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--ink-2);
+  overflow-x: auto; white-space: pre;
+}
+.codelab-body .c-kw  { color: var(--plum); }
+.codelab-body .c-str { color: var(--petrold); }
+.codelab-body .c-num { color: var(--amber); }
+.codelab-body .c-cmt { color: var(--muted); font-style: italic; }
+
+.codenum {
+  font: 500 13px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--paper); background: var(--petrold);
+  border: 0; border-radius: 3px; padding: 0 .3em;
+  text-align: center; cursor: text;
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, black 18%, transparent);
+}
+.codenum:hover { filter: brightness(1.12); }
+.codenum:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
+.codenum-word { background: var(--plum); }
+
+/* --------------------------------------------------------------- misc --- */
+.eq { margin: 1rem 0; overflow-x: auto; overflow-y: hidden; }
+mjx-container { max-width: 100%; }
+mjx-container[display="true"] {
+  overflow-x: auto; overflow-y: hidden;
+  min-width: 0 !important;              /* MathJax sets one inline for the tag column */
+  margin: 1rem 0 !important; padding-block: 2px;
+}
+mjx-container[display="true"] > svg { max-width: none; }
+
+.endnote {
+  margin: 4rem 0 0; padding: 1.1rem 1.2rem; border: 1px dashed var(--rule);
+  border-radius: 3px; color: var(--muted); font-size: .95rem;
+}
+.endnote strong { color: var(--ink); }
+
+.toc-mobile { display: none; }
+
+@media (max-width: 1180px) {
+  .page { grid-template-columns: minmax(0, 1fr); }
+  .rail { display: none; }
+  .toc-mobile { display: block; margin: 1.5rem 0 0; }
+  .toc-mobile summary { font: 600 11px/1.4 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); cursor: pointer; }
+  .toc-mobile ol { list-style: none; padding: .6rem 0 0; margin: 0; display: grid; gap: .25rem; }
+  .toc-mobile a { font: 400 14px/1.4 "IBM Plex Sans", system-ui, sans-serif; color: var(--ink-2); text-decoration: none; }
+}
+@media (max-width: 900px) {
+  .bench-body { grid-template-columns: minmax(0, 1fr); }
+  .controls { border-left: 0; border-top: 1px solid var(--rule); }
+  .ctl { max-width: 26rem; }
+}
+@media (max-width: 900px) {
+  .stage-3 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 620px) {
+  body { font-size: 16.5px; }
+  .stage, .stage-3 { grid-template-columns: minmax(0, 1fr); }
+  .codelab-body { font-size: 12px; }
+  .page { padding: 0 1rem 4rem; }
+  :root { --wide: calc(100vw - 2rem); }
+}
+
+@media print {
+  .rail, .controls, .themebtn { display: none; }
+  .bench { break-inside: avoid; }
+}
+
+/* ==========================================================================
+   Site chrome: the bar that sits on top of every chapter, and the hub page.
+   Uses the same tokens as style.css — nothing new is invented here.
+   ========================================================================== */
+
+/* ---- the bar on every chapter ---- */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; gap: .55rem;
+  padding: .5rem max(1.2rem, calc((100vw - var(--wide)) / 2));
+  background: color-mix(in srgb, var(--paper) 96%, transparent);
+  backdrop-filter: saturate(1.2) blur(8px);
+  border-bottom: 1px solid var(--rule);
+  font: 400 13px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--muted);
+}
+.topbar a { color: var(--ink-2); text-decoration: none; }
+.topbar a:hover { color: var(--petrold); }
+.tb-home { font-weight: 600; letter-spacing: .01em; white-space: nowrap; }
+.tb-sep { color: var(--rule); }
+.tb-ch { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tb-ch b { color: var(--ink-2); font-weight: 500; }
+.tb-nav { margin-left: auto; display: flex; align-items: center; gap: .1rem; flex: none; }
+.tb-nav a, .tb-nav span {
+  padding: .2rem .5rem; border-radius: 3px; white-space: nowrap;
+  border: 1px solid transparent;
+}
+.tb-nav a:hover { border-color: var(--rule); background: var(--surface); }
+.tb-nav .off { color: var(--muted); opacity: .4; }
+@media (max-width: 700px) {
+  .tb-ch { display: none; }
+  .tb-sep { display: none; }
+}
+/* the rail sits under the bar rather than behind it */
+.page { padding-top: 0; }
+.rail { top: 2.6rem; height: calc(100vh - 2.6rem); }
+
+/* ---- the hub ---- */
+.hub { max-width: var(--wide); margin: 0 auto; padding: 0 1.2rem 5rem; }
+.hub-head { padding: 4rem 0 0; max-width: 47rem; }
+.hub-head .eyebrow {
+  font: 500 12px/1 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--petrol); margin: 0;
+}
+.hub-head .rule { height: 1.5px; background: var(--petrol); margin: .7rem 0 1.4rem; }
+.hub-head h1 {
+  font: 600 clamp(2.1rem, 5vw, 3rem)/1.08 "Source Serif 4", Georgia, serif;
+  color: var(--ink); margin: 0 0 .5rem; letter-spacing: -.015em;
+}
+.hub-head .dek { color: var(--ink-2); font-size: 1.08rem; margin: 0 0 .8rem; }
+.hub-head .dek2 { color: var(--muted); font-size: .98rem; margin: 0 0 1.2rem; }
+.hub-head .by { font: 400 14px/1.6 "IBM Plex Sans", system-ui, sans-serif; color: var(--muted); }
+.hub-head .by b { color: var(--ink-2); font-weight: 500; }
+
+.hub h2.hub-h {
+  font: 600 .78rem/1 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--muted);
+  margin: 3.2rem 0 1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--rule);
+}
+
+.chlist { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.chcard {
+  display: grid; grid-template-columns: 3.2rem 1fr; align-items: baseline;
+  gap: 0 1rem; padding: 1rem 1.2rem; border: 1px solid var(--rule); border-radius: 4px;
+  background: var(--surface); text-decoration: none; color: inherit;
+  transition: border-color .15s, transform .15s;
+}
+a.chcard:hover { border-color: var(--petrol); transform: translateY(-1px); }
+.chcard .num {
+  grid-column: 1; grid-row: 1 / span 3;
+  font: 600 1.55rem/1 "Source Serif 4", Georgia, serif; color: var(--petrol);
+  font-variant-numeric: tabular-nums;
+}
+.chcard .t { grid-column: 2; grid-row: 1;
+  font: 600 1.06rem/1.3 "Source Serif 4", Georgia, serif; color: var(--ink); margin: 0; }
+.chcard .t em { font-style: normal; font-weight: 400; color: var(--ink-2); }
+.chcard .b { grid-column: 2; grid-row: 2; color: var(--ink-2); font-size: .93rem;
+  margin: .35rem 0 0; max-width: 46rem; }
+.chcard .s { grid-column: 2; grid-row: 3; margin: .5rem 0 0;
+  font: 400 12px/1.6 "IBM Plex Sans", system-ui, sans-serif; color: var(--muted); }
+.chcard.soon { background: transparent; border-style: dashed; }
+.chcard.soon .num, .chcard.soon .t { color: var(--muted); }
+.chcard.soon .s { font-style: italic; }
+@media (max-width: 640px) {
+  .chcard { grid-template-columns: 2.2rem 1fr; }
+  .chcard .t, .chcard .b, .chcard .s { grid-column: 2; }
+}
+
+.hub-foot { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--rule);
+  color: var(--muted); font-size: .9rem; max-width: 40rem; }
+.hub-foot p { margin: 0 0 .6rem; }
+.hub .themebtn { position: fixed; right: 1rem; bottom: 1rem; background: var(--surface); }
+
+
+/* phones: the topbar is the only thing that does not fit at 390px */
+@media (max-width: 640px) {
+  .topbar { flex-wrap: wrap; row-gap: .2rem; }
+  .tb-sep, .tb-ch { display: none; }
+  .tb-nav { margin-left: auto; }
+}
+
+/* margin note: floated into the text column, the prose wraps around it */
+aside.recall {
+  float: right; clear: right; width: min(250px, 42%); margin: .15rem 0 .7rem 1.3rem;
+  background: var(--tint-key, #FBF1DC); border-left: 3px solid var(--amber, #B8821F);
+  border-radius: 3px; padding: .6rem .75rem; font-size: 13.5px; line-height: 1.5;
+  color: var(--ink);
+}
+aside.recall b {
+  display: block; margin-bottom: .3rem; color: var(--amber, #B8821F);
+  font: 600 10.5px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .09em; text-transform: uppercase;
+}
+@media (max-width: 720px) { aside.recall { float: none; width: auto; margin: .8rem 0; } }
+.ctl-hint.ctl-try { color: var(--ink); border-top: 1px dashed var(--rule);
+  padding-top: .5rem; margin-top: .55rem; }
+span.sans { font: 500 13px/1.5 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .01em; }
+/* pseudocode inside a code box: an indent, and a right-aligned side comment */
+.pcind { display: inline-block; width: 1.6em; }
+.pcfill { display: inline-block; width: 1.4em; }
+.box-code .box-body p { text-indent: 0; }
+</style>
+<style id="theme-uc3m">
+/* ==========================================================================
+   Theme (2026-11): white page, Carlito, a palette of UC3M-like blues and
+   grays for the page itself. The data colors of the figures (--petrol,
+   --amber, --plum, --rose) are unchanged, so the drawings match the PDF.
+   ========================================================================== */
+:root {
+  --paper: #FFFFFF; --surface: #FFFFFF; --bench: #F5F7FA;
+  --ink: #1B2230; --ink-2: #384152; --muted: #636B78;
+  --rule: #D6DBE3; --grid: #BCC4CF; --grid-faint: #E9ECF1;
+  --navy: #0B2A6F; --blue: #1F4FA0; --blue-2: #3A6CC0; --sky: #EAF0F9; --gray-t: #F2F4F7;
+  --red: #A8322D; --red-t: #FBEFEE;
+  --tint-key: #EEF3FB; --tint-deep: #F3F4F7; --tint-pitfall: #FBEFEE; --tint-example: #F2F4F7;
+  --tint-intuition: #EEF3FB; --tint-code: #FFFFFF;
+  --col: 48rem; --wide: var(--col);
+  --sans: "Carlito", "Calibri", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #11151C; --surface: #161B24; --bench: #1A202B;
+  --ink: #E6E9EF; --ink-2: #C5CBD6; --muted: #949CAA;
+  --rule: #2B3342; --grid: #3A4456; --grid-faint: #222A36;
+  --navy: #9DB8F0; --blue: #8AAAE8; --blue-2: #6F93DD; --sky: #18233A; --gray-t: #1C222D;
+  --red: #E58C86; --red-t: #2A1A1C;
+  --tint-key: #18233A; --tint-deep: #1C222D; --tint-pitfall: #2A1A1C; --tint-example: #1C222D;
+  --tint-intuition: #18233A; --tint-code: #141922;
+} }
+:root[data-theme="dark"] {
+  --paper: #11151C; --surface: #161B24; --bench: #1A202B;
+  --ink: #E6E9EF; --ink-2: #C5CBD6; --muted: #949CAA;
+  --rule: #2B3342; --grid: #3A4456; --grid-faint: #222A36;
+  --navy: #9DB8F0; --blue: #8AAAE8; --blue-2: #6F93DD; --sky: #18233A; --gray-t: #1C222D;
+  --red: #E58C86; --red-t: #2A1A1C;
+  --tint-key: #18233A; --tint-deep: #1C222D; --tint-pitfall: #2A1A1C; --tint-example: #1C222D;
+  --tint-intuition: #18233A; --tint-code: #141922;
+}
+
+/* ---- type ---- */
+body { font-family: var(--sans); font-size: 16.5px; line-height: 1.45; background: var(--paper); }
+.prose p, .box-body p, .howto p, .prose li { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.prose p { margin: 0 0 .75rem; }
+a { color: var(--blue); }
+.topbar, .rail-title, .rail a, .themebtn, .eyebrow, .masthead .by, .howto h2, .sec-h, .sub-h, .par-h,
+.box-title, .bench-title, .bench-note, .cv-cap, .ctl-name, .seg-btn, .btn, .ctl-hint, .bench-legend,
+.panel figcaption, .codelab-note, .toc-mobile summary, .toc-mobile a, aside.recall b, span.sans,
+.chcard .s, .hub-head .by, .hub h2.hub-h, .hub-head .eyebrow, .ctl-mark, .rail a.pending::after {
+  font-family: var(--sans);
+}
+
+/* ---- layout: one column for text and figures ---- */
+.page { grid-template-columns: 13rem minmax(0, 1fr); gap: 0 2.2rem; max-width: 68rem; }
+.panel { width: 100%; margin: 1.4rem 0 1.6rem; }
+.panel figcaption { font-size: 14.5px; line-height: 1.45; max-width: none; text-align: justify; hyphens: auto; color: var(--ink-2); }
+.panel figcaption .figlab { color: var(--navy); }
+
+/* ---- page header: small ---- */
+.masthead { padding: 1.8rem 0 0; }
+.masthead .eyebrow { font-size: 11.5px; color: var(--blue); }
+.masthead .rule { height: 1px; background: var(--navy); margin: .45rem 0 .9rem; }
+.masthead h1 { font: 700 1.85rem/1.15 var(--sans); color: var(--navy); letter-spacing: 0; margin: 0 0 .35rem; }
+.masthead .by { font-size: 14.5px; }
+.masthead .by em { font-size: 13.5px; }
+.howto { margin: 1.2rem 0 1.4rem; padding: .8rem 1rem; background: var(--gray-t); border: 0; border-left: 3px solid var(--navy); border-radius: 2px; }
+.howto h2 { color: var(--navy); font-size: 11.5px; margin-bottom: .4rem; }
+.howto p { font-size: 15.5px; margin-bottom: 0; }
+
+/* ---- headings ---- */
+.prose { margin-top: 1.2rem; }
+.sec-h { font: 700 1.3rem/1.25 var(--sans); color: var(--navy); margin: 2.2rem 0 .7rem; padding-bottom: .3rem; border-bottom: 1px solid var(--navy); }
+.sec-h .secnum { background: var(--navy); color: #FFFFFF; font-size: .8em; padding: .05em .45em; }
+:root[data-theme="dark"] .sec-h .secnum { color: var(--paper); }
+.sub-h { font: 700 1.05rem/1.3 var(--sans); color: var(--blue); margin: 1.4rem 0 .45rem; }
+.par-h { font: 700 .98rem/1.3 var(--sans); color: var(--ink); margin: 1rem 0 .3rem; }
+
+/* ---- rail and top bar ---- */
+.rail { padding-top: 2rem; }
+.rail a { font-size: 14px; padding-top: .22rem; padding-bottom: .22rem; }
+.rail a .n { color: var(--blue); }
+.rail a.on { border-left-color: var(--navy); }
+.topbar { font-size: 13.5px; background: color-mix(in srgb, var(--paper) 96%, transparent); padding-left: max(1.2rem, calc((100vw - 68rem) / 2 + 1.5rem)); padding-right: max(1.2rem, calc((100vw - 68rem) / 2 + 1.5rem)); }
+.tb-home { color: var(--navy) !important; }
+.themebtn:hover { border-color: var(--blue); }
+
+/* ---- boxes ---- */
+.box { margin: 1.1rem 0; padding: .75rem .95rem; border-radius: 2px; }
+.box-body p { font-size: 15.5px; }
+.box-key { background: var(--tint-key); border: 1px solid var(--blue); border-left: 3px solid var(--navy); }
+.box-key .box-icon, .box-key .box-title { color: var(--navy); }
+details.box-deep { background: var(--tint-deep); border-left: 3px solid #6B7486; }
+details.box-deep summary .box-icon, details.box-deep summary .box-title, details.box-deep summary::after { color: var(--ink-2); }
+.box-pitfall { background: var(--tint-pitfall); border-left: 3px solid var(--red); }
+.box-pitfall .box-icon, .box-pitfall .box-title { color: var(--red); }
+.box-intuition { background: var(--tint-intuition); border-left-color: var(--blue); }
+.box-code { border: 1px solid var(--ink-2); }
+.box-body { overflow-x: auto; overflow-y: hidden; }
+/* algorithms and listings: the text of the steps is prose, not code, and is not justified */
+.box-code .box-body { font-family: var(--sans); font-size: 15.5px; line-height: 1.45; }
+.box-code .box-body p, .box-code .box-body li { text-align: left; hyphens: manual; }
+.box-body .boxlist, .box-body .tex-list, .box-body ol, .box-body ul { margin: .3rem 0 .4rem; padding-left: 1.5rem; }
+.box-body li { margin: .2rem 0; }
+/* a reminder of an earlier definition: a short note after the paragraph that uses it */
+aside.recall { float: none; clear: none; width: auto; margin: -.2rem 0 .9rem; padding: .45rem .8rem;
+  background: var(--gray-t); border-left: 3px solid var(--blue); border-radius: 2px; font-size: 14.5px; line-height: 1.45; }
+aside.recall b { display: inline; margin: 0 .5rem 0 0; color: var(--navy); }
+
+/* ---- equations never leave their box ---- */
+.prose, .box-body, .panel figcaption { min-width: 0; }
+mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; margin: .7rem 0 !important; }
+mjx-container:not([display="true"]) { max-width: 100%; }
+
+/* ---- figures: one frame for all of them ---- */
+.bench { background: var(--bench); border: 1px solid var(--rule); border-top: 2px solid var(--navy); border-radius: 2px; }
+.bench-head { padding: .55rem .85rem .05rem; }
+.bench .eyebrow { color: var(--navy); }
+.bench-title { font: 700 .98rem/1.3 var(--sans); }
+.bench-note { font-size: 12.5px; }
+.bench-body { grid-template-columns: minmax(0, 1fr); }
+.stage { padding: .6rem .85rem; }
+.controls { border-left: 0; border-top: 1px solid var(--rule); padding: .6rem .85rem .7rem;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); gap: .55rem 1.2rem; align-items: start; background: var(--surface); }
+.controls .ctl-hint { grid-column: 1 / -1; margin: 0; padding-top: .45rem; font-size: 13px; }
+.controls .ctl-buttons { align-self: end; }
+.ctl { max-width: none; }
+.ctl-name, .seg-btn, .btn { font-size: 13px; }
+.ctl-value, .ctl-name i { color: var(--blue); }
+.seg-btn.on, .btn-primary { background: var(--navy); border-color: var(--navy); color: #FFFFFF; }
+:root[data-theme="dark"] .seg-btn.on, :root[data-theme="dark"] .btn-primary { color: var(--paper); }
+input[type="range"]::-webkit-slider-thumb { background: var(--navy); }
+input[type="range"]::-moz-range-thumb { background: var(--navy); }
+.cv-cap { font-size: 11px; }
+.readout { padding: .4rem .85rem; font-size: 12px; background: var(--surface); }
+.codelab { border-left-color: var(--navy); }
+.codenum { background: var(--blue); }
+
+/* a figure without controls: the printed drawing inside the same frame */
+.bench-static .stage-static { padding: .6rem .85rem .75rem; }
+.panel .bench-static img.static-fig { display: block; width: 100%; max-width: 100%; margin: 0; padding: 6px;
+  background: #FFFFFF; border-radius: 2px; }
+
+/* parts of a frame that a figure does not use */
+.controls:empty, .readout:empty, .codeline:empty { display: none; }
+.cv-wrap.cv-square-sm canvas { aspect-ratio: 1 / 1; height: auto; min-height: 0; max-height: none; }
+
+/* tables and code */
+table.numtab { font-size: 14.5px; }
+pre.codeblock { font-size: 12.5px; line-height: 1.5; }
+
+@media (max-width: 1100px) {
+  .page { grid-template-columns: minmax(0, 1fr); }
+  .rail { display: none; }
+  .toc-mobile { display: block; margin: 1rem 0 0; }
+}
+@media (max-width: 620px) {
+  body { font-size: 16px; }
+  .prose p, .box-body p, .panel figcaption { text-align: left; }
+  .controls { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* the hub page */
+.hub { max-width: 60rem; }
+.hub-head h1 { font: 700 clamp(1.8rem, 4vw, 2.3rem)/1.1 var(--sans); color: var(--navy); }
+.hub-head .rule { background: var(--navy); }
+.hub-head .eyebrow { color: var(--blue); }
+.chcard .num { font: 700 1.45rem/1 var(--sans); color: var(--navy); }
+.chcard .t { font: 700 1.05rem/1.3 var(--sans); }
+a.chcard:hover { border-color: var(--blue); }
+
+.cv-wrap.cv-square { max-width: 470px; margin-inline: auto; width: 100%; }
+.cv-wrap.cv-square canvas { aspect-ratio: 1 / 1; max-height: 430px; }
+.boxlist { margin: .4rem 0 .2rem 1.1rem; padding: 0; }
+.boxlist li { margin: .25rem 0; }
+pre.codeblock {
+  font: 400 12.5px/1.55 "IBM Plex Mono", ui-monospace, monospace;
+  background: var(--tint-code); border: 1px solid var(--rule); border-radius: 4px;
+  padding: .7rem .85rem; overflow-x: auto; margin: .6rem 0; color: var(--ink);
+}
+.tablewrap { overflow-x: auto; margin: .6rem 0; }
+p code, li code { overflow-wrap: anywhere; }
+table.numtab { border-collapse: collapse; font-size: 14px; width: 100%; }
+table.numtab th, table.numtab td { padding: .38rem .55rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+table.numtab thead th { color: var(--muted); font: 600 11px/1.4 "Carlito", "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .08em; text-transform: uppercase; }
+/* the kernel editor of the filter figure */
+.ctl.k3 { display: grid; gap: .35rem; }
+.k3-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; max-width: 12rem; }
+.k3-in { width: 100%; box-sizing: border-box; font: 500 12.5px/1.3 "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--plum); background: var(--tint-deep); border: 1px solid var(--rule); border-radius: 3px;
+  padding: .3rem .35rem; text-align: center; }
+.k3-in:focus { outline: 2px solid var(--plum); outline-offset: -1px; }
+.seg { flex-wrap: wrap; }
+.seg-btn { flex: 1 1 auto; }
+.moe-text { font: 500 15px/2.1 "IBM Plex Mono", ui-monospace, monospace; word-break: break-all; padding: .3rem 0; }
+.moe-ch { display: inline-block; min-width: .62em; text-align: center; color: #fff; margin: 0 1px 2px 0; border-radius: 2px; }
+.moe-input { width: 100%; box-sizing: border-box; font: 400 13px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 3px; padding: .3rem; }
+.stage.stage-shift { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); }
+@media (max-width: 720px) { .moe-text { font: 500 15px/2.1 "IBM Plex Mono", ui-monospace, monospace; word-break: break-all; padding: .3rem 0; }
+.moe-ch { display: inline-block; min-width: .62em; text-align: center; color: #fff; margin: 0 1px 2px 0; border-radius: 2px; }
+.moe-input { width: 100%; box-sizing: border-box; font: 400 13px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 3px; padding: .3rem; }
+.stage.stage-shift { grid-template-columns: minmax(0, 1fr); } }
+p.tablecap { font-size: .92rem; color: var(--ink-2, var(--ink)); margin: 1.2rem 0 .3rem; }
+img.static-fig { display: block; width: 100%; max-width: 760px; margin: .4rem auto .2rem;
+  background: #fff; border-radius: 4px; padding: 6px; box-sizing: border-box; }
+</style>
+<script>
+/* a displayed equation wider than its column is scaled down to fit (to 55% at most), then scrolls */
+function fitEquations() {
+  document.querySelectorAll('mjx-container[display="true"]').forEach(m => {
+    m.style.fontSize = '';
+    const avail = m.clientWidth, need = m.scrollWidth;
+    if (need > avail + 1) m.style.fontSize = Math.max(0.55, avail / need) * 100 + '%';
+  });
+}
+window.addEventListener('load', () => {
+  const go = () => (window.MathJax && MathJax.startup && MathJax.startup.promise ? MathJax.startup.promise : Promise.resolve()).then(fitEquations);
+  setTimeout(go, 50);
+  let t = null; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fitEquations, 150); });
+});
+/* figures shown as the printed drawing get the frame, the number and a title, like the others */
+document.addEventListener('DOMContentLoaded', () => {
+  /* a recall note goes after the paragraph that uses the definition */
+  document.querySelectorAll('aside.recall').forEach(a => {
+    let p = a.nextElementSibling;
+    while (p && p.tagName === 'ASIDE') p = p.nextElementSibling;
+    if (p && p.tagName === 'P') p.after(a);
+  });
+  document.querySelectorAll('figure.panel img.static-fig').forEach(img => {
+    const fig = img.closest('figure'), lab = fig.querySelector('.figlab'), cap = fig.querySelector('figcaption');
+    let t = cap ? cap.cloneNode(true) : null;
+    if (t) { const l = t.querySelector('.figlab'); if (l) l.remove(); }
+    let title = t ? t.textContent.trim() : '';
+    const m = title.match(/^(.*?[a-z0-9)\]])\.\s/);
+    title = (m ? m[1] : title).replace(/\s+/g, ' ');
+    if (title.length > 90 || /\$|\\\(/.test(title)) title = '';
+    const bench = document.createElement('div'); bench.className = 'bench bench-static';
+    const head = document.createElement('div'); head.className = 'bench-head';
+    const eb = document.createElement('span'); eb.className = 'eyebrow'; eb.textContent = lab ? lab.textContent.replace(/\.\s*$/, '') : '';
+    head.append(eb);
+    if (title) { const h = document.createElement('h5'); h.className = 'bench-title'; h.textContent = title; head.append(h); }
+    const st = document.createElement('div'); st.className = 'stage-static';
+    img.replaceWith(bench); st.append(img); bench.append(head, st);
+  });
+});
+</script>
+<script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "displayMath": [["$$", "$$"], ["\\[", "\\]"]], "processEnvironments": true, "tags": "ams", "macros": {"xv": "\\mathbf{x}", "wv": "\\mathbf{w}", "Wm": "\\mathbf{W}", "uv": "\\mathbf{u}", "gv": "\\mathbf{g}", "Hm": "\\mathbf{H}", "Xm": "\\mathbf{X}", "Idm": "\\mathbf{I}", "ev": "\\mathbf{e}", "bphi": "\\boldsymbol{\\phi}", "data": "\\mathcal{D}", "sig": "\\sigma", "Loss": "\\mathcal{L}", "Lreg": "\\mathcal{L}_\\lambda", "pred": "\\hat{y}", "softmax": "\\mathrm{softmax}", "R": "\\mathbb{R}", "E": "\\mathbb{E}", "N": "\\mathcal{N}", "KL": "\\mathrm{KL}", "given": "\\,|\\,", "half": "\\tfrac{1}{2}", "Tr": "\\mathrm{Tr}", "dd": "\\mathrm{d}", "argmin": "\\mathop{\\mathrm{arg\\,min}}", "argmax": "\\mathop{\\mathrm{arg\\,max}}", "ind": ["\\mathbb{1}\\!\\left[#1\\right]", 1], "bv": "\\mathbf{b}", "av": "\\mathbf{a}", "zv": "\\mathbf{z}", "hv": "\\mathbf{h}", "dv": "\\boldsymbol{\\delta}", "relu": "\\mathrm{ReLU}", "diag": "\\mathrm{diag}", "Var": "\\mathrm{Var}", "Pm": "\\mathbf{P}", "qv": "\\mathbf{q}", "yv": "\\mathbf{y}", "Wl": ["\\mathbf{W}^{(#1)}", 1], "bl": ["\\mathbf{b}^{(#1)}", 1], "zl": ["\\mathbf{z}^{(#1)}", 1], "hl": ["\\mathbf{h}^{(#1)}", 1], "dl": ["\\boldsymbol{\\delta}^{(#1)}", 1], "coloneqq": "\\mathrel{:=}", "Am": "\\mathbf{A}", "Dm": "\\mathbf{D}", "Pg": "\\hat{\\mathbf{A}}", "Hg": ["\\mathbf{H}^{(#1)}", 1], "Gm": "\\mathbf{G}", "Fm": "\\mathbf{F}", "IoU": "\\mathrm{IoU}", "cv": "\\mathbf{c}", "fv": "\\mathbf{f}", "iv": "\\mathbf{i}", "ov": "\\mathbf{o}", "rv": "\\mathbf{r}", "Jm": "\\mathbf{J}", "Qm": "\\mathbf{Q}", "Bm": "\\mathbf{B}", "Cm": "\\mathbf{C}", "Lam": "\\boldsymbol{\\Lambda}", "Em": "\\mathbf{E}", "vv": "\\mathbf{v}", "sv": "\\mathbf{s}", "Um": "\\mathbf{U}", "PMI": "\\mathrm{PMI}", "kv": "\\mathbf{k}", "Km": "\\mathbf{K}", "Vm": "\\mathbf{V}", "Ym": "\\mathbf{Y}", "Sm": "\\mathbf{S}", "Mm": "\\mathbf{M}", "pv": "\\mathbf{p}", "LN": "\\mathrm{LN}", "FFN": "\\mathrm{FFN}", "GELU": "\\mathrm{GELU}", "Attn": "\\mathrm{Attn}", "RMS": "\\mathrm{RMSNorm}", "SiLU": "\\mathrm{SiLU}", "Rm": "\\mathbf{R}", "cvl": "\\mathbf{c}", "gvec": "\\mathbf{g}", "xlt": ["\\mathbf{x}_{<#1}", 1], "Mk": "\\mathbf{M}", "muv": "\\boldsymbol{\\mu}", "epsv": "\\boldsymbol{\\epsilon}", "Cmat": "\\mathbf{C}", "Mmat": "\\mathbf{M}", "ELBO": "\\mathrm{ELBO}", "sg": "\\mathrm{sg}", "tr": "\\mathrm{tr}", "JS": "\\mathrm{JS}", "pdata": "p_{\\mathrm{data}}", "pth": "p_\\theta"}, "packages": {"[+]": ["boldsymbol"]}}, "svg": {"fontCache": "global", "scale": 1.0}, "options": {"skipHtmlTags": ["script", "noscript", "style", "textarea", "pre", "code"]}, "startup": {"typeset": true}, "loader": {"load": ["[tex]/boldsymbol"]}};</script>
+<script id="MathJax-script" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
+
+</head>
+<body>
+
+<nav class="topbar">
+  <a class="tb-home" href="index.html">Deep Learning with Neural Networks</a><span class="tb-sep">&#9656;</span>
+  <span class="tb-ch"><b>Chapter 21</b> &nbsp;Inference and Serving</span>
+  <span class="tb-nav"><a href="ch20.html" title="Reinforcement Learning and Reasoning">&#8249;&nbsp;Previous</a><a href="ch22.html" title="Retrieval, Tools and Agents">Next&nbsp;&#8250;</a></span>
+</nav>
+<div class="page">
+<aside class="rail">
+  <p class="rail-title">Contents</p>
+  <ol>
+<li><a href="#sec-cost"><span class="n">1</span><span>The cost of generating a token</span></a></li>
+<li><a href="#sec-batching"><span class="n">2</span><span>Batching and the memory of the cache</span></a></li>
+<li><a href="#sec-spec"><span class="n">3</span><span>Speculative decoding</span></a></li>
+<li><a href="#sec-quant"><span class="n">4</span><span>Quantization</span></a></li>
+<li><a href="#sec-nondet"><span class="n">5</span><span>Exact and constrained outputs</span></a></li>
+<li><a href="#sec-pytorch"><span class="n">6</span><span>Implementation in PyTorch</span></a></li>
+  </ol>
+  <button class="themebtn" type="button">Invert</button>
+</aside>
+
+<main>
+  <header class="masthead">
+    <p class="eyebrow">Chapter 21 &nbsp;&#9656;&nbsp; Deep Learning with Neural Networks</p>
+    <div class="rule"></div>
+    <h1>Inference and Serving</h1>
+    <p class="by">Alejandro Lancho &middot; Pablo M. Olmos<em>Departamento de Teor&iacute;a de la Se&ntilde;al y Comunicaciones, Universidad Carlos III de Madrid</em></p>
+  </header>
+
+  <div class="howto">
+    <h2>About this chapter</h2>
+    <p>This chapter presents how a trained language model is run to answer requests, and the techniques that make this
+fast and cheap. Compared with training, the computation of one generated token is small, but it requires reading
+all the weights of the model and the key-value cache of the sequence from memory, so the speed of generation is set
+by the movement of data and not by arithmetic. We first measure this on one GPU with Qwen3-8B. We then present the
+techniques of serving systems: batching many requests, managing the memory of the cache with pages and reusing
+shared prefixes, speculative decoding, which produces several tokens per pass of the large model without changing
+its output distribution, and quantization of the weights, activations and cache to fewer bits. The chapter ends with
+two properties of the output, its dependence on the batch it was computed in and its restriction to a grammar, and
+with the implementation of speculative sampling in PyTorch.</p>
+  </div>
+
+  <details class="toc-mobile">
+    <summary>Contents</summary>
+    <ol><li><a href="#sec-cost"><span class="n">1</span><span>The cost of generating a token</span></a></li>
+<li><a href="#sec-batching"><span class="n">2</span><span>Batching and the memory of the cache</span></a></li>
+<li><a href="#sec-spec"><span class="n">3</span><span>Speculative decoding</span></a></li>
+<li><a href="#sec-quant"><span class="n">4</span><span>Quantization</span></a></li>
+<li><a href="#sec-nondet"><span class="n">5</span><span>Exact and constrained outputs</span></a></li>
+<li><a href="#sec-pytorch"><span class="n">6</span><span>Implementation in PyTorch</span></a></li></ol>
+  </details>
+
+  <article class="prose">
+<h2 id="sec-cost" class="sec-h"><span class="secnum">1</span>The cost of generating a token</h2>
+<p>This section describes the two phases of generation, prefill and decode, computes the time of each from the
+number of operations and the number of bytes read from memory, and checks the computation with measurements of
+Qwen3-8B on one GPU. The running example of the chapter is introduced at the end.</p>
+<h3 class="sub-h">Prefill and decode</h3>
+<aside class="recall"><b>Recall: Key–value cache</b>Each block stores the keys and values of all previous positions, so that a new token only
+computes its own query, key and value. It takes $2\,L\,h_{kv}\,d_h\,B$ bytes per token (Chapter 17).</aside><p>A request to a language model consists of a prompt and a number of tokens to generate. Generation has two phases.
+In the prefill, the model processes all the tokens of the prompt in one forward pass, writes their keys and values
+into the cache, and produces the distribution of the first new token. In the decode phase, the model processes one
+token at a time. Each step takes the last generated token, computes its query, key and value in every block, attends
+to the cache, and produces the distribution of the next token, from which a token is drawn as in Chapter 10. A
+request with a prompt of $2{,}000$ tokens and an answer of $500$ tokens costs one prefill pass and $500$ decode
+steps.</p>
+<p>The two phases do very different amounts of work per byte of memory they read. A matrix product of a weight matrix
+$\Wm \in \R^{d_{\mathrm{out}} \times d_{\mathrm{in}}}$ with $n$ input vectors performs $2\,n\,d_{\mathrm{out}}
+d_{\mathrm{in}}$ operations and reads the $d_{\mathrm{out}} d_{\mathrm{in}}$ weights once, two bytes each in BF16.
+Its arithmetic intensity, operations per byte read, is therefore close to $n$, the number of tokens processed
+together. In the prefill of $2{,}000$ tokens this is $2{,}000$. In a decode step of one sequence it is $1$.</p>
+<aside class="recall"><b>Recall: Roofline</b>An operation takes at least the larger of its operations divided by the peak speed of computation
+and its bytes divided by the memory bandwidth. Below the ridge point, operations per byte, it is limited by memory
+(Chapter 18).</aside><p>We measured the two limits on the GPU used in this chapter, an NVIDIA RTX 6000 Ada with $48$ GB of memory. A product
+of two BF16 matrices of size $8{,}192$ runs at 114 TFLOP/s, and reading a large array runs at 888
+GB/s. The ridge point is $114 \cdot 10^{12} / (888 \cdot 10^{9}) \approx 129$ operations per byte.
+Prefill, with an intensity in the thousands, is limited by computation. A decode step, with an intensity of $1$, is
+limited by memory, and its time is at least the time needed to read every weight once.</p>
+<h3 class="sub-h">The time of a decode step</h3>
+<p>For Qwen3-8B, the matrices read in each decode step (the projections of the $36$ blocks and the output layer) take
+15.1 GB in BF16. Reading them at 888 GB/s takes 17.1 ms, so a single sequence cannot be generated faster
+than about $1000/17.1 \approx 58$ tokens per second, whatever the speed of computation. The operations of the step,
+about $2$ per parameter or 15.1 GFLOP per token, would take $0.13$ ms at the peak speed of computation. The
+GPU spends more than $99$% of the step waiting for memory.</p>
+<p>We timed one decode step of Qwen3-8B with our own implementation of the model in PyTorch, which runs each step as a
+single CUDA graph, as serving systems do, to remove the overhead of launching kernels from Python. A step for one
+sequence takes 20.0 ms, 50 tokens per second, which corresponds to reading the weights at 758 GB/s,
+$85$% of the measured bandwidth (Figure <a class="xref" href="#fig-decode">1</a>a).</p>
+<p>Several sequences decoded together share the reading of the weights. A batch of $B$ sequences multiplies each weight
+matrix by $B$ vectors, so the bytes of the weights stay the same while the operations grow by $B$. With an empty
+cache, the step takes 23.9 ms for $64$ sequences and 26.6 ms for $128$, barely more than for
+one, and the throughput grows almost in proportion to $B$, to 4,806 tokens per second at $B = 128$
+(Figure <a class="xref" href="#fig-decode">1</a>b). At $B = 256$ the step takes 43.6 ms and runs at 89 TFLOP/s, so the
+computation has become the limit and the step time grows with $B$.</p>
+<p>The cache does not share in this way. Each sequence has its own keys and values, so the cache traffic of a step
+grows with both the number of sequences and their length. For Qwen3-8B the cache takes 147,456 bytes per token
+($36$ blocks, $8$ key–value heads of size $128$, keys and values, two bytes each). With $8$ sequences, the step
+takes 21.8 ms for contexts of $128$ tokens and 48.6 ms for contexts of $16{,}384$ tokens, when the cache of
+the batch holds 19.3 GB and its reading takes as long as the reading of the weights. With contexts of $512$
+tokens and $256$ sequences the step takes 68.5 ms instead of 43.6 ms. The dashed lines of
+Figure <a class="xref" href="#fig-decode">1</a>a give the time predicted by the roofline from the bytes and operations of each step. Up to
+$B = 64$ the measured times are $15$ to $40$% above them and have the same shape, the difference being the small
+operations that the bound ignores, such as normalizations and the softmax. With long caches and large batches the
+gap grows, because our attention, a plain matrix product over the whole cache, reads the cache less efficiently than
+the attention kernels of serving systems.</p>
+<div class="box box-key"><div class="box-head"><span class="box-icon">&#9660;</span><span class="box-title">Key result</span></div><div class="box-body"><p>A decode step of a batch of $B$ sequences with contexts of $t$ tokens reads all the weights once and the cache of
+every sequence. With $M_W$ the bytes of the weights, $m_{kv}$ the bytes of the cache per token, $N$ the number of
+parameters, and $\mathrm{BW}$ and $F$ the memory bandwidth and the peak operations per second, its time is
+approximately</p>
+<div class="eq">\begin{equation}
+  T_{\mathrm{tok}} \approx \max\Bigl(\frac{M_W + B\,t\,m_{kv}}{\mathrm{BW}},\; \frac{2\,B\,N}{F}\Bigr) .
+  \label{eq:step}
+\end{equation}</div>
+<p>For small batches and short contexts the first term dominates and is almost independent of $B$, so the throughput
+grows in proportion to the batch while each sequence advances at the same speed. Serving techniques either read
+fewer bytes per generated token or generate more tokens per reading of the weights.</p></div></div>
+<figure class="panel" id="fig-decode"><div class="panel-mount" data-widget="decode"></div><figcaption><span class="figlab">Figure 1.</span> Qwen3-8B in BF16 on one RTX 6000 Ada. (a) Time of one decode step against the number of sequences in the batch, measured with an empty cache and with 512 cached tokens per sequence, and the bound of Eq. (21.1) for the chosen context. (b) Tokens per second of the whole batch.</figcaption></figure>
+<p>Figure <a class="xref" href="#fig-decode">1</a>c shows the same effect within one sequence. A pass that processes $n$ new tokens of the same
+sequence at once reads the weights once, like a decode step with $n$ sequences. It takes 20.6 ms for one token,
+22.5 ms for nine and 26.5 ms for $64$. Processing a few more tokens per pass is almost free, which is
+what speculative decoding exploits (Section <a class="xref" href="#sec-spec">3</a>). The prefill is the other end of this curve. Long
+prompts are processed at about 5,715 tokens per second, at 94 TFLOP/s, so a prompt of $2{,}048$
+tokens takes 336 ms, the time of $17$ decode steps.</p>
+<h3 class="sub-h">Latency and throughput</h3>
+<p>Three measures describe a serving system. The time to first token is the delay between the arrival of a request and
+its first generated token, dominated by the prefill and by the wait in the queue. The time per output token is the
+interval between consecutive tokens of one request, the decode step. The throughput is the number of tokens
+generated per second by the whole system, which sets the cost per token. Equation \eqref{eq:step} shows the trade-off
+between them. A larger batch raises the throughput, at first at no cost for each request, and then at the price of a
+longer step for every sequence of the batch. Providers sell the same model at different prices for different speeds
+by choosing a different point of this trade-off.</p>
+<p>The running example of the chapter is Qwen3-8B (Yang and colleagues, 2025), a model with $8.2$ billion parameters,
+$36$ blocks and grouped-query attention, together with the smaller Qwen3-0.6B and Qwen3-1.7B of the same family,
+which share its tokenizer. All measurements were made on the GPU described above, with our implementation of the
+model, which gives the same outputs as the reference implementation of the transformers library up to a relative
+difference of $10^{-5}$ in float32, and with the serving system vLLM (Kwon and colleagues, 2023) for
+Section <a class="xref" href="#sec-batching">2</a>.</p>
+<h2 id="sec-batching" class="sec-h"><span class="secnum">2</span>Batching and the memory of the cache</h2>
+<p>This section presents how a serving system groups requests into batches, how it allocates the memory of the cache,
+and how it avoids recomputing the cache of prompts that start with the same text.</p>
+<h3 class="sub-h">Continuous batching</h3>
+<p>Requests arrive at different times and ask for answers of different lengths. A static batch starts a group of
+requests together and returns when the longest one is finished, so the slots of the requests that finished early sit
+idle and new requests wait. Continuous batching, or iteration-level scheduling (Yu and colleagues, 2022), forms the
+batch again at every decode step. A request that has finished leaves the batch, and a waiting request enters it after
+its prefill. The number of sequences in each step stays close to the largest number that fits in memory. Its authors
+measured $36.9$ times the throughput of a static system for GPT-3 with $175$ billion parameters at the same latency.</p>
+<p>We measured the effect of the number of sequences that vLLM decodes together, its parameter
+<code>max_num_seqs</code>, on Qwen3-8B, with $256$ new tokens per request (Figure <a class="xref" href="#fig-vllm">2</a>). With one sequence
+at a time the system generates 55 tokens per second, close to the bound of the previous section. With $16$
+sequences it generates 787, 14.4 times more, while each sequence still advances at 49
+tokens per second. With $256$ sequences the throughput reaches 4,197 tokens per second, 77 times
+the single-sequence value, and each sequence advances at only 16 tokens per second.</p>
+<figure class="panel" id="fig-vllm"><div class="panel-mount" data-widget="vllm"></div><figcaption><span class="figlab">Figure 2.</span> Qwen3-8B served by vLLM on one GPU, $256$ new tokens per request. (a) Output tokens per second of the
+system against the maximum number of sequences decoded together. Dotted: proportional growth from one sequence.
+(b) Tokens per second of each sequence.</figcaption></figure>
+<h3 class="sub-h">Paged memory for the cache</h3>
+<p>The number of sequences in a batch is limited by the memory of the cache. On our GPU, vLLM keeps $85$% of the
+$48$ GB for itself. After the $16.4$ GB of the weights and the memory needed for the computation of a step, about
+$26$ GB remain, and at 144 KiB per token this holds 176,400 tokens, the number that vLLM reports. These tokens
+are shared by all the sequences in the batch, for example $128$ sequences of $1{,}378$ tokens, or $16$ of
+$11{,}025$.</p>
+<p>Earlier systems reserved for each request a contiguous region of memory large enough for the longest answer it might
+produce, because the length of the answer is not known in advance. Most of this space is never used. Kwon and
+colleagues (2023) measured that only $20.4$ to $38.2$% of the memory of the cache held the keys and values of
+actual tokens in such systems. PagedAttention, the method of vLLM, divides the cache into blocks of a fixed number of
+tokens, typically $16$, and gives each sequence a table that maps its positions to blocks anywhere in memory, as the
+virtual memory of an operating system maps pages. A sequence receives a new block only when its last block is full,
+so at most one partly filled block per sequence is wasted. The attention kernel follows the table when it reads the
+keys and values. With the memory freed in this way, vLLM ran $2$ to $4$ times as many tokens per second as the
+systems it was compared with, at the same latency. Small blocks waste less memory and large blocks make the reading
+of the cache more efficient, and $16$ tokens is the usual compromise.</p>
+<p>Two further techniques organize the work around the cache. A long prefill in the same step as many decodes delays
+all of them, so chunked prefill cuts long prompts into pieces of a few hundred tokens and processes one piece per
+step together with the decodes (Agrawal and colleagues, 2024). Prefill and decode can also run on different GPUs,
+since one is limited by computation and the other by memory, with the cache of each prompt sent from the first
+group of GPUs to the second (Zhong and colleagues, 2024).</p>
+<h3 class="sub-h">Sharing the cache of common prefixes</h3>
+<p>Many requests start with the same text, such as the instructions of a system prompt, the description of the tools of
+an agent, or a long document asked about several times. The keys and values of these tokens are the same for every
+request, since each position attends only to earlier positions, so they can be computed once and kept. With paged
+memory this is simple. Blocks whose tokens are identical are found through a hash of their contents and the tokens
+before them, and the tables of several sequences can point to the same block.</p>
+<p>We sent $64$ requests to vLLM, each made of the same text of about $3{,}000$ tokens followed by a different question,
+with $32$ new tokens per answer. Without prefix caching the system took 32.3 s. With prefix caching it took
+2.27 s, 14 times less, because the prefill of the shared text ran once instead of $64$ times. Commercial
+interfaces pass this saving on. On Anthropic's interface, for example, reading a prompt from the cache costs $0.1$
+times the price of an input token, and writing it to the cache for five minutes costs $1.25$ times that price. Because
+a prefix only matches from the first token, the stable parts of a prompt should come first and the parts that change
+last.</p>
+<h2 id="sec-spec" class="sec-h"><span class="secnum">3</span>Speculative decoding</h2>
+<p>This section presents speculative decoding, in which a small model proposes several tokens and the large model
+checks them in one pass. It states the rule that accepts or rejects the proposals, proves that the generated text
+has exactly the distribution of the large model, derives the expected speed-up, and measures it on Qwen3-8B.</p>
+<h3 class="sub-h">Draft and verify</h3>
+<p>Figure <a class="xref" href="#fig-decode">1</a>c showed that a pass over a few tokens of one sequence costs almost the same as a pass over
+one token. A model cannot use this by itself, because each token depends on the previous one. Speculative decoding
+(Leviathan, Kalman and Matias, 2023, and Chen and colleagues, 2023) obtains the extra tokens from a second, much
+smaller model, the draft model, with the same tokenizer. Each round has two steps. The draft model generates $\gamma$
+tokens $d_1, \ldots, d_\gamma$ one after the other, which costs $\gamma$ small passes. The large model, the target,
+then processes the last accepted token and the $\gamma$ proposals in one pass, which gives its distributions
+$p_1, \ldots, p_{\gamma+1}$ for every position of the proposal and for the position after it. The proposals are
+checked from left to right, and the round ends at the first rejection.</p>
+<aside class="recall"><b>Recall: Sampling at temperature $T$</b>The next token is drawn from $\softmax(\mathbf{s}/T)$, with $\mathbf{s}$ the
+scores of the vocabulary. $T = 0$ means taking the most probable token (Chapter 10).</aside><p>With greedy decoding the check is simple. A proposal is accepted if it is the token that the target would have
+chosen, and at the first disagreement the target's own token replaces it. With sampling, the proposals were drawn
+from the draft distributions $q_j$, and the target distributions $p_j$ are different. Proposal $d_j$ is accepted with
+probability
+\begin{equation}
+  \min\Bigl(1, \frac{p_j(d_j)}{q_j(d_j)}\Bigr) .
+  \label{eq:accept}
+\end{equation}
+A token that the target finds at least as probable as the draft is always accepted. A token that the draft
+over-estimates is accepted only in proportion. If $d_j$ is rejected, a replacement is drawn from the residual
+distribution
+\begin{equation}
+  r_j(v) = \frac{\max\bigl(0,\, p_j(v) - q_j(v)\bigr)}{\sum_{u} \max\bigl(0,\, p_j(u) - q_j(u)\bigr)} ,
+  \label{eq:residual}
+\end{equation}
+which puts its mass on the tokens that the draft under-estimates, and the round ends. If all $\gamma$ proposals are
+accepted, one more token is drawn from $p_{\gamma+1}$, which the pass of the target computed anyway. Each round
+therefore produces between $1$ and $\gamma + 1$ tokens for one pass of the target.</p>
+<p>A small case shows the rule at work. Let the vocabulary have two tokens, $p = (0.6, 0.4)$ and $q = (0.9, 0.1)$. The
+draft proposes the first token with probability $0.9$, which is accepted with probability $0.6/0.9 = 2/3$. It
+proposes the second with probability $0.1$, which is always accepted. When the first token is rejected, the residual
+is $\max(0, p - q) = (0, 0.3)$, normalized to $(0, 1)$, so the second token is produced. The first token is therefore
+produced with probability $0.9 \cdot 2/3 = 0.6$ and the second with $0.1 + 0.9 \cdot 1/3 = 0.4$, which is $p$.</p>
+<details class="box box-deep"><summary><span class="box-icon">&#10050;</span><span class="box-title">Derivation</span><span class="box-hint">show the derivation</span></summary><div class="box-body"><p><em>Claim.</em> The token produced at each position has the distribution $p$ of the target, whatever the draft.</p>
+<p><em>Derivation.</em> Consider the first position, with target distribution $p$ and draft distribution $q$, and write
+$\beta = \sum_v \min(p(v), q(v))$. The token $v$ is produced in two ways. It is proposed and accepted, with
+probability $q(v) \min(1, p(v)/q(v)) = \min(q(v), p(v))$. Or some proposal is rejected, with total probability
+\begin{equation*}
+  \sum_u q(u)\Bigl(1 - \min\Bigl(1, \frac{p(u)}{q(u)}\Bigr)\Bigr) = \sum_u \bigl(q(u) - \min(p(u), q(u))\bigr)
+  = 1 - \beta ,
+\end{equation*}
+and then $v$ is drawn from the residual. Since $\sum_u \max(0, p(u) - q(u)) = \sum_u (p(u) - \min(p(u),q(u))) =
+1 - \beta$, this second way has probability $(1 - \beta) \cdot \max(0, p(v) - q(v))/(1 - \beta) = \max(0, p(v) -
+q(v))$. The total is $\min(q(v), p(v)) + \max(0, p(v) - q(v)) = p(v)$. If the first proposal is accepted, the next
+position is handled by the same rule with the distributions conditioned on the accepted token, so the argument
+applies again, and the extra token after $\gamma$ acceptances is drawn from $p_{\gamma+1}$ directly. By induction,
+every generated token has the target's conditional distribution given the tokens before it, and the text has
+exactly the distribution of the target. The draft only changes how many tokens each pass produces.</p></div></details>
+<p>The quantity $\beta$ of the derivation is the probability that a proposal is accepted at that position. It is close
+to $1$ when the two models agree. For our implementation we checked the rule on fixed distributions over six tokens
+with $\beta = 0.373$. Over 100,000 rounds with $\gamma = 3$, the first generated token followed $p$ up to a
+total variation distance of 0.0016, and a round produced 1.565 tokens on average, against 1.565 from the
+formula below.</p>
+<h3 class="sub-h">The expected speed-up</h3>
+<p>Write $\alpha$ for the average acceptance probability and assume, as Leviathan and colleagues do, that the
+acceptances in a round are independent. A round produces $k + 1$ tokens when the first $k$ proposals are accepted,
+so the expected number of tokens per pass of the target is
+\begin{equation}
+  \E[\text{tokens per round}] = 1 + \alpha + \alpha^2 + \cdots + \alpha^\gamma = \frac{1 - \alpha^{\gamma+1}}{1 - \alpha} .
+  \label{eq:tokens}
+\end{equation}
+It grows with $\gamma$ but saturates at $1/(1 - \alpha)$. With $\alpha = 0.8$ it is $1.8$ for $\gamma = 1$, $3.4$ for
+$\gamma = 4$ and at most $5$. A round costs $\gamma$ passes of the draft and one pass of the target over $\gamma + 1$
+tokens. With $c$ the time of a draft pass divided by the time of a target pass, and the target pass taking about the
+same time for $1$ and $\gamma + 1$ tokens, the speed-up over plain decoding is
+\begin{equation}
+  S \approx \frac{1 - \alpha^{\gamma+1}}{(1 - \alpha)(1 + \gamma c)} .
+  \label{eq:speedup}
+\end{equation}</p>
+<div class="box box-key"><div class="box-head"><span class="box-icon">&#9660;</span><span class="box-title">Key result</span></div><div class="box-body"><p>Speculative decoding generates the target's distribution exactly (Eqs. \eqref{eq:accept} and \eqref{eq:residual}).
+With acceptance rate $\alpha$, $\gamma$ proposals per round and a draft pass that costs a fraction $c$ of a target
+pass, it produces $(1 - \alpha^{\gamma+1})/(1 - \alpha)$ tokens per pass of the target and runs about
+$(1 - \alpha^{\gamma+1}) / ((1 - \alpha)(1 + \gamma c))$ times faster. A good draft agrees often with the target and
+costs little, and the best $\gamma$ balances the extra accepted tokens against the cost of drafting them.</p></div></div>
+<h3 class="sub-h">Measurements on Qwen3-8B</h3>
+<p>We used Qwen3-8B as the target and Qwen3-0.6B or Qwen3-1.7B as the draft, with $\gamma$ from $1$ to $8$, on
+60 prompts of three kinds: the first questions of the MT-Bench conversations (chat), problems of GSM8K
+(math) and functions to complete from HumanEval (code), with $256$ new tokens per answer. One pass of the target
+takes 20.6 ms for one token and 22.1 ms for four. One pass of the $0.6$B draft takes 4.06 ms, so $c =
+0.20$, and one pass of the $1.7$B draft 6.81 ms, $c = 0.33$. Plain decoding generates 48.0 tokens per
+second.</p>
+<p>Figure <a class="xref" href="#fig-spec">3</a>a shows the tokens produced per pass of the target with the $0.6$B draft and greedy decoding.
+The acceptance rate depends strongly on the text. It is 0.91 for code, where the continuation of a function is
+often determined by its first lines, 0.87 for the solutions of math problems, and 0.62 for free
+answers to chat questions, where many continuations are possible and the small model guesses the large one less
+often. The lines are Eq. \eqref{eq:tokens} with these rates and follow the measurements. For code, eight proposals
+give more than six tokens per pass of the target.</p>
+<figure class="panel" id="fig-spec"><div class="panel-mount" data-widget="spec"></div><figcaption><span class="figlab">Figure 3.</span> Speculative decoding with Qwen3-8B as the target and Qwen3-0.6B as the draft, greedy decoding, 256 new tokens for each of 60 prompts. (a) Tokens per pass of the target for each kind of prompt, and Eq. (21.4) for the chosen acceptance rate. (b) Speed-up over plain decoding, and Eq. (21.5) for the chosen acceptance rate and draft cost.</figcaption></figure>
+<p>Figure <a class="xref" href="#fig-spec">3</a>b gives the speed. With the $0.6$B draft the best choice over all prompts is $\gamma =
+3$, with 78.4 tokens per second, 1.64 times plain decoding. Equation \eqref{eq:tokens} with
+$\alpha = 0.77$ predicts 2.81 tokens per pass against 2.76 measured, and the time of the passes
+predicts a speed-up of 1.69. Larger $\gamma$ is slower, because the extra proposals are rejected more often than
+not and each costs a draft pass. The best speed-up depends on the text, 2.32 for code with $\gamma =
+6$, 2.05 for math and 1.35 for chat. The $1.7$B draft agrees more often with the target,
+$\alpha = 0.82$ against 0.77, but its passes cost $1.7$ times more, and its best speed is
+70.1 tokens per second. The draft should be as small as possible for the level of agreement it reaches.</p>
+<p>With sampling at temperature $1$ the acceptance rates are almost the same, and the output distribution does not
+change. We compared the negative log-likelihood per token of the generated texts under the target, averaged per
+prompt. It was 0.246 nats for plain decoding (with a standard error of 0.033 across prompts) and between
+0.225 and 0.244 for the twelve speculative runs, within the variation expected from sampling. With
+greedy decoding the result is less simple than the theory says. Depending on the run, only 26 to 29 of the $60$ greedy answers
+were identical with and without the draft. In the others, at a position where the two most probable tokens are almost tied, the
+target pass over $\gamma + 1$ tokens and the pass over one token rounded their BF16 computations differently and
+chose different tokens, after which the answers continued differently. Section <a class="xref" href="#sec-nondet">5</a> returns to this
+effect.</p>
+<p>Published results agree with these numbers. Leviathan and colleagues obtained speed-ups of $2$ to $3$ for T5-XXL,
+and Chen and colleagues $2$ to $2.5$ for Chinchilla with $70$ billion parameters. The drafts used today are often not
+separate models. Multi-token prediction modules, trained together with the model, propose the next tokens from its
+own hidden states (Chapter 17), and EAGLE-3 (Li and colleagues, 2025) trains a small head on the hidden states of the
+target, reaching speed-ups of up to $6.5$. Drafts can also be trained by distillation from the target to raise
+$\alpha$ (Zhou and colleagues, 2024, DistillSpec), or taken from text that the answer is likely to copy, such as the prompt
+itself when a document is being edited.</p>
+<p>The gain is largest for a single sequence. In a large batch the decode step is no longer limited by memory, and
+verifying $\gamma + 1$ tokens per sequence multiplies the computation, so the extra tokens are no longer free. The
+authors of EAGLE-3 report a throughput gain of $1.38$ at a batch of $64$ sequences, against much larger speed-ups for
+one sequence. Serving systems therefore adapt $\gamma$ to the load, or switch speculation off when the batch is
+large.</p>
+<h2 id="sec-quant" class="sec-h"><span class="secnum">4</span>Quantization</h2>
+<p>This section presents the storage of weights, activations and keys and values with fewer bits. It shows how a
+number is rounded to a grid of a few levels, why the choice of the grid matters more than the number of bits, why
+the activations of large models are harder to quantize than their weights, and how much quality each choice costs on
+Qwen3.</p>
+<h3 class="sub-h">Fewer bytes per weight</h3>
+<p>By Eq. \eqref{eq:step}, the time of a decode step at small batch is proportional to the bytes of the weights. Stored
+with $8$ bits per weight instead of $16$, the $8.2$ billion weights of Qwen3-8B take $8.2$ GB instead of $16.4$ GB,
+and with $4$ bits in groups of $128$ about $4.2$ GB. Every halving of the bytes nearly halves the time of a step for one sequence, and
+frees memory for the cache and thus for larger batches. Quantization replaces each number by one of a small set of
+values, so the question is how much the model loses.</p>
+<p>The formats in use are of two kinds. Integer formats store $b$ bits per value, from which the value is recovered
+with a scale that several values share. Floating-point formats with few bits keep an exponent. FP8 exists in two
+variants, E4M3, with $4$ bits of exponent and $3$ of mantissa and values up to $448$, and E5M2. Recent GPUs multiply
+matrices in FP8 at twice the speed of BF16, and the newest ones in $4$-bit formats with shared scales. MXFP4 stores
+blocks of $32$ values in $4$ bits each with one shared power of two, $4.25$ bits per value, and NVFP4 uses blocks of
+$16$ with an FP8 scale.</p>
+<h3 class="sub-h">Rounding to a grid</h3>
+<p>Take four weights, $\wv = (0.10, 0.35, 0.80, 1.30)$, to be stored with $4$ bits. Symmetric quantization, or absmax,
+uses the integer levels $-7, \ldots, 7$ and the scale $s = \max_i |w_i| / 7$, here $1.30/7 = 0.186$. Each weight is
+stored as $q_i = \mathrm{round}(w_i / s)$, here $(1, 2, 4, 7)$, and recovered as $\hat w_i = s\, q_i$, here $(0.19,
+0.37, 0.74, 1.30)$. The largest error is $0.09$. All the weights are positive, so the eight negative levels are never
+used. Quantization with a zero point uses the levels $0, \ldots, 15$ to cover exactly the interval from the smallest
+to the largest weight, with $s = (1.30 - 0.10)/15 = 0.08$ and an integer offset $z = \mathrm{round}(-0.10/s) = -1$.
+The weights are stored as $q_i = \mathrm{round}(w_i / s) + z = (0, 3, 9, 15)$ and recovered as $\hat w_i = s\,(q_i -
+z) = (0.08, 0.32, 0.80, 1.28)$, with a largest error of $0.03$.</p>
+<p>The example shows what decides the error. The step of the grid is set by the range of the values that share a scale,
+and a single large value makes the step large for all of them. Quantization therefore uses small groups. A scale per
+tensor is shared by a whole weight matrix, a scale per channel by one row (the weights of one output), and a scale per
+group by a block of $128$ consecutive weights of a row. Each scale costs $16$ bits, so groups of $128$ add $0.125$
+bits per weight.</p>
+<p><p class="tablecap" id="tab-quant"><span class="figlab">Table 1.</span> Perplexity on the test set of WikiText-2 (windows of $2{,}048$ tokens) of Qwen3-8B and Qwen3-0.6B with
+quantized weights, activations or key-value cache. Weights are rounded to the nearest level, or quantized with GPTQ.
+Lower is better. The activations and the cache are quantized dynamically, with the scale computed from the values of
+each input.</p></p>
+<div class="tablewrap"><table class="numtab"><thead><tr><th></th><th>perplexity</th></tr></thead><tbody><tr><td>weights</td><td>Qwen3-8B</td><td>Qwen3-0.6B</td></tr><tr><td>BF16 (16 bits)</td><td>9.73</td><td>20.97</td></tr><tr><td>8 bits, per tensor</td><td>10.79</td><td>21.79</td></tr><tr><td>8 bits, per channel</td><td>9.71</td><td>21.06</td></tr><tr><td>4 bits, per tensor</td><td>$2.7 \times 10^{7}$</td><td>$6.8 \times 10^{8}$</td></tr><tr><td>4 bits, per channel</td><td>12.99</td><td>48.21</td></tr><tr><td>4 bits, groups of 128, absmax</td><td>10.39</td><td>29.75</td></tr><tr><td>4 bits, groups of 128, zero point</td><td>10.14</td><td>25.68</td></tr><tr><td>4 bits, groups of 128, GPTQ</td><td>10.01</td><td>24.20</td></tr><tr><td>3 bits, groups of 128, zero point</td><td>13.48</td><td>103.05</td></tr><tr><td>3 bits, groups of 128, GPTQ</td><td>10.90</td><td>42.60</td></tr><tr><td>weights 8 bits per channel, and</td><td></td><td></td></tr><tr><td>activations 8 bits, per tensor</td><td>20.12</td><td>36.24</td></tr><tr><td>per tensor, with SmoothQuant</td><td>11.43</td><td>25.69</td></tr><tr><td>activations 8 bits, per token</td><td>9.66</td><td>21.37</td></tr><tr><td>BF16 weights, and</td><td></td><td></td></tr><tr><td>key-value cache 8 bits, per token</td><td>9.70</td><td>21.34</td></tr><tr><td>key-value cache 4 bits, per token</td><td>137.44</td><td>$4.8 \times 10^{4}$</td></tr><tr><td>4 bits, keys per channel</td><td>9.88</td><td>22.21</td></tr></tbody></table></div>
+<p>Table <a class="xref" href="#tab-quant">1</a> gives the perplexity of Qwen3 on WikiText-2 for each choice. With $8$ bits and a scale per
+channel the model is unchanged (9.71 against 9.73 in BF16), while a single scale per
+tensor already costs $11$%. With $4$ bits and one scale per tensor the model is destroyed, with a perplexity in the
+millions. A scale per channel gives 12.99, and groups of $128$ give 10.39
+with absmax and 10.14 with a zero point. The small model is more fragile. With $4$ bits in
+groups of $128$ and a zero point, the perplexity of Qwen3-0.6B rises from 20.97 to
+25.68, $22$% more, against $4$% for Qwen3-8B, as the literature finds for small models.</p>
+<div class="box box-pitfall"><div class="box-head"><span class="box-icon">&#10007;</span><span class="box-title">Caution</span></div><div class="box-body"><p>A quantized model that seems to work with one input can be badly broken. Rounding with one scale for a whole matrix,
+or for a whole activation tensor, lets the few largest values set the step of the grid, and with $4$ bits every
+ordinary weight becomes $0$ or one of the smallest levels. Always measure the perplexity or the accuracy of the
+quantized model on held-out data, and use scales per channel or per group.</p></div></div>
+<h3 class="sub-h">Compensating the rounding error: GPTQ</h3>
+<p>Rounding each weight to its nearest level ignores how the weights work together. What matters is the output of the
+layer, $\Wm\xv$, over the inputs $\xv$ that the layer actually receives. GPTQ (Frantar and colleagues, 2023)
+quantizes the columns of $\Wm$ one at a time and, after each column, corrects the columns not yet quantized so that
+the error of the output, $\|(\Wm - \hat\Wm)\mathbf{X}\|^2$ over a sample $\mathbf{X}$ of inputs, stays as small as
+possible. The correction uses the inverse of $\mathbf{X}\mathbf{X}^\top$, so it needs only a few hundred input
+sequences, and a model of $175$ billion parameters is quantized in about four GPU hours. We applied GPTQ with $128$
+windows of WikiText-2 training text. With $4$ bits it lowers the perplexity of Qwen3-8B from
+10.14 to 10.01. With $3$ bits the gain is large, from
+13.48 to 10.90, and for Qwen3-0.6B from
+103.05 to 42.60. AWQ (Lin and colleagues, 2024) follows a
+different route. It finds the input channels with the largest activations and scales their weights up before
+rounding, so that the most important weights lose less precision.</p>
+<h3 class="sub-h">Activations and their outliers</h3>
+<p>Weight-only quantization speeds up the decode steps, which are limited by memory, but the products are still computed
+in BF16. Prefill and large batches are limited by computation, and to use the faster 8-bit units of the GPU the inputs
+of each product, the activations, must also be quantized. This is harder. Dettmers and colleagues (2022) found that
+in transformers with more than about $6.7$ billion parameters, a few dimensions of the activations, about $0.1$% of
+them, take values up to $20$ times larger than the others, in the same dimensions for most tokens and layers. One scale
+for the whole tensor is then set by these dimensions.</p>
+<p>Figure <a class="xref" href="#fig-outliers">4</a> shows the activations at the inputs of the linear layers of Qwen3-8B. At the input of the
+down projection of block 6, the largest value of one channel is 6,240, while the median channel reaches
+2.3. At the input of the attention projections, the same channel, number 3828, has the largest values in
+10 of the $36$ blocks. Quantizing the activations to $8$ bits with one scale per tensor doubles the perplexity,
+from 9.71 to 20.12 (with weights in $8$ bits per channel in both cases). One scale
+per token gives 9.66, but a scale per token must be computed at every step.</p>
+<figure class="panel" id="fig-outliers"><div class="panel-mount" data-widget="outliers"></div><figcaption><span class="figlab">Figure 4.</span> Largest absolute value of the input of two linear layers in each block of Qwen3-8B, for the channel with
+the largest values and for the median channel, over $16$ windows of $2{,}048$ tokens of WikiText-2.</figcaption></figure>
+<p>SmoothQuant (Xiao and colleagues, 2023) moves the difficulty from the activations to the weights, which are easy to
+quantize per channel. Each input channel $j$ of a linear layer is divided by a factor $s_j$ and the corresponding
+column of the weight matrix is multiplied by it, which leaves the product unchanged,
+\begin{equation}
+  \Wm\xv = (\Wm\,\mathrm{diag}(\mathbf{s}))\,(\mathrm{diag}(\mathbf{s})^{-1}\xv) , \qquad
+  s_j = \frac{\max |x_j|^{\alpha}}{\max |W_{\cdot j}|^{1-\alpha}} ,
+  \label{eq:smooth}
+\end{equation}
+with the maxima measured on a few calibration inputs and $\alpha = 0.5$. A channel with large activations is divided
+by a large factor, so the activations become flatter and the weights a little less flat. With this transformation and
+one scale per tensor, the perplexity of Qwen3-8B falls from 20.12 to
+11.43. In vLLM, which converts the weights and the activations of Qwen3-8B to FP8 when it loads the
+model, the throughput with $64$ sequences rose from 2,513 to 3,860 tokens per second,
+1.54 times, and the cache had room for 217,920 tokens instead of 176,400, because the weights took half the memory.</p>
+<h3 class="sub-h">Quantizing the cache</h3>
+<p>The cache of long contexts and large batches can be larger than the weights, and it can be quantized as well. With
+$8$ bits and one scale per token and head, the perplexity of Qwen3-8B does not change (9.70). With $4$ bits
+it rises to 137.44. The keys, like the activations, have a few channels with large values, the same for every
+token, so a scale per token is dominated by them. KIVI (Liu and colleagues, 2024) quantizes the keys with one scale per
+channel, over the tokens, and the values with one scale per token. With this choice and $4$ bits the perplexity is
+9.88. KIVI reaches $2$ bits in this way with little loss.</p>
+<p>Some models are now trained or released directly in few bits. gpt-oss (OpenAI, 2025) stores the weights of its
+mixture-of-experts layers, more than $90$% of its parameters, in MXFP4, so that the model with $120$ billion
+parameters fits on one GPU with $80$ GB of memory. When quantization is part of training, the model learns weights
+that survive the rounding, and the losses of Table <a class="xref" href="#tab-quant">1</a> become smaller.</p>
+<h2 id="sec-nondet" class="sec-h"><span class="secnum">5</span>Exact and constrained outputs</h2>
+<p>This section presents two properties of generated text that depend on the serving system and not on the model. The
+same request can give different answers in different batches, and the output can be forced to follow a grammar.</p>
+<h3 class="sub-h">The answer depends on the batch</h3>
+<p>Floating-point addition is not associative. In BF16, $(1 + 2^{-8}) + 2^{-8}$ rounds to $1$ while $1 + (2^{-8} +
+2^{-8}) = 1 + 2^{-7}$ is exact, so the result of a sum depends on the order of its terms. The kernels that multiply
+matrices and compute attention choose how to split and order their sums according to the shapes of their inputs, and
+the number of rows of an input is the number of sequences in the batch. A serving system batches each request with
+whatever other requests arrive at the same time, so the same request is computed with different orders of summation
+at different times.</p>
+<p>We ran the same greedy request, $256$ new tokens of Qwen3-8B, in batches of $1$ to $128$ identical copies, for
+4 prompts. Within each batch all copies gave the same answer, and two runs with one copy gave identical
+answers. Across batch sizes, the logits of the first step differed by up to 1.50 in absolute value. For
+2 of the 4 prompts this changed the answer. At some position the two most probable tokens were
+almost tied, a batch size changed which one was larger, and the texts continued differently, from token
+18 or later. One prompt produced 10 different answers over the 12 configurations.
+The same effect caused the differences between greedy decoding with and without a draft in Section <a class="xref" href="#sec-spec">3</a>.</p>
+<p>He (2025), at Thinking Machines Lab, measured the effect on a serving system. They sent the same prompt $1{,}000$ times at
+temperature $0$ to Qwen3-235B and obtained $80$ different completions, identical for the first $102$ tokens. The
+cause is the dependence on the batch and not, as often assumed, the order of concurrent additions on the GPU. They
+wrote kernels whose order of summation does not depend on the batch size. With them all $1{,}000$ completions were
+identical, at the cost of a slower system, $42$ s instead of $26$ s for their benchmark. Exact reproducibility matters
+for testing and debugging, and for reinforcement learning (Chapter 20), where the probabilities computed by the
+system that samples the answers must agree with those of the system that trains on them.</p>
+<h3 class="sub-h">Constrained decoding</h3>
+<p>Programs that call a model often need an output in a fixed format, such as JSON that follows a schema, or a call to a
+tool with typed arguments. Constrained decoding guarantees the format. A grammar, for example a regular expression or a
+context-free grammar derived from a JSON schema, defines which continuations are valid. At each step, the tokens whose
+text would break the grammar receive a score of $-\infty$ before the softmax, so they have probability $0$, and the
+token is drawn among the others. The output is then valid by construction.</p>
+<p>Two points make this less simple than it looks. Tokens are pieces of text that do not follow the units of the grammar,
+for example a single token may close a string and open the next key, so the system must find, for each state of the
+grammar, the set of tokens whose text is valid. Libraries such as XGrammar (Dong and colleagues, 2024) precompute most
+of these sets so that the mask costs little at each step. The mask also changes the distribution. It renormalizes the
+probabilities over the valid tokens at each step, which is not the same as conditioning the whole answer on being
+valid, and a model forced into a format it was not expecting can produce valid but poor answers. Models trained to
+produce the format, and a format whose first tokens are what the model expects, reduce this effect.</p>
+<h2 id="sec-pytorch" class="sec-h"><span class="secnum">6</span>Implementation in PyTorch</h2>
+<p>This section gives one round of speculative sampling, Eqs. \eqref{eq:accept} and \eqref{eq:residual}, and the
+quantization of a weight matrix in groups. The models are functions that map a sequence of token ids to the logits
+of every position.</p>
+<div class="box box-code"><div class="box-head"><span class="box-icon">&#10148;</span><span class="box-title">Speculative sampling: one round</span></div><div class="box-body"><pre class="codeblock">import torch
+
+def spec_round(target, draft, x, gamma, T=1.0):
+    &quot;&quot;&quot;x: 1-D tensor of token ids. Returns the new tokens of one round.&quot;&quot;&quot;
+    probs = lambda logits: torch.softmax(logits / T, -1)
+    d, q = [], []
+    for _ in range(gamma):                          # gamma small passes of the draft
+        qj = probs(draft(torch.cat([x, torch.tensor(d, dtype=x.dtype)]))[-1])
+        d.append(torch.multinomial(qj, 1).item())
+        q.append(qj)
+    p = probs(target(torch.cat([x, torch.tensor(d, dtype=x.dtype)]))[-gamma - 1:])  # one pass
+    for j in range(gamma):
+        if torch.rand(()) &lt; p[j, d[j]] / q[j][d[j]]:   # accept, Eq. (accept)
+            continue
+        r = (p[j] - q[j]).clamp(min=0)                # residual, Eq. (residual)
+        return d[:j] + [torch.multinomial(r / r.sum(), 1).item()]
+    return d + [torch.multinomial(p[gamma], 1).item()]  # all accepted: one extra token</pre></div></div>
+<p>A real implementation keeps the caches of both models, removes from them the entries of rejected proposals, and
+runs each pass as a CUDA graph. The quantization of a weight matrix in groups with a zero point follows
+Section <a class="xref" href="#sec-quant">4</a>.</p>
+<div class="box box-code"><div class="box-head"><span class="box-icon">&#10148;</span><span class="box-title">Quantization in groups with a zero point</span></div><div class="box-body"><pre class="codeblock">def quantize(W, bits=4, group=128):                 # W: (out, in), in divisible by group
+    X = W.reshape(-1, group)                        # one row per group
+    lo, hi = X.amin(1, keepdim=True), X.amax(1, keepdim=True)
+    s = (hi - lo).clamp(min=1e-8) / (2 ** bits - 1) # scale
+    z = torch.round(-lo / s)                        # zero point
+    q = (torch.round(X / s) + z).clamp(0, 2 ** bits - 1)   # stored integers
+    return ((q - z) * s).reshape(W.shape)           # the weights the model will use</pre></div></div>
+  </article>
+
+  <div class="endnote" id="endnote">
+    <p><a href="ch20.html">&#8249; Chapter 20: Reinforcement Learning and Reasoning</a> &nbsp;&middot;&nbsp; <a href="index.html">Course index</a> &nbsp;&middot;&nbsp; <a href="ch22.html">Chapter 22: Retrieval, Tools and Agents &#8250;</a></p>
+  </div>
+</main>
+</div>
+<script>
+const DATA = {"roof": {"bw": 887683406959.4921, "peak": 114343414564191.95, "wbytes": 15136194560, "kv": 147456, "flops": 15136194560, "B": [1, 2, 4, 8, 16, 32, 64, 128, 256], "dec": {"0": [19.958784103393555, 20.998144149780273, 21.235679626464847, 21.44940757751465, 21.82639980316162, 22.252544403076172, 23.879152297973633, 26.635775566101078, 43.61369514465333], "512": [20.663215637207028, 21.7225923538208, 21.992448806762695, 22.541759490966797, 23.722352027893066, 25.804255485534668, 30.740416526794434, 40.42585563659667, 68.49331283569336]}, "ctx": {"128": 21.81939125061035, "512": 22.55399990081787, "2048": 25.38740825653076, "8192": 35.48262405395508, "16384": 48.60927963256836}}, "spec": {"gam": [1, 2, 3, 4, 6, 8], "ar": 47.953274069224896, "pass_t": 20.6310396194458, "pass_d06": 4.055408000946045, "pass_d17": 6.809967994689941, "dom": {"chat": {"tpp": [1.621082621082621, 2.0030287733467946, 2.2230176211453743, 2.3622001170275015, 2.49969040247678, 2.5738125802310656], "alpha": 0.619775856156506, "tps": [60.854279641653555, 65.03162237447394, 63.50767057805363, 60.27162080427908, 52.55888594383286, 45.95803207423648], "ar": 48.05491277336661}, "math": {"tpp": [1.855114822546973, 2.615162037037037, 3.2625454545454544, 3.8309137489325362, 4.70230607966457, 5.341260404280618], "alpha": 0.8718861833332907, "tps": [69.4570256371461, 84.43774532792312, 92.53093155108365, 97.14767941594374, 98.4576510194044, 95.06100613757648], "ar": 47.91534887033026}, "code": {"tpp": [1.9063893016344726, 2.7046413502109705, 3.5027322404371586, 4.148867313915858, 5.319502074688796, 6.253658536585366], "alpha": 0.9135601796448639, "tps": [71.19811165531848, 86.88602128286712, 99.05504006394156, 104.69989719151992, 110.76664784244615, 110.66531824145807], "ar": 47.77736395558838}, "all": {"tpp": [1.7572850678733032, 2.335405211570643, 2.7565364070846217, 3.074631545939166, 3.4893238434163703, 3.7572964669738864], "alpha": 0.7673348554528053, "tps": [65.85087809811141, 75.5587327001351, 78.44595595192872, 78.18869958809978, 73.20130275538142, 66.97156045481832], "ar": 47.953274069224896}}, "d17": [61.7497182476114, 68.45216189284261, 70.05837409822828, 69.07963668438337, 64.36430444467506, 58.63859484193044]}, "vllm": {"seqs": [1, 4, 16, 64, 256], "tp": [54.80333618870401, 207.6626353254628, 786.9351063607727, 2506.9750298223057, 4197.1034257513065]}, "outliers": {"d": {"max": [9.75, 17.75, 22.875, 25.5, 23.625, 25.625, 6240.0, 21.0, 18.875, 22.625, 31.75, 36.75, 67.0, 24.125, 91.0, 40.5, 4640.0, 40.0, 67.0, 21.5, 23.75, 37.5, 42.0, 59.75, 92.5, 110.0, 122.0, 123.0, 122.5, 183.0, 228.0, 225.0, 260.0, 340.0, 796.0, 2064.0], "median": [0.498046875, 0.004302978515625, 0.007537841796875, 0.330078125, 0.796875, 1.8515625, 2.3125, 2.421875, 2.171875, 1.8984375, 1.796875, 1.875, 1.890625, 1.9375, 1.84375, 1.875, 1.7578125, 1.8203125, 1.9765625, 2.28125, 2.640625, 3.140625, 3.859375, 5.15625, 5.9375, 6.8125, 7.75, 9.0, 10.8125, 12.8125, 14.875, 16.625, 19.0, 21.75, 25.375, 26.75]}, "qkv": {"max": [0.376953125, 1.2890625, 1.46875, 3.65625, 2.6875, 4.0625, 8.5625, 9.6875, 10.0, 10.875, 17.75, 10.4375, 11.5, 10.0625, 14.5625, 14.6875, 17.0, 17.25, 21.75, 26.625, 27.125, 34.5, 45.5, 39.75, 58.0, 49.0, 60.75, 72.5, 77.0, 102.0, 113.0, 134.0, 145.0, 216.0, 202.0, 145.0], "median": [0.04345703125, 0.06689453125, 0.1064453125, 0.125, 0.1953125, 0.19140625, 0.259765625, 0.36328125, 0.5078125, 0.490234375, 0.74609375, 0.50390625, 0.52734375, 0.455078125, 0.6328125, 0.61328125, 0.83984375, 0.79296875, 0.82421875, 1.125, 1.0234375, 1.203125, 1.765625, 1.734375, 2.171875, 2.1875, 2.890625, 3.140625, 3.015625, 4.125, 5.4375, 5.84375, 7.0625, 7.96875, 10.0, 9.375]}}};
+</script>
+<script>
+
+/* ==========================================================================
+   Shared framework: plotting, the bench, the store, and mounting
+   Everything here mirrors the derivations in the text: the same average loss,
+   the same gradient (p - y)x, the same Hessian X'SX/N. The dataset is the one
+   the printed figures use, embedded verbatim, so every number on the page
+   agrees with the numbers in the notes.
+   ========================================================================== */
+'use strict';
+
+/* ==========================================================================
+   Plot — a small canvas layer. Colors are read from the CSS custom
+   properties at draw time, so both themes are drawn from one code path.
+   ========================================================================== */
+class Plot {
+  constructor(canvas, { xlim = [-1, 1], ylim = [-1, 1], pad = [40, 12, 34, 14], equal = false } = {}) {
+    this.cv = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.xlim = xlim.slice();
+    this.ylim = ylim.slice();
+    this.base = { xlim: xlim.slice(), ylim: ylim.slice() };
+    this.equal = equal;                   // one unit of x = one unit of y on screen
+    this.pad = pad;                       // left, right, bottom, top
+    this.resize();
+  }
+  setLimits(xlim, ylim) {
+    this.base = { xlim: xlim.slice(), ylim: ylim.slice() };
+    this.applyLimits();
+  }
+  applyLimits() {
+    this.xlim = this.base.xlim.slice();
+    this.ylim = this.base.ylim.slice();
+    if (!this.equal) return;
+    const B = this.box;
+    const s = Math.min(B.w / (this.xlim[1] - this.xlim[0]), B.h / (this.ylim[1] - this.ylim[0]));
+    const cx = (this.xlim[0] + this.xlim[1]) / 2, cy = (this.ylim[0] + this.ylim[1]) / 2;
+    this.xlim = [cx - B.w / (2 * s), cx + B.w / (2 * s)];
+    this.ylim = [cy - B.h / (2 * s), cy + B.h / (2 * s)];
+  }
+  static css(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+  resize() {
+    const r = this.cv.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.w = Math.max(r.width, 10);
+    this.h = Math.max(r.height, 10);
+    this.cv.width = Math.round(this.w * dpr);
+    this.cv.height = Math.round(this.h * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (this.base) this.applyLimits();
+  }
+  get box() {
+    const [l, r, b, t] = this.pad;
+    return { x0: l, x1: this.w - r, y0: this.h - b, y1: t, w: this.w - l - r, h: this.h - b - t };
+  }
+  X(v) { const B = this.box; return B.x0 + (v - this.xlim[0]) / (this.xlim[1] - this.xlim[0]) * B.w; }
+  Y(v) { const B = this.box; return B.y0 - (v - this.ylim[0]) / (this.ylim[1] - this.ylim[0]) * B.h; }
+  invX(px) { const B = this.box; return this.xlim[0] + (px - B.x0) / B.w * (this.xlim[1] - this.xlim[0]); }
+  invY(py) { const B = this.box; return this.ylim[0] + (B.y0 - py) / B.h * (this.ylim[1] - this.ylim[0]); }
+  clear() {
+    this.ctx.clearRect(0, 0, this.w, this.h);
+  }
+  clip(fn) {
+    const B = this.box, c = this.ctx;
+    c.save(); c.beginPath(); c.rect(B.x0, B.y1, B.w, B.h); c.clip(); fn(); c.restore();
+  }
+  frame({ xlabel = '', ylabel = '', xticks = null, yticks = null, grid = false,
+          xfmt = null, yfmt = null } = {}) {
+    const c = this.ctx, B = this.box;
+    const rule = Plot.css('--rule'), muted = Plot.css('--muted');
+    c.save();
+    c.font = '11px "Carlito", "IBM Plex Sans", system-ui, sans-serif';
+    c.strokeStyle = rule; c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(B.x0, B.y1); c.lineTo(B.x0, B.y0); c.lineTo(B.x1, B.y0);
+    c.stroke();
+    const tx = xticks || Plot.ticks(this.xlim), ty = yticks || Plot.ticks(this.ylim);
+    c.fillStyle = muted; c.textAlign = 'center'; c.textBaseline = 'top';
+    for (const t of tx) {
+      const x = this.X(t);
+      if (x < B.x0 - 1 || x > B.x1 + 1) continue;
+      if (grid) { c.strokeStyle = Plot.css('--grid-faint'); c.beginPath(); c.moveTo(x, B.y0); c.lineTo(x, B.y1); c.stroke(); }
+      c.strokeStyle = rule; c.beginPath(); c.moveTo(x, B.y0); c.lineTo(x, B.y0 + 4); c.stroke();
+      c.fillText(xfmt ? xfmt(t) : Plot.fmt(t), x, B.y0 + 7);
+    }
+    c.textAlign = 'right'; c.textBaseline = 'middle';
+    for (const t of ty) {
+      const y = this.Y(t);
+      if (y > B.y0 + 1 || y < B.y1 - 1) continue;
+      if (grid) { c.strokeStyle = Plot.css('--grid-faint'); c.beginPath(); c.moveTo(B.x0, y); c.lineTo(B.x1, y); c.stroke(); }
+      c.strokeStyle = rule; c.beginPath(); c.moveTo(B.x0 - 4, y); c.lineTo(B.x0, y); c.stroke();
+      c.fillText(yfmt ? yfmt(t) : Plot.fmt(t), B.x0 - 7, y);
+    }
+    c.fillStyle = muted;
+    if (xlabel) { c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(xlabel, (B.x0 + B.x1) / 2, this.h - 1); }
+    if (ylabel) {
+      c.save(); c.translate(10, (B.y0 + B.y1) / 2); c.rotate(-Math.PI / 2);
+      c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(ylabel, 0, 0); c.restore();
+    }
+    c.restore();
+  }
+  /* A legend inside the axes. items: {label, color, kind} where kind is
+     'dot' (filled marker), 'ring' (hollow marker), 'line', 'dash' or 'band'.
+     Every figure that draws more than one thing should carry one. */
+  legend(items, { corner = 'tr', size = 10.5, pad = 7 } = {}) {
+    if (!items || !items.length) return;
+    const c = this.ctx, B = this.box;
+    c.save();
+    c.font = `400 ${size}px "Carlito", "IBM Plex Sans", system-ui, sans-serif`;
+    const sw = 15, gap = 5, lh = size + 5.5;
+    let w = 0;
+    for (const it of items) w = Math.max(w, sw + gap + c.measureText(it.label).width);
+    const h = items.length * lh;
+    const right = corner[1] === 'r';
+    const bottom = corner[0] === 'b';
+    const x0 = right ? B.x1 - w - pad : B.x0 + pad;
+    const y0 = bottom ? B.y0 - h - pad : B.y1 + pad;
+    c.fillStyle = Plot.css('--surface');
+    c.globalAlpha = 0.82;
+    c.beginPath();
+    c.roundRect(x0 - 5, y0 - 4, w + 10, h + 7, 3);
+    c.fill();
+    c.globalAlpha = 1;
+    c.strokeStyle = Plot.css('--rule');
+    c.lineWidth = 0.8;
+    c.stroke();
+    items.forEach((it, i) => {
+      const y = y0 + i * lh + lh / 2 - 1;
+      c.strokeStyle = it.color; c.fillStyle = it.color; c.lineWidth = it.width || 2;
+      c.setLineDash(it.kind === 'dash' ? [3, 2.5] : []);
+      if (it.kind === 'dot' || it.kind === 'ring') {
+        c.beginPath(); c.arc(x0 + sw / 2, y, 3.4, 0, 7);
+        if (it.kind === 'ring') { c.lineWidth = 1.3; c.stroke(); } else c.fill();
+      } else if (it.kind === 'band') {
+        c.globalAlpha = 0.35; c.fillRect(x0, y - 4, sw, 8); c.globalAlpha = 1;
+      } else {
+        c.beginPath(); c.moveTo(x0, y); c.lineTo(x0 + sw, y); c.stroke();
+      }
+      c.setLineDash([]);
+      c.fillStyle = Plot.css('--ink-2');
+      c.textAlign = 'left'; c.textBaseline = 'middle';
+      c.fillText(it.label, x0 + sw + gap, y);
+    });
+    c.restore();
+  }
+  static fmt(v) {
+    if (Math.abs(v) >= 1000 || (Math.abs(v) < 0.01 && v !== 0)) return v.toExponential(0).replace('e+', 'e');
+    const s = (Math.round(v * 1000) / 1000).toString();
+    return s === '-0' ? '0' : s;
+  }
+  static ticks([a, b], n = 5) {
+    const span = b - a, raw = span / n;
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const norm = raw / mag;
+    const step = (norm < 1.5 ? 1 : norm < 3 ? 2 : norm < 7 ? 5 : 10) * mag;
+    const out = [];
+    for (let t = Math.ceil(a / step) * step; t <= b + 1e-9; t += step) out.push(Math.abs(t) < 1e-12 ? 0 : t);
+    return out;
+  }
+  line(pts, { color, width = 1.8, dash = null, alpha = 1 } = {}) {
+    const c = this.ctx;
+    if (pts.length < 2) return;
+    c.save(); c.globalAlpha = alpha; c.strokeStyle = color; c.lineWidth = width;
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    if (dash) c.setLineDash(dash);
+    c.beginPath();
+    c.moveTo(this.X(pts[0][0]), this.Y(pts[0][1]));
+    for (let i = 1; i < pts.length; i++) c.lineTo(this.X(pts[i][0]), this.Y(pts[i][1]));
+    c.stroke(); c.restore();
+  }
+  dot(x, y, { color, r = 3, ring = null, alpha = 1 } = {}) {
+    const c = this.ctx;
+    c.save(); c.globalAlpha = alpha;
+    c.beginPath(); c.arc(this.X(x), this.Y(y), r, 0, 7);
+    if (ring) { c.strokeStyle = color; c.lineWidth = 1.2; c.stroke(); }
+    else { c.fillStyle = color; c.fill(); }
+    c.restore();
+  }
+  star(x, y, { color, r = 9 } = {}) {
+    const c = this.ctx, cx = this.X(x), cy = this.Y(y);
+    c.save(); c.fillStyle = color; c.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r;
+      const px = cx + rr * Math.cos(a), py = cy + rr * Math.sin(a);
+      i ? c.lineTo(px, py) : c.moveTo(px, py);
+    }
+    c.closePath(); c.fill();
+    c.strokeStyle = Plot.css('--surface'); c.lineWidth = 1.2; c.stroke();
+    c.restore();
+  }
+  arrow(x0, y0, x1, y1, { color, width = 1.6, head = 7 } = {}) {
+    const c = this.ctx;
+    const X0 = this.X(x0), Y0 = this.Y(y0), X1 = this.X(x1), Y1 = this.Y(y1);
+    const a = Math.atan2(Y1 - Y0, X1 - X0);
+    c.save(); c.strokeStyle = color; c.fillStyle = color; c.lineWidth = width; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(X0, Y0); c.lineTo(X1 - head * 0.6 * Math.cos(a), Y1 - head * 0.6 * Math.sin(a)); c.stroke();
+    c.beginPath();
+    c.moveTo(X1, Y1);
+    c.lineTo(X1 - head * Math.cos(a - 0.4), Y1 - head * Math.sin(a - 0.4));
+    c.lineTo(X1 - head * Math.cos(a + 0.4), Y1 - head * Math.sin(a + 0.4));
+    c.closePath(); c.fill(); c.restore();
+  }
+  label(x, y, text, { color, align = 'left', baseline = 'middle', size = 11, weight = 400, halo = false, clamp = false } = {}) {
+    const c = this.ctx;
+    if (clamp) {
+      const B = this.box;
+      x = Math.max(this.invX(B.x0 + 4), Math.min(this.invX(B.x1 - 4), x));
+      y = Math.max(this.invY(B.y0 - 9), Math.min(this.invY(B.y1 + 9), y));
+    }
+    c.save();
+    c.font = `${weight} ${size}px "Carlito", "IBM Plex Sans", system-ui, sans-serif`;
+    c.textAlign = align; c.textBaseline = baseline;
+    if (halo) { c.strokeStyle = Plot.css('--surface'); c.lineWidth = 3; c.strokeText(text, this.X(x), this.Y(y)); }
+    c.fillStyle = color; c.fillText(text, this.X(x), this.Y(y));
+    c.restore();
+  }
+  /* per-pixel field, painted from a value -> rgba function */
+  field(fn, ramp, { step = 2 } = {}) {
+    const B = this.box, c = this.ctx;
+    const w = Math.max(1, Math.round(B.w / step)), h = Math.max(1, Math.round(B.h / step));
+    const img = c.createImageData(w, h);
+    for (let j = 0; j < h; j++) {
+      const yv = this.ylim[1] - (j + 0.5) / h * (this.ylim[1] - this.ylim[0]);
+      for (let i = 0; i < w; i++) {
+        const xv = this.xlim[0] + (i + 0.5) / w * (this.xlim[1] - this.xlim[0]);
+        const [r, g, b, a] = ramp(fn(xv, yv));
+        const k = 4 * (j * w + i);
+        img.data[k] = r; img.data[k + 1] = g; img.data[k + 2] = b; img.data[k + 3] = a;
+      }
+    }
+    const off = document.createElement('canvas');
+    off.width = w; off.height = h;
+    off.getContext('2d').putImageData(img, 0, 0);
+    c.save();
+    c.imageSmoothingEnabled = true;
+    c.drawImage(off, B.x0, B.y1, B.w, B.h);
+    c.restore();
+  }
+  /* marching squares on a scalar grid */
+  contour(fn, levels, { color, width = 0.8, n = 90, alpha = 1, dash = null } = {}) {
+    const Z = [], xs = [], ys = [];
+    for (let i = 0; i <= n; i++) xs.push(this.xlim[0] + i / n * (this.xlim[1] - this.xlim[0]));
+    for (let j = 0; j <= n; j++) ys.push(this.ylim[0] + j / n * (this.ylim[1] - this.ylim[0]));
+    for (let j = 0; j <= n; j++) { const row = []; for (let i = 0; i <= n; i++) row.push(fn(xs[i], ys[j])); Z.push(row); }
+    const c = this.ctx;
+    c.save(); c.globalAlpha = alpha; c.strokeStyle = color; c.lineWidth = width;
+    if (dash) c.setLineDash(dash);
+    c.beginPath();
+    const seg = (x1, y1, x2, y2) => { c.moveTo(this.X(x1), this.Y(y1)); c.lineTo(this.X(x2), this.Y(y2)); };
+    const ip = (a, b, va, vb, L) => a + (b - a) * (L - va) / (vb - va || 1e-12);
+    for (const L of levels) {
+      for (let j = 0; j < n; j++) {
+        for (let i = 0; i < n; i++) {
+          const v = [Z[j][i], Z[j][i + 1], Z[j + 1][i + 1], Z[j + 1][i]];
+          let idx = 0;
+          for (let k = 0; k < 4; k++) if (v[k] > L) idx |= 1 << k;
+          if (idx === 0 || idx === 15) continue;
+          const x0 = xs[i], x1 = xs[i + 1], y0 = ys[j], y1 = ys[j + 1];
+          const e = [
+            [ip(x0, x1, v[0], v[1], L), y0],
+            [x1, ip(y0, y1, v[1], v[2], L)],
+            [ip(x0, x1, v[3], v[2], L), y1],
+            [x0, ip(y0, y1, v[0], v[3], L)],
+          ];
+          const table = {
+            1: [[0, 3]], 2: [[0, 1]], 3: [[1, 3]], 4: [[1, 2]], 5: [[0, 1], [2, 3]], 6: [[0, 2]],
+            7: [[2, 3]], 8: [[2, 3]], 9: [[0, 2]], 10: [[0, 3], [1, 2]], 11: [[1, 2]], 12: [[1, 3]],
+            13: [[0, 1]], 14: [[0, 3]],
+          };
+          for (const [a, b] of table[idx]) seg(e[a][0], e[a][1], e[b][0], e[b][1]);
+        }
+      }
+    }
+    c.stroke(); c.restore();
+  }
+}
+
+/* the diverging ramp used for every probability field: petrol (class 0) ->
+   neutral -> rose (class 1), i.e. the same two hues the scatter points use */
+function probRamp(alpha = 150) {
+  const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const c0 = hex(Plot.css('--field-lo')), cm = hex(Plot.css('--field-mid')), c1 = hex(Plot.css('--field-hi'));
+  return p => {
+    const t = Math.max(0, Math.min(1, p));
+    const [a, b, u] = t < 0.5 ? [c0, cm, t * 2] : [cm, c1, (t - 0.5) * 2];
+    return [
+      Math.round(a[0] + (b[0] - a[0]) * u),
+      Math.round(a[1] + (b[1] - a[1]) * u),
+      Math.round(a[2] + (b[2] - a[2]) * u),
+      alpha,
+    ];
+  };
+}
+
+/* ==========================================================================
+   The bench: the chrome every live figure shares — a stage for the drawing,
+   a strip of controls, a readout of the numbers, and the line of PyTorch the
+   controls correspond to.
+   ========================================================================== */
+'use strict';
+
+const REDRAW = [];
+
+/* ==========================================================================
+   Store — the one place a figure and its code block agree on a value.
+   A slider writes here; the code block below the figure reads here, and the
+   other way round, so the two are always showing the same number.
+   ========================================================================== */
+const Store = (() => {
+  const val = {}, subs = {};
+  return {
+    get: k => val[k],
+    init(k, v) { if (!(k in val)) val[k] = v; return val[k]; },
+    set(k, v, from) {
+      if (val[k] === v) return;
+      val[k] = v;
+      (subs[k] || []).forEach(f => { if (f !== from) f(v); });
+    },
+    on(k, f) { (subs[k] = subs[k] || []).push(f); return f; },
+  };
+})();
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function el(tag, cls, html) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html != null) n.innerHTML = html;
+  return n;
+}
+
+function Bench(mount, { eyebrow, title, note }) {
+  const root = el('div', 'bench');
+  const head = el('div', 'bench-head');
+  /* the eyebrow is the figure number of the enclosing figure, as in print */
+  const fl = mount.closest('figure') && mount.closest('figure').querySelector('.figlab');
+  head.append(el('span', 'eyebrow', fl ? fl.textContent.replace(/\.\s*$/, '') : (eyebrow || '')));
+  head.append(el('h5', 'bench-title', title));
+  if (note) head.append(el('span', 'bench-note', note));
+  const body = el('div', 'bench-body');
+  const stage = el('div', 'stage');
+  const ctrl = el('div', 'controls');
+  const read = el('div', 'readout');
+  const code = el('div', 'codeline');
+  const leg = el('div', 'bench-legend');
+  leg.hidden = true;
+  body.append(stage, ctrl);
+  root.append(head, body, leg, read, code);
+  mount.append(root);
+
+  const api = {
+    root, stage, ctrl,
+    canvas(cls, opts) {
+      const wrap = el('div', 'cv-wrap ' + (cls || ''));
+      const cap = opts && opts.cap ? el('div', 'cv-cap', opts.cap) : null;
+      const cv = document.createElement('canvas');
+      if (cap) wrap.append(cap);
+      wrap.append(cv);
+      stage.append(wrap);
+      return cv;
+    },
+    slider({ label, min, max, value, step = 0.01, fmt = v => v.toFixed(2), marks = [], onInput }) {
+      const row = el('div', 'ctl ctl-slider');
+      const lab = el('label', 'ctl-label');
+      const name = el('span', 'ctl-name', label);
+      const val = el('span', 'ctl-value', fmt(value));
+      lab.append(name, val);
+      const input = el('input');
+      input.type = 'range';
+      input.min = min; input.max = max; input.step = step; input.value = value;
+      input.setAttribute('aria-label', label.replace(/<[^>]+>/g, ''));
+      const track = el('div', 'ctl-track');
+      track.append(input);
+      if (marks.length) {
+        const m = el('div', 'ctl-marks');
+        for (const mk of marks) {
+          const t = el('span', 'ctl-mark', mk.label);
+          t.style.left = ((mk.at - min) / (max - min) * 100) + '%';
+          m.append(t);
+        }
+        track.append(m);
+      }
+      row.append(lab, track);
+      ctrl.append(row);
+      input.addEventListener('input', () => {
+        val.textContent = fmt(+input.value);
+        onInput(+input.value);
+      });
+      return {
+        set(v) { input.value = v; val.textContent = fmt(+v); },
+        get() { return +input.value; },
+      };
+    },
+    toggle({ label, options, value, onChange }) {
+      const row = el('div', 'ctl ctl-toggle');
+      row.append(el('span', 'ctl-name', label));
+      const grp = el('div', 'seg');
+      const btns = options.map(o => {
+        const b = el('button', 'seg-btn' + (o.value === value ? ' on' : ''), o.label);
+        b.type = 'button';
+        b.addEventListener('click', () => {
+          grp.querySelectorAll('.seg-btn').forEach(x => x.classList.remove('on'));
+          b.classList.add('on');
+          onChange(o.value);
+        });
+        grp.append(b);
+        return b;
+      });
+      row.append(grp);
+      ctrl.append(row);
+      return { set(v) { btns.forEach((b, i) => b.classList.toggle('on', options[i].value === v)); } };
+    },
+    buttons(list) {
+      const row = el('div', 'ctl ctl-buttons');
+      const made = list.map(o => {
+        const b = el('button', 'btn' + (o.primary ? ' btn-primary' : ''), o.label);
+        b.type = 'button';
+        b.addEventListener('click', () => o.onClick(b));
+        row.append(b);
+        return b;
+      });
+      ctrl.append(row);
+      return made;
+    },
+    check({ label, value, onChange }) {
+      const row = el('div', 'ctl ctl-check');
+      const id = 'c' + Math.random().toString(36).slice(2, 8);
+      const input = el('input');
+      input.type = 'checkbox'; input.checked = value; input.id = id;
+      const lab = el('label', 'ctl-name', label);
+      lab.setAttribute('for', id);
+      row.append(input, lab);
+      ctrl.append(row);
+      input.addEventListener('change', () => onChange(input.checked));
+      return { set(v) { input.checked = v; } };
+    },
+    /* a figure legend under the drawing, where it covers no data */
+    legend(items) {
+      leg.hidden = !items || !items.length;
+      leg.innerHTML = (items || []).map(it => {
+        const k = it.kind || 'line';
+        const sw = k === 'dot' ? `<span class="lg-dot" style="background:${it.color}"></span>`
+          : k === 'ring' ? `<span class="lg-ring" style="border-color:${it.color}"></span>`
+          : k === 'dash' ? `<span class="lg-dash" style="border-top-color:${it.color}"></span>`
+          : k === 'band' ? `<span class="lg-band" style="background:${it.color}"></span>`
+          : `<span class="lg-line" style="background:${it.color}"></span>`;
+        return `<span class="lg">${sw}${it.label}</span>`;
+      }).join('');
+    },
+    setReadout(items) {
+      read.innerHTML = items
+        .map(([k, v, cls]) => `<span class="ro ${cls || ''}"><span class="ro-k">${k}</span><span class="ro-v">${v}</span></span>`)
+        .join('');
+    },
+    hint(text, tryIt) {
+      const h = el('p', 'ctl-hint', text);
+      ctrl.append(h);
+      /* an optional second paragraph: what to look for with the controls */
+      if (tryIt) ctrl.append(el('p', 'ctl-hint ctl-try', tryIt));
+      return h;
+    },
+    setCode(text, comment) {
+      code.innerHTML = `<span class="code-py">${text}</span>` + (comment ? `<span class="code-cmt"># ${comment}</span>` : '');
+    },
+  };
+  return api;
+}
+
+/* ==========================================================================
+   A code block whose numbers are the figure's controls. Write the snippet
+   with {{key|format}} where a bound value goes; the field it becomes is
+   wired to the Store in both directions.
+   ========================================================================== */
+function CodeLab(mount, { lang = 'python', title, note, lines, fields = {} }) {
+  const root = el('figure', 'codelab');
+  const head = el('figcaption', 'codelab-head');
+  head.append(el('span', 'eyebrow', title || 'In code'));
+  if (note) head.append(el('span', 'codelab-note', note));
+  const pre = el('pre', 'codelab-body');
+  root.append(head, pre);
+  mount.append(root);
+
+  const src = Array.isArray(lines) ? lines.join('\n') : lines;
+  const parts = src.split(/(\{\{[^}]+\}\})/);
+  for (const part of parts) {
+    const m = part.match(/^\{\{([^|}]+)(?:\|([^}]+))?\}\}$/);
+    if (!m) { pre.append(highlight(part)); continue; }
+    const key = m[1].trim();
+    const spec = fields[key] || {};
+    const fmt = spec.fmt || (v => String(v));
+    const input = el('input', 'codenum');
+    input.type = 'text';
+    input.inputMode = 'decimal';
+    input.size = Math.max(3, fmt(Store.init(key, spec.value)).length);
+    input.value = fmt(Store.get(key));
+    input.setAttribute('aria-label', spec.label || key);
+    if (spec.options) input.classList.add('codenum-word');
+    const push = v => {
+      input.value = fmt(v);
+      input.size = Math.max(3, input.value.length);
+    };
+    Store.on(key, push);
+    const commit = () => {
+      let v = input.value.trim();
+      if (spec.options) {
+        if (!spec.options.includes(v.replace(/["']/g, ''))) { push(Store.get(key)); return; }
+        v = v.replace(/["']/g, '');
+      } else {
+        const n = Number(v);
+        if (!isFinite(n)) { push(Store.get(key)); return; }
+        v = Math.min(spec.max ?? Infinity, Math.max(spec.min ?? -Infinity, n));
+      }
+      Store.set(key, v, push);
+      push(v);
+    };
+    input.addEventListener('change', commit);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); input.blur(); } });
+    pre.append(input);
+  }
+  return root;
+}
+
+/* a very small Python highlighter: keywords, strings, comments, numbers */
+function highlight(text) {
+  const frag = document.createDocumentFragment();
+  const re = /(#[^\n]*)|('[^']*'|"[^"]*")|\b(for|in|range|def|return|with|import|from|if|else|not|and|or|True|False|None)\b|\b(\d+\.?\d*(?:e-?\d+)?)\b/g;
+  let last = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > last) frag.append(document.createTextNode(text.slice(last, m.index)));
+    const cls = m[1] ? 'c-cmt' : m[2] ? 'c-str' : m[3] ? 'c-kw' : 'c-num';
+    const span = el('span', cls);
+    span.textContent = m[0];
+    frag.append(span);
+    last = m.index + m[0].length;
+  }
+  frag.append(document.createTextNode(text.slice(last)));
+  return frag;
+}
+
+/* one animation clock per widget */
+function Ticker(step) {
+  let id = null, running = false;
+  const loop = () => { if (!running) return; step(); id = requestAnimationFrame(loop); };
+  return {
+    get running() { return running; },
+    play() { if (!running) { running = true; id = requestAnimationFrame(loop); } },
+    pause() { running = false; if (id) cancelAnimationFrame(id); },
+    toggle() { running ? this.pause() : this.play(); },
+  };
+}
+
+/* redraw everything when the theme flips or the layout changes size */
+function watch(plot, draw) {
+  const run = () => { plot.resize(); draw(); };
+  REDRAW.push(run);
+  new ResizeObserver(run).observe(plot.cv.parentElement);
+  return run;
+}
+
+(function themeWatch() {
+  const fire = () => REDRAW.forEach(f => f());
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', fire);
+  new MutationObserver(fire).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();
+
+/* pointer helper: returns data coordinates, and drags */
+function onDrag(cv, plot, handler) {
+  let active = false;
+  const pos = ev => {
+    const r = cv.getBoundingClientRect();
+    const t = ev.touches ? ev.touches[0] : ev;
+    return [plot.invX(t.clientX - r.left), plot.invY(t.clientY - r.top)];
+  };
+  const down = ev => { active = true; handler(pos(ev), 'down', ev); ev.preventDefault(); };
+  const move = ev => { if (active) handler(pos(ev), 'move', ev); };
+  const up = () => { active = false; };
+  cv.addEventListener('pointerdown', down);
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up);
+  cv.addEventListener('pointermove', ev => { if (!active) handler(pos(ev), 'hover', ev); });
+  cv.addEventListener('pointerleave', () => handler(null, 'leave'));
+}
+
+/* ==========================================================================
+   Mounting. Every chapter declares WIDGETS (id -> builder) and CODELABS
+   (id -> spec); this walks the page and builds each one the first time it
+   comes near the viewport.
+   ========================================================================== */
+'use strict';
+
+function mountWidgets() {
+  /* build a figure the first time it comes near the viewport: ten of them at
+     once would block the first paint for no reason */
+  const build = m => {
+    if (m.dataset.built) return;
+    m.dataset.built = '1';
+    const f = WIDGETS[m.dataset.widget];
+    if (f) { try { f(m); } catch (e) { console.error('widget', m.dataset.widget, e); } }
+    else { const p = m.closest('.panel'); if (p) p.classList.add('panel-pending'); }
+  };
+  const io = new IntersectionObserver((es, obs) => {
+    es.forEach(e => { if (e.isIntersecting) { build(e.target); obs.unobserve(e.target); } });
+  }, { rootMargin: '1200px 0px' });
+  document.querySelectorAll('.panel-mount').forEach(m => io.observe(m));
+  document.querySelectorAll('[data-codelab]').forEach(m => {
+    const spec = CODELABS[m.dataset.codelab];
+    if (spec) { try { CodeLab(m, spec); } catch (e) { console.error('codelab', m.dataset.codelab, e); } }
+  });
+}
+
+/* ==========================================================================
+   Chapter 3 — the network itself, in the browser.
+
+   Everything the figures show is computed here: the forward pass of
+   Eq. (3), the backward recursion of Eqs. (10)-(12), and a full-batch Adam
+   loop. The dataset is the one the printed figures use, so a readout that
+   says 84.8% is the number in the text.
+   ========================================================================== */
+'use strict';
+
+
+/* ==========================================================================
+   Chapter 21 -- helpers and the formulas of the chapter.
+   ========================================================================== */
+'use strict';
+
+const C = name => Plot.css(name);
+const fmt = (v, d = 2) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+const pow10 = e => '10' + String(e).split('').map(c => SUP[c]).join('');
+/* 3.79e25 -> "3.79 × 10²⁵" */
+function sci(x, d = 2) {
+  if (x === 0) return '0';
+  let e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e);
+  if (+m.toFixed(d) >= 10) { m /= 10; e += 1; }
+  return `${m.toFixed(d)} × ${pow10(e)}`;
+}
+function human(n) {
+  if (n >= 1e12) return fmt(n / 1e12, n >= 1e13 ? 0 : 1) + ' trillion';
+  if (n >= 1e9) return fmt(n / 1e9, n >= 1e10 ? 0 : 1) + ' billion';
+  if (n >= 1e6) return fmt(n / 1e6, n >= 1e7 ? 0 : 1) + ' million';
+  return Math.round(n).toLocaleString('en-US');
+}
+function gb(b) { return b >= 1e12 ? fmt(b / 1e12, 2) + ' TB' : b >= 100e9 ? fmt(b / 1e9, 0) + ' GB' : fmt(b / 1e9, 1) + ' GB'; }
+
+function mkCanvas(b, { cap, height = 260 } = {}) {
+  const wrap = el('div', 'cv-wrap');
+  if (cap) wrap.append(el('div', 'cv-cap', cap));
+  const cv = document.createElement('canvas');
+  cv.style.height = height + 'px'; cv.style.maxHeight = 'none'; cv.style.minHeight = '0';
+  wrap.append(cv);
+  b.stage.append(wrap);
+  return new Plot(cv, { xlim: [0, 1], ylim: [0, 1], pad: [50, 14, 38, 14] });
+}
+const span = P => { P.cv.parentElement.style.gridColumn = '1 / -1'; return P; };
+function rect(P, x0, y0, x1, y1, color, alpha = 1) {
+  const c = P.ctx;
+  c.save(); c.globalAlpha = alpha; c.fillStyle = color;
+  const a = P.X(x0), b = P.X(x1), u = P.Y(y1), v = P.Y(y0);
+  c.fillRect(Math.min(a, b), Math.min(u, v), Math.abs(b - a), Math.abs(v - u));
+  c.restore();
+}
+function strokeRect(P, x0, y0, x1, y1, color, width = 1) {
+  const c = P.ctx;
+  c.save(); c.strokeStyle = color; c.lineWidth = width;
+  c.strokeRect(P.X(x0), P.Y(y1), P.X(x1) - P.X(x0), P.Y(y0) - P.Y(y1));
+  c.restore();
+}
+const logTicks = (a, b) => { const t = []; for (let e = Math.ceil(a); e <= Math.floor(b); e++) t.push(e); return t; };
+
+const sigm = z => 1 / (1 + Math.exp(-z));
+/* the optimum of the KL-regularized objective for a prompt with a few answers */
+function klOpt(pref, r, beta) {
+  const w = pref.map((p, i) => p * Math.exp(r[i] / beta)), Z = w.reduce((a, b) => a + b, 0);
+  const p = w.map(x => x / Z);
+  const er = p.reduce((a, q, i) => a + q * r[i], 0), er0 = pref.reduce((a, q, i) => a + q * r[i], 0);
+  const kl = p.reduce((a, q, i) => a + (q > 0 ? q * Math.log(q / pref[i]) : 0), 0);
+  return { w, Z, p, er, er0, kl };
+}
+const linspace = (a, b, n) => Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
+
+/* ==========================================================================
+   Chapter 21 -- the figures of the page.
+   ========================================================================== */
+'use strict';
+
+const WIDGETS21 = {};
+const L2 = x => Math.log2(x);
+
+/* ------------------------------------------------------------- decode step --- */
+WIDGETS21.decode = function (mount) {
+  const R = DATA.roof;
+  const b = Bench(mount, { title: 'The time of one decode step', note: 'Measured on Qwen3-8B, BF16, one RTX 6000 Ada.' });
+  const A = mkCanvas(b, { cap: '(a) time of one step', height: 260 });
+  const B = mkCanvas(b, { cap: '(b) tokens per second of the batch', height: 260 });
+  const st = { lb: 4, t: 512 };
+  b.slider({ label: 'sequences in the batch <i>B</i>', min: 0, max: 8, step: 1, value: st.lb, fmt: v => String(Math.pow(2, v)), onInput: v => { st.lb = v; draw(); } });
+  b.slider({ label: 'cached tokens per sequence <i>t</i>', min: 0, max: 16384, step: 128, value: st.t, fmt: v => v.toLocaleString('en-US'), onInput: v => { st.t = v; draw(); } });
+  b.hint('The lines are Eq. (21.1) with the measured bandwidth and peak speed, for the chosen context. The dots are the measured steps with 0 and 512 cached tokens.');
+  const model = (Bn, t) => {
+    const mem = (R.wbytes + Bn * (t + 1) * R.kv) / R.bw;
+    const comp = Bn * (R.flops + 4 * 36 * 32 * (t + 1) * 128) / R.peak;
+    return { ms: 1e3 * Math.max(mem, comp), mem: 1e3 * mem, comp: 1e3 * comp };
+  };
+  function draw() {
+    const Bn = Math.pow(2, st.lb);
+    A.setLimits([0, 8], [0, 80]); A.resize(); A.clear();
+    A.frame({ xlabel: 'sequences in the batch', ylabel: 'ms', xticks: [0, 2, 4, 6, 8], xfmt: v => String(Math.pow(2, v)), yticks: [0, 20, 40, 60, 80] });
+    const xs = []; for (let x = 0; x <= 8.001; x += 0.05) xs.push(x);
+    A.line(xs.map(x => [x, Math.min(80, model(Math.pow(2, x), st.t).ms)]), { color: C('--petrol'), width: 2 });
+    R.B.forEach((Bv, i) => { A.dot(L2(Bv), R.dec['0'][i], { color: C('--slate'), r: 3.2 }); A.dot(L2(Bv), Math.min(80, R.dec['512'][i]), { color: C('--amber'), r: 3.2 }); });
+    const m = model(Bn, st.t);
+    A.dot(st.lb, Math.min(80, m.ms), { color: C('--petrol'), r: 6 });
+    A.legend([{ label: 'Eq. (21.1), chosen context', color: C('--petrol'), kind: 'line' }, { label: 'measured, context 0', color: C('--slate'), kind: 'dot' }, { label: 'measured, context 512', color: C('--amber'), kind: 'dot' }], { corner: 'tl' });
+    B.setLimits([0, 8], [1, 4.2]); B.resize(); B.clear();
+    B.frame({ xlabel: 'sequences in the batch', ylabel: 'tokens per second', xticks: [0, 2, 4, 6, 8], xfmt: v => String(Math.pow(2, v)), yticks: [1, 2, 3, 4], yfmt: v => pow10(v) });
+    B.line(xs.map(x => [x, Math.log10(Math.pow(2, x) / (model(Math.pow(2, x), st.t).ms / 1e3))]), { color: C('--petrol'), width: 2 });
+    R.B.forEach((Bv, i) => { B.dot(L2(Bv), Math.log10(Bv / (R.dec['0'][i] / 1e3)), { color: C('--slate'), r: 3.2 }); B.dot(L2(Bv), Math.log10(Bv / (R.dec['512'][i] / 1e3)), { color: C('--amber'), r: 3.2 }); });
+    B.dot(st.lb, Math.log10(Bn / (m.ms / 1e3)), { color: C('--petrol'), r: 6 });
+    const kvgb = Bn * (st.t + 1) * R.kv / 1e9;
+    b.setReadout([['predicted step', fmt(m.ms, 1) + ' ms'], ['reading weights + cache', fmt(m.mem, 1) + ' ms (cache ' + fmt(kvgb, 1) + ' GB)'],
+      ['computation at peak', fmt(m.comp, 2) + ' ms'], ['limited by', m.mem >= m.comp ? 'memory' : 'computation'],
+      ['tokens per second', Math.round(Bn / (m.ms / 1e3)).toLocaleString('en-US') + ' in total, ' + fmt(1e3 / m.ms, 0) + ' per sequence']]);
+  }
+  watch(A, draw); draw(); REDRAW.push(draw);
+};
+
+/* ----------------------------------------------------- speculative decoding --- */
+WIDGETS21.spec = function (mount) {
+  const S = DATA.spec;
+  const b = Bench(mount, { title: 'Speculative decoding', note: 'Qwen3-8B with the 0.6B draft, greedy decoding, measured on one GPU.' });
+  const A = mkCanvas(b, { cap: '(a) tokens per pass of the target', height: 260 });
+  const B = mkCanvas(b, { cap: '(b) speed-up over plain decoding', height: 260 });
+  const st = { a: 0.8, g: 4, c: +(S.pass_d06 / S.pass_t).toFixed(2) };
+  b.slider({ label: 'acceptance rate α', min: 0.3, max: 0.97, step: 0.01, value: st.a, fmt: v => v.toFixed(2), onInput: v => { st.a = v; draw(); } });
+  b.slider({ label: 'draft tokens per round γ', min: 1, max: 8, step: 1, value: st.g, fmt: v => String(v), onInput: v => { st.g = v; draw(); } });
+  b.slider({ label: 'cost of a draft pass c', min: 0.02, max: 0.6, step: 0.01, value: st.c, fmt: v => v.toFixed(2), onInput: v => { st.c = v; draw(); } });
+  b.hint('Lines: Eqs. (21.4) and (21.5) for the chosen α and c. Dots: the measurements for each kind of prompt, at their own acceptance rate and c = ' + (S.pass_d06 / S.pass_t).toFixed(2) + '.');
+  const tok = (a, g) => (1 - Math.pow(a, g + 1)) / (1 - a);
+  const COL = { chat: '--amber', math: '--petrol', code: '--plum' };
+  function draw() {
+    A.setLimits([1, 8], [1, 7]); A.resize(); A.clear();
+    A.frame({ xlabel: 'γ', ylabel: 'tokens per pass', xticks: [1, 2, 3, 4, 5, 6, 7, 8], yticks: [1, 2, 3, 4, 5, 6, 7] });
+    const gs = []; for (let g = 1; g <= 8.001; g += 0.1) gs.push(g);
+    A.line(gs.map(g => [g, Math.min(7, tok(st.a, g))]), { color: C('--ink'), width: 2 });
+    const leg = [{ label: `α = ${st.a.toFixed(2)}`, color: C('--ink'), kind: 'line' }];
+    for (const d of ['chat', 'math', 'code']) {
+      S.gam.forEach((g, i) => A.dot(g, S.dom[d].tpp[i], { color: C(COL[d]), r: 3.6 }));
+      leg.push({ label: `${d}, measured (α = ${S.dom[d].alpha.toFixed(2)})`, color: C(COL[d]), kind: 'dot' });
+    }
+    A.dot(st.g, tok(st.a, st.g), { color: C('--ink'), r: 6 });
+    A.legend(leg, { corner: 'tl' });
+    B.setLimits([1, 8], [0, 3]); B.resize(); B.clear();
+    B.frame({ xlabel: 'γ', ylabel: 'speed-up', xticks: [1, 2, 3, 4, 5, 6, 7, 8], yticks: [0, 1, 2, 3] });
+    B.line([[1, 1], [8, 1]], { color: C('--muted'), width: 1, dash: [3, 3] });
+    B.line(gs.map(g => [g, Math.min(3, tok(st.a, g) / (1 + g * st.c))]), { color: C('--ink'), width: 2 });
+    for (const d of ['chat', 'math', 'code']) S.gam.forEach((g, i) => B.dot(g, S.dom[d].tps[i] / S.dom[d].ar, { color: C(COL[d]), r: 3.6 }));
+    const sp = tok(st.a, st.g) / (1 + st.g * st.c);
+    B.dot(st.g, Math.min(3, sp), { color: C('--ink'), r: 6 });
+    let bestg = 1, bests = 0;
+    for (let g = 1; g <= 8; g++) { const s = tok(st.a, g) / (1 + g * st.c); if (s > bests) { bests = s; bestg = g; } }
+    b.setReadout([['tokens per pass of the target', fmt(tok(st.a, st.g), 2)], ['speed-up', fmt(sp, 2) + '×'],
+      ['best γ for this α and c', `${bestg} (speed-up ${fmt(bests, 2)}×)`], ['upper limit 1/(1 − α)', fmt(1 / (1 - st.a), 1) + ' tokens per pass']]);
+  }
+  watch(A, draw); draw(); REDRAW.push(draw);
+};
+
+/* ----------------------------------------------- vLLM: continuous batching --- */
+/* No controls: the measured throughput of vLLM for 1 to 256 sequences decoded together. */
+WIDGETS21.vllm = function (mount) {
+  const V = DATA.vllm, xs = V.seqs.map(L2);
+  const b = Bench(mount, { title: 'Throughput of vLLM with continuous batching', note: 'Qwen3-8B, BF16, one RTX 6000 Ada.' });
+  const A = mkCanvas(b, { cap: '(a) output tokens per second, total', height: 250 });
+  const B = mkCanvas(b, { cap: '(b) tokens per second, each sequence', height: 250 });
+  function draw() {
+    A.pad = [52, 12, 38, 10];
+    A.setLimits([-0.4, 8.4], [1.6, 4.2]); A.resize(); A.clear();
+    A.frame({ xlabel: 'sequences decoded together', ylabel: 'tokens per second', xticks: [0, 2, 4, 6, 8], xfmt: v => String(Math.pow(2, v)), yticks: [2, 3, 4], yfmt: v => pow10(v) });
+    A.line(xs.map(x => [x, Math.log10(V.tp[0] * Math.pow(2, x))]).filter(p => p[1] <= 4.2), { color: C('--muted'), width: 1.2, dash: [2, 3] });
+    A.line(xs.map((x, i) => [x, Math.log10(V.tp[i])]), { color: C('--petrol'), width: 2 });
+    xs.forEach((x, i) => A.dot(x, Math.log10(V.tp[i]), { color: C('--petrol'), r: 4 }));
+    A.legend([{ label: 'measured', color: C('--petrol'), kind: 'dot' }, { label: 'proportional to the batch', color: C('--muted'), kind: 'dash' }], { corner: 'tl' });
+    B.pad = [52, 12, 38, 10];
+    B.setLimits([-0.4, 8.4], [0, 60]); B.resize(); B.clear();
+    B.frame({ xlabel: 'sequences decoded together', ylabel: 'tokens per second', xticks: [0, 2, 4, 6, 8], xfmt: v => String(Math.pow(2, v)), yticks: [0, 20, 40, 60] });
+    B.line(xs.map((x, i) => [x, V.tp[i] / V.seqs[i]]), { color: C('--amber'), width: 2 });
+    xs.forEach((x, i) => B.dot(x, V.tp[i] / V.seqs[i], { color: C('--amber'), r: 4 }));
+  }
+  watch(A, draw); draw(); REDRAW.push(draw);
+};
+
+/* --------------------------------------------- outliers of the activations --- */
+/* No controls: the largest and the median channel of two activations in every block of Qwen3-8B. */
+WIDGETS21.outliers = function (mount) {
+  const O = DATA.outliers, n = O.d.max.length;
+  const b = Bench(mount, { title: 'Outlier channels in the activations of Qwen3-8B', note: 'Largest |xⱼ| of each channel over 16 windows of text, per block.' });
+  b.stage.classList.add('stage-1');
+  const A = mkCanvas(b, { height: 300 });
+  const G = [['d', '--rose', 'input of the down projection'], ['qkv', '--petrol', 'input of the attention projections']];
+  function draw() {
+    A.pad = [52, 12, 38, 10];
+    A.setLimits([-0.8, n - 0.2], [-3.7, 4.1]); A.resize(); A.clear();
+    A.frame({ xlabel: 'block', ylabel: 'largest |xⱼ|', xticks: [0, 5, 10, 15, 20, 25, 30, 35], yticks: [-2, 0, 2, 4], yfmt: v => pow10(v) });
+    const leg = [];
+    for (const [g, col, lab] of G) {
+      const mx = O[g].max.map((v, i) => [i, Math.log10(v)]), md = O[g].median.map((v, i) => [i, Math.log10(v)]);
+      A.line(md, { color: C(col), width: 1.3, dash: [4, 3] });
+      A.line(mx, { color: C(col), width: 1.6 });
+      mx.forEach(([x, y]) => A.dot(x, y, { color: C(col), r: 2.8 }));
+      leg.push({ label: lab + ', largest channel', color: C(col), kind: 'dot' }, { label: lab + ', median channel', color: C(col), kind: 'dash' });
+    }
+    A.legend(leg, { corner: 'br', size: 10 });
+  }
+  watch(A, draw); draw(); REDRAW.push(draw);
+};
+
+/* ==========================================================================
+   Chapter 21 -- mounting the figures, the contents rail and the theme button.
+   ========================================================================== */
+const WIDGETS = WIDGETS21;
+const CODELABS = {};
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof mountWidgets === 'function') mountWidgets();
+  const links = [...document.querySelectorAll('.rail a[href^="#sec-"]')];
+  const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  if (links.length) {
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => {
+        if (e.isIntersecting) {
+          links.forEach(a => a.classList.remove('on'));
+          const a = map.get(e.target.id); if (a) a.classList.add('on');
+        }
+      });
+    }, { rootMargin: '-10% 0px -80% 0px' });
+    document.querySelectorAll('h2.sec-h').forEach(h => io.observe(h));
+  }
+  const btn = document.querySelector('.themebtn');
+  if (btn) {
+    const setLabel = () => {
+      const t = document.documentElement.getAttribute('data-theme');
+      btn.textContent = t === 'dark' ? 'Light' : t === 'light' ? 'Dark' : 'Invert';
+    };
+    btn.addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const dark = cur ? cur === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+      setLabel();
+      if (typeof REDRAW !== 'undefined') REDRAW.forEach(f => f());
+    });
+    setLabel();
+  }
+});
+
+</script>
+</body>
+</html>

@@ -1,0 +1,2715 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Chapter 18 of the lecture notes Deep Learning with Neural Networks: Pretraining Large Language Models at Scale.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400;1,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>*,*::before,*::after{box-sizing:border-box} img{max-width:100%} [hidden]{display:none!important}</style>
+<title>Pretraining Large Language Models at Scale</title>
+<style>
+/* ==========================================================================
+   Deep Learning with Neural Networks — the shared look of every chapter.
+   Palette and box language are the course house style; the typography is its
+   screen equivalent (Source Serif for the argument, IBM Plex for the
+   instruments). Every color is a token so both themes come from one set.
+   ========================================================================== */
+
+:root {
+  /* ground + ink */
+  --paper:      #FBF9F5;
+  --surface:    #FFFFFF;
+  --bench:      #F3F1EC;
+  --ink:        #14323B;
+  --ink-2:      #33525C;
+  --muted:      #5C6B70;
+  --rule:       #D9E0DE;
+  --grid:       #B9C6C4;
+  --grid-faint: #E8EDEB;
+  /* accents (the course palette) */
+  --petrol:     #2B8A94;
+  --petrold:    #1E6E78;
+  --amber:      #B8821F;
+  --plum:       #6E4B6E;
+  --rose:       #B0506A;
+  --slate:      #5C6B70;
+  /* box tints */
+  --tint-intuition: #E6F1F1;
+  --tint-key:       #FBF1DC;
+  --tint-deep:      #F0EAF0;
+  --tint-example:   #EDEFEC;
+  --tint-pitfall:   #FAEAEE;
+  --tint-code:      #FFFFFF;
+  /* probability field: petrol → neutral → rose */
+  --field-lo:  #2B8A94;
+  --field-mid: #F3F1EC;
+  --field-hi:  #B0506A;
+  /* status */
+  --good: #1E6E78;
+  --warn: #B8821F;
+  --bad:  #B0506A;
+
+  --wide: min(1000px, calc(100vw - 3rem));
+  --col: 40rem;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:      #0D1A1E;
+    --surface:    #122327;
+    --bench:      #16292E;
+    --ink:        #E7EFEC;
+    --ink-2:      #C0D2D1;
+    --muted:      #93A7AB;
+    --rule:       #263C41;
+    --grid:       #355056;
+    --grid-faint: #1B3036;
+    --petrol:     #57B7C0;
+    --petrold:    #7FCDD3;
+    --amber:      #DFAE55;
+    --plum:       #B695B6;
+    --rose:       #E08FA4;
+    --slate:      #93A7AB;
+    --tint-intuition: #102E33;
+    --tint-key:       #2B2415;
+    --tint-deep:      #221C26;
+    --tint-example:   #17262A;
+    --tint-pitfall:   #2B1920;
+    --tint-code:      #0E1F23;
+    --field-lo:  #1E6E78;
+    --field-mid: #16292E;
+    --field-hi:  #A34A62;
+    --good: #7FCDD3;
+    --warn: #DFAE55;
+    --bad:  #E08FA4;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper:      #0D1A1E;
+  --surface:    #122327;
+  --bench:      #16292E;
+  --ink:        #E7EFEC;
+  --ink-2:      #C0D2D1;
+  --muted:      #93A7AB;
+  --rule:       #263C41;
+  --grid:       #355056;
+  --grid-faint: #1B3036;
+  --petrol:     #57B7C0;
+  --petrold:    #7FCDD3;
+  --amber:      #DFAE55;
+  --plum:       #B695B6;
+  --rose:       #E08FA4;
+  --slate:      #93A7AB;
+  --tint-intuition: #102E33;
+  --tint-key:       #2B2415;
+  --tint-deep:      #221C26;
+  --tint-example:   #17262A;
+  --tint-pitfall:   #2B1920;
+  --tint-code:      #0E1F23;
+  --field-lo:  #1E6E78;
+  --field-mid: #16292E;
+  --field-hi:  #A34A62;
+  --good: #7FCDD3;
+  --warn: #DFAE55;
+  --bad:  #E08FA4;
+  color-scheme: dark;
+}
+
+/* ----------------------------------------------------------------- base -- */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Source Serif 4", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  font-size: 17.5px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a { color: var(--petrold); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--petrol); outline-offset: 2px; border-radius: 2px;
+}
+
+.page {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 0 2.5rem;
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 6rem;
+}
+main { min-width: 0; width: 100%; max-width: var(--col); margin: 0 auto; }
+
+/* ----------------------------------------------------------------- rail -- */
+.rail { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; padding: 3.2rem 0 2rem; }
+.rail-title {
+  font: 600 11px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+  margin: 0 0 .9rem;
+}
+.rail ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .1rem; }
+.rail a {
+  display: grid; grid-template-columns: 1.4rem 1fr; gap: .35rem;
+  font: 400 13.5px/1.35 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--muted); text-decoration: none; padding: .32rem .5rem .32rem 0;
+  border-left: 2px solid transparent; padding-left: .6rem;
+}
+.rail a:hover { color: var(--ink); }
+.rail a .n { color: var(--petrol); font-variant-numeric: tabular-nums; }
+.rail a.on { color: var(--ink); border-left-color: var(--petrol); font-weight: 500; }
+.rail a.pending, .toc-mobile a.pending { color: var(--muted); opacity: .45; cursor: default; }
+.rail a.pending::after {
+  content: "soon"; grid-column: 2; font-size: 9.5px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--amber); opacity: .8;
+}
+.xref-soon { color: var(--muted); border-bottom: 1px dotted var(--rule); cursor: help; }
+.rail-foot { margin-top: 1.4rem; padding-left: .6rem; }
+.rail-foot a { padding: .2rem 0; }
+
+.themebtn {
+  margin-top: 1rem; margin-left: .6rem;
+  font: 500 11.5px/1 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .06em; text-transform: uppercase;
+  background: transparent; color: var(--muted);
+  border: 1px solid var(--rule); border-radius: 999px;
+  padding: .45rem .75rem; cursor: pointer;
+}
+.themebtn:hover { color: var(--ink); border-color: var(--petrol); }
+
+/* ------------------------------------------------------------ masthead -- */
+.masthead { padding: 3.2rem 0 0; }
+.eyebrow {
+  font: 600 11px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--petrol);
+}
+.masthead .rule { height: 1.5px; background: var(--petrol); margin: .7rem 0 1.4rem; }
+.masthead h1 {
+  font: 600 clamp(1.9rem, 4.4vw, 2.6rem)/1.15 "IBM Plex Sans", system-ui, sans-serif;
+  margin: 0 0 .6rem; letter-spacing: -.015em; text-wrap: balance;
+}
+.masthead h1 span { display: block; color: var(--ink-2); font-weight: 400; font-size: .72em; margin-top: .3rem; }
+.masthead .dek { color: var(--muted); font-size: 1.05rem; margin: 0 0 1.2rem; max-width: 34rem; }
+.masthead .by { font: 400 14px/1.5 "IBM Plex Sans", system-ui, sans-serif; color: var(--ink-2); }
+.masthead .by em { color: var(--muted); font-style: normal; display: block; font-size: 13px; }
+
+.howto {
+  margin: 2rem 0 2.6rem; padding: 1.2rem 1.3rem;
+  background: var(--tint-intuition); border: 1px solid color-mix(in srgb, var(--petrol) 30%, transparent);
+  border-radius: 3px;
+}
+.howto h2 {
+  font: 600 11px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--petrold); margin: 0 0 .7rem;
+}
+.howto p { margin: 0 0 .7rem; font-size: .96rem; }
+.howto ul { list-style: none; margin: .2rem 0 0; padding: 0; display: grid; gap: .3rem; font-size: .94rem; }
+.howto li { display: grid; grid-template-columns: 1.4rem 1fr; }
+.howto .k { font-weight: 600; }
+
+/* -------------------------------------------------------------- prose --- */
+.prose { margin-top: 2.4rem; }
+.prose p { margin: 0 0 1.05rem; }
+.sec-h {
+  font: 600 1.42rem/1.25 "IBM Plex Sans", system-ui, sans-serif;
+  margin: 3.4rem 0 1.1rem; padding-bottom: .5rem;
+  border-bottom: 1.5px solid var(--petrol);
+  display: flex; align-items: baseline; gap: .7rem; text-wrap: balance;
+}
+.sec-h .secnum {
+  font-size: .72em; font-variant-numeric: tabular-nums;
+  background: var(--petrold); color: var(--paper);
+  padding: .12em .5em; border-radius: 2px; flex: none;
+}
+.sub-h {
+  font: 600 1.06rem/1.3 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--petrold); margin: 2rem 0 .7rem;
+}
+.par-h {
+  font: 600 .96rem/1.3 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--plum); margin: 1.5rem 0 .5rem;
+}
+.xref { font-variant-numeric: tabular-nums; }
+code {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .88em; background: var(--tint-example); padding: .1em .32em; border-radius: 2px;
+}
+
+/* --------------------------------------------------------------- boxes -- */
+.box { margin: 1.5rem 0; border-radius: 3px; padding: .95rem 1.15rem; }
+.box-head { display: flex; align-items: center; gap: .5rem; margin-bottom: .5rem; }
+.box-icon { font-size: .85rem; }
+.box-title {
+  font: 600 10.5px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .12em; text-transform: uppercase;
+}
+.box-body > p:last-child { margin-bottom: 0; }
+.box-body p { font-size: .97rem; }
+
+.box-intuition { background: var(--tint-intuition); border-left: 3px solid var(--petrol); }
+.box-intuition .box-icon, .box-intuition .box-title { color: var(--petrold); }
+.box-key { background: var(--tint-key); border: 1px solid var(--amber); }
+.box-key .box-icon, .box-key .box-title { color: var(--amber); }
+.box-example { background: var(--tint-example); border-left: 3px solid var(--slate); }
+.box-example .box-icon, .box-example .box-title { color: var(--slate); }
+.box-pitfall { background: var(--tint-pitfall); border-left: 3px solid var(--rose); }
+.box-pitfall .box-icon, .box-pitfall .box-title { color: var(--rose); }
+.box-code { background: var(--tint-code); border: 1px solid var(--ink); }
+.box-code .box-icon, .box-code .box-title { color: var(--ink); }
+.box-code .box-body { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .84rem; line-height: 1.75; }
+.box-code .ind { display: inline-block; width: 1.6em; }
+.box-code .cmt { color: var(--muted); font-style: italic; }
+
+/* lists carried over from the LaTeX source */
+.tex-list { margin: .2rem 0 1rem; padding-left: 1.25rem; }
+.tex-list li { margin: 0 0 .4rem; }
+.box-body .tex-list { margin-bottom: .2rem; font-size: .97rem; }
+
+details.box-deep { background: var(--tint-deep); border-left: 3px solid var(--plum); padding: 0; }
+details.box-deep summary {
+  display: flex; align-items: center; gap: .5rem; cursor: pointer;
+  padding: .8rem 1.15rem; list-style: none;
+}
+details.box-deep summary::-webkit-details-marker { display: none; }
+details.box-deep summary::after {
+  content: "+"; margin-left: auto; color: var(--plum);
+  font: 400 1.1rem/1 "IBM Plex Sans", system-ui, sans-serif;
+}
+details.box-deep[open] summary::after { content: "–"; }
+details.box-deep summary .box-icon, details.box-deep summary .box-title { color: var(--plum); }
+details.box-deep .box-hint {
+  font: 400 11.5px/1 "IBM Plex Sans", system-ui, sans-serif; color: var(--muted);
+  font-style: italic;
+}
+details.box-deep[open] .box-hint { display: none; }
+details.box-deep .box-body { padding: 0 1.15rem 1rem; }
+
+/* --------------------------------------------------------------- panel -- */
+.panel {
+  width: var(--wide);
+  margin: 2.2rem 0 2.4rem calc((100% - var(--wide)) / 2);
+}
+.panel figcaption {
+  font: 400 13.5px/1.55 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--ink-2); margin-top: .7rem; max-width: 46rem;
+}
+.panel figcaption .figlab { font-weight: 600; color: var(--petrold); }
+.panel-pending { display: none; }
+
+.bench {
+  background: var(--bench);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--petrol);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.bench-head {
+  display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap;
+  padding: .8rem 1.1rem .1rem;
+}
+.bench-title { font: 600 .98rem/1.3 "IBM Plex Sans", system-ui, sans-serif; margin: 0; }
+.bench-note {
+  font: 400 12px/1.4 "IBM Plex Sans", system-ui, sans-serif; color: var(--muted);
+  font-style: italic; margin-left: auto;
+}
+.bench-body { display: grid; grid-template-columns: minmax(0, 1fr) 15.5rem; gap: 0; align-items: stretch; }
+.stage { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem 1rem; padding: .8rem 1rem; min-width: 0; }
+.stage-3 { grid-template-columns: 1.15fr 1fr 1fr; }
+.stage-1 { grid-template-columns: 1fr; }
+.stage-1 canvas { max-height: 380px; }
+.cv-wrap { position: relative; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+.cv-wrap canvas { width: 100%; flex: 1 1 auto; min-height: 230px; max-height: 330px; display: block; touch-action: none; }
+
+.cv-cap {
+  font: 500 10.5px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+  margin-bottom: .1rem;
+}
+
+.controls {
+  border-left: 1px solid var(--rule);
+  padding: .9rem 1rem; display: flex; flex-direction: column; gap: .75rem;
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+.ctl { display: flex; flex-direction: column; gap: .3rem; }
+.ctl-label { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.ctl-name {
+  font: 500 12px/1.3 "IBM Plex Sans", system-ui, sans-serif; color: var(--ink-2);
+}
+.ctl-value {
+  font: 500 12px/1.3 "IBM Plex Mono", ui-monospace, monospace; color: var(--petrold);
+  font-variant-numeric: tabular-nums;
+}
+.ctl-track { position: relative; padding-bottom: .1rem; }
+.ctl-marks { position: relative; height: .9rem; }
+.ctl-mark {
+  position: absolute; top: 0; transform: translateX(-50%);
+  font: 500 9.5px/1 "IBM Plex Sans", system-ui, sans-serif; color: var(--amber);
+  white-space: nowrap;
+}
+.ctl-mark::before {
+  content: ""; position: absolute; left: 50%; top: -.55rem; width: 1px; height: .4rem;
+  background: var(--amber);
+}
+
+input[type="range"] {
+  -webkit-appearance: none; appearance: none; width: 100%; background: transparent; margin: 0;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 3px; background: var(--rule); border-radius: 2px;
+}
+input[type="range"]::-moz-range-track { height: 3px; background: var(--rule); border-radius: 2px; }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 15px; height: 15px; margin-top: -6px; border-radius: 50%;
+  background: var(--petrold); border: 2px solid var(--surface); cursor: grab;
+  box-shadow: 0 1px 2px rgba(0,0,0,.25);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 13px; height: 13px; border-radius: 50%;
+  background: var(--petrold); border: 2px solid var(--surface); cursor: grab;
+}
+
+.seg { display: flex; border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; }
+.seg-btn {
+  flex: 1; padding: .35rem .4rem; border: 0; background: transparent; cursor: pointer;
+  font: 500 11.5px/1.3 "IBM Plex Sans", system-ui, sans-serif; color: var(--muted);
+}
+.seg-btn.on { background: var(--petrold); color: var(--paper); }
+.ctl-toggle { gap: .35rem; }
+
+.ctl-buttons { flex-direction: row; flex-wrap: wrap; gap: .35rem; }
+.btn {
+  font: 500 11.5px/1.3 "IBM Plex Sans", system-ui, sans-serif;
+  padding: .38rem .6rem; border: 1px solid var(--rule); background: var(--surface);
+  color: var(--ink-2); border-radius: 3px; cursor: pointer;
+}
+.btn:hover { border-color: var(--petrol); color: var(--ink); }
+.btn-primary { background: var(--petrold); border-color: var(--petrold); color: var(--paper); }
+.btn-primary:hover { color: var(--paper); filter: brightness(1.08); }
+.ctl-check { flex-direction: row; align-items: center; gap: .45rem; }
+.ctl-check input { accent-color: var(--petrold); }
+.ctl-hint {
+  margin: auto 0 0; padding-top: .6rem; border-top: 1px dashed var(--rule);
+  font: 400 11.5px/1.55 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--muted);
+}
+.ctl-hint::first-line { font-weight: 500; }
+
+.bench-legend {
+  display: flex; flex-wrap: wrap; gap: .15rem 1.15rem;
+  padding: .45rem 1rem .5rem; border-top: 1px dashed var(--rule);
+  font: 400 12px/1.7 "IBM Plex Sans", system-ui, sans-serif; color: var(--ink-2);
+  background: var(--bench);
+}
+.bench-legend .lg { display: inline-flex; align-items: center; gap: .4rem; }
+.bench-legend .lg-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.bench-legend .lg-ring { width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+  border: 1.5px solid; background: transparent; }
+.bench-legend .lg-line { width: 15px; height: 2.4px; border-radius: 2px; display: inline-block; }
+.bench-legend .lg-dash { width: 15px; height: 0; display: inline-block;
+  border-top: 2px dashed; }
+.bench-legend .lg-band { width: 15px; height: 9px; border-radius: 2px; display: inline-block;
+  opacity: .45; }
+
+.readout {
+  display: flex; flex-wrap: wrap; gap: 0 1.2rem;
+  padding: .55rem 1.1rem; border-top: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  font: 400 12px/1.9 "IBM Plex Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.ro-k { color: var(--muted); }
+.ro-v { color: var(--ink); margin-left: .4em; }
+.ro.dim .ro-v { color: var(--muted); }
+.ro.live .ro-v { color: var(--petrold); }
+.ro.good .ro-v { color: var(--good); }
+.ro.warn .ro-v { color: var(--warn); }
+.ro.bad .ro-v { color: var(--bad); }
+
+.codeline {
+  padding: .5rem 1.1rem .6rem; border-top: 1px solid var(--rule);
+  font: 400 12px/1.6 "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--ink-2); background: var(--tint-code);
+  display: flex; gap: 1rem; flex-wrap: wrap;
+}
+.code-py { white-space: pre; }
+.code-cmt { color: var(--muted); font-style: italic; }
+
+/* ------------------------------------------------------------- codelab -- */
+.codelab {
+  margin: 1.7rem 0;
+  background: var(--tint-code);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--ink);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.codelab-head {
+  display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap;
+  padding: .6rem .9rem .2rem;
+}
+.codelab-head .eyebrow { color: var(--ink-2); }
+.codelab-note {
+  font: 400 11.5px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--muted); font-style: italic; margin-left: auto;
+}
+.codelab-body {
+  margin: 0; padding: .5rem .9rem .9rem;
+  font: 400 13px/1.85 "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--ink-2);
+  overflow-x: auto; white-space: pre;
+}
+.codelab-body .c-kw  { color: var(--plum); }
+.codelab-body .c-str { color: var(--petrold); }
+.codelab-body .c-num { color: var(--amber); }
+.codelab-body .c-cmt { color: var(--muted); font-style: italic; }
+
+.codenum {
+  font: 500 13px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--paper); background: var(--petrold);
+  border: 0; border-radius: 3px; padding: 0 .3em;
+  text-align: center; cursor: text;
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, black 18%, transparent);
+}
+.codenum:hover { filter: brightness(1.12); }
+.codenum:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
+.codenum-word { background: var(--plum); }
+
+/* --------------------------------------------------------------- misc --- */
+.eq { margin: 1rem 0; overflow-x: auto; overflow-y: hidden; }
+mjx-container { max-width: 100%; }
+mjx-container[display="true"] {
+  overflow-x: auto; overflow-y: hidden;
+  min-width: 0 !important;              /* MathJax sets one inline for the tag column */
+  margin: 1rem 0 !important; padding-block: 2px;
+}
+mjx-container[display="true"] > svg { max-width: none; }
+
+.endnote {
+  margin: 4rem 0 0; padding: 1.1rem 1.2rem; border: 1px dashed var(--rule);
+  border-radius: 3px; color: var(--muted); font-size: .95rem;
+}
+.endnote strong { color: var(--ink); }
+
+.toc-mobile { display: none; }
+
+@media (max-width: 1180px) {
+  .page { grid-template-columns: minmax(0, 1fr); }
+  .rail { display: none; }
+  .toc-mobile { display: block; margin: 1.5rem 0 0; }
+  .toc-mobile summary { font: 600 11px/1.4 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); cursor: pointer; }
+  .toc-mobile ol { list-style: none; padding: .6rem 0 0; margin: 0; display: grid; gap: .25rem; }
+  .toc-mobile a { font: 400 14px/1.4 "IBM Plex Sans", system-ui, sans-serif; color: var(--ink-2); text-decoration: none; }
+}
+@media (max-width: 900px) {
+  .bench-body { grid-template-columns: minmax(0, 1fr); }
+  .controls { border-left: 0; border-top: 1px solid var(--rule); }
+  .ctl { max-width: 26rem; }
+}
+@media (max-width: 900px) {
+  .stage-3 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 620px) {
+  body { font-size: 16.5px; }
+  .stage, .stage-3 { grid-template-columns: minmax(0, 1fr); }
+  .codelab-body { font-size: 12px; }
+  .page { padding: 0 1rem 4rem; }
+  :root { --wide: calc(100vw - 2rem); }
+}
+
+@media print {
+  .rail, .controls, .themebtn { display: none; }
+  .bench { break-inside: avoid; }
+}
+
+/* ==========================================================================
+   Site chrome: the bar that sits on top of every chapter, and the hub page.
+   Uses the same tokens as style.css — nothing new is invented here.
+   ========================================================================== */
+
+/* ---- the bar on every chapter ---- */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; gap: .55rem;
+  padding: .5rem max(1.2rem, calc((100vw - var(--wide)) / 2));
+  background: color-mix(in srgb, var(--paper) 96%, transparent);
+  backdrop-filter: saturate(1.2) blur(8px);
+  border-bottom: 1px solid var(--rule);
+  font: 400 13px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--muted);
+}
+.topbar a { color: var(--ink-2); text-decoration: none; }
+.topbar a:hover { color: var(--petrold); }
+.tb-home { font-weight: 600; letter-spacing: .01em; white-space: nowrap; }
+.tb-sep { color: var(--rule); }
+.tb-ch { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tb-ch b { color: var(--ink-2); font-weight: 500; }
+.tb-nav { margin-left: auto; display: flex; align-items: center; gap: .1rem; flex: none; }
+.tb-nav a, .tb-nav span {
+  padding: .2rem .5rem; border-radius: 3px; white-space: nowrap;
+  border: 1px solid transparent;
+}
+.tb-nav a:hover { border-color: var(--rule); background: var(--surface); }
+.tb-nav .off { color: var(--muted); opacity: .4; }
+@media (max-width: 700px) {
+  .tb-ch { display: none; }
+  .tb-sep { display: none; }
+}
+/* the rail sits under the bar rather than behind it */
+.page { padding-top: 0; }
+.rail { top: 2.6rem; height: calc(100vh - 2.6rem); }
+
+/* ---- the hub ---- */
+.hub { max-width: var(--wide); margin: 0 auto; padding: 0 1.2rem 5rem; }
+.hub-head { padding: 4rem 0 0; max-width: 47rem; }
+.hub-head .eyebrow {
+  font: 500 12px/1 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--petrol); margin: 0;
+}
+.hub-head .rule { height: 1.5px; background: var(--petrol); margin: .7rem 0 1.4rem; }
+.hub-head h1 {
+  font: 600 clamp(2.1rem, 5vw, 3rem)/1.08 "Source Serif 4", Georgia, serif;
+  color: var(--ink); margin: 0 0 .5rem; letter-spacing: -.015em;
+}
+.hub-head .dek { color: var(--ink-2); font-size: 1.08rem; margin: 0 0 .8rem; }
+.hub-head .dek2 { color: var(--muted); font-size: .98rem; margin: 0 0 1.2rem; }
+.hub-head .by { font: 400 14px/1.6 "IBM Plex Sans", system-ui, sans-serif; color: var(--muted); }
+.hub-head .by b { color: var(--ink-2); font-weight: 500; }
+
+.hub h2.hub-h {
+  font: 600 .78rem/1 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--muted);
+  margin: 3.2rem 0 1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--rule);
+}
+
+.chlist { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.chcard {
+  display: grid; grid-template-columns: 3.2rem 1fr; align-items: baseline;
+  gap: 0 1rem; padding: 1rem 1.2rem; border: 1px solid var(--rule); border-radius: 4px;
+  background: var(--surface); text-decoration: none; color: inherit;
+  transition: border-color .15s, transform .15s;
+}
+a.chcard:hover { border-color: var(--petrol); transform: translateY(-1px); }
+.chcard .num {
+  grid-column: 1; grid-row: 1 / span 3;
+  font: 600 1.55rem/1 "Source Serif 4", Georgia, serif; color: var(--petrol);
+  font-variant-numeric: tabular-nums;
+}
+.chcard .t { grid-column: 2; grid-row: 1;
+  font: 600 1.06rem/1.3 "Source Serif 4", Georgia, serif; color: var(--ink); margin: 0; }
+.chcard .t em { font-style: normal; font-weight: 400; color: var(--ink-2); }
+.chcard .b { grid-column: 2; grid-row: 2; color: var(--ink-2); font-size: .93rem;
+  margin: .35rem 0 0; max-width: 46rem; }
+.chcard .s { grid-column: 2; grid-row: 3; margin: .5rem 0 0;
+  font: 400 12px/1.6 "IBM Plex Sans", system-ui, sans-serif; color: var(--muted); }
+.chcard.soon { background: transparent; border-style: dashed; }
+.chcard.soon .num, .chcard.soon .t { color: var(--muted); }
+.chcard.soon .s { font-style: italic; }
+@media (max-width: 640px) {
+  .chcard { grid-template-columns: 2.2rem 1fr; }
+  .chcard .t, .chcard .b, .chcard .s { grid-column: 2; }
+}
+
+.hub-foot { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--rule);
+  color: var(--muted); font-size: .9rem; max-width: 40rem; }
+.hub-foot p { margin: 0 0 .6rem; }
+.hub .themebtn { position: fixed; right: 1rem; bottom: 1rem; background: var(--surface); }
+
+
+/* phones: the topbar is the only thing that does not fit at 390px */
+@media (max-width: 640px) {
+  .topbar { flex-wrap: wrap; row-gap: .2rem; }
+  .tb-sep, .tb-ch { display: none; }
+  .tb-nav { margin-left: auto; }
+}
+
+/* margin note: floated into the text column, the prose wraps around it */
+aside.recall {
+  float: right; clear: right; width: min(250px, 42%); margin: .15rem 0 .7rem 1.3rem;
+  background: var(--tint-key, #FBF1DC); border-left: 3px solid var(--amber, #B8821F);
+  border-radius: 3px; padding: .6rem .75rem; font-size: 13.5px; line-height: 1.5;
+  color: var(--ink);
+}
+aside.recall b {
+  display: block; margin-bottom: .3rem; color: var(--amber, #B8821F);
+  font: 600 10.5px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .09em; text-transform: uppercase;
+}
+@media (max-width: 720px) { aside.recall { float: none; width: auto; margin: .8rem 0; } }
+.ctl-hint.ctl-try { color: var(--ink); border-top: 1px dashed var(--rule);
+  padding-top: .5rem; margin-top: .55rem; }
+span.sans { font: 500 13px/1.5 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .01em; }
+/* pseudocode inside a code box: an indent, and a right-aligned side comment */
+.pcind { display: inline-block; width: 1.6em; }
+.pcfill { display: inline-block; width: 1.4em; }
+.box-code .box-body p { text-indent: 0; }
+</style>
+<style id="theme-uc3m">
+/* ==========================================================================
+   Theme (2026-11): white page, Carlito, a palette of UC3M-like blues and
+   grays for the page itself. The data colors of the figures (--petrol,
+   --amber, --plum, --rose) are unchanged, so the drawings match the PDF.
+   ========================================================================== */
+:root {
+  --paper: #FFFFFF; --surface: #FFFFFF; --bench: #F5F7FA;
+  --ink: #1B2230; --ink-2: #384152; --muted: #636B78;
+  --rule: #D6DBE3; --grid: #BCC4CF; --grid-faint: #E9ECF1;
+  --navy: #0B2A6F; --blue: #1F4FA0; --blue-2: #3A6CC0; --sky: #EAF0F9; --gray-t: #F2F4F7;
+  --red: #A8322D; --red-t: #FBEFEE;
+  --tint-key: #EEF3FB; --tint-deep: #F3F4F7; --tint-pitfall: #FBEFEE; --tint-example: #F2F4F7;
+  --tint-intuition: #EEF3FB; --tint-code: #FFFFFF;
+  --col: 48rem; --wide: var(--col);
+  --sans: "Carlito", "Calibri", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #11151C; --surface: #161B24; --bench: #1A202B;
+  --ink: #E6E9EF; --ink-2: #C5CBD6; --muted: #949CAA;
+  --rule: #2B3342; --grid: #3A4456; --grid-faint: #222A36;
+  --navy: #9DB8F0; --blue: #8AAAE8; --blue-2: #6F93DD; --sky: #18233A; --gray-t: #1C222D;
+  --red: #E58C86; --red-t: #2A1A1C;
+  --tint-key: #18233A; --tint-deep: #1C222D; --tint-pitfall: #2A1A1C; --tint-example: #1C222D;
+  --tint-intuition: #18233A; --tint-code: #141922;
+} }
+:root[data-theme="dark"] {
+  --paper: #11151C; --surface: #161B24; --bench: #1A202B;
+  --ink: #E6E9EF; --ink-2: #C5CBD6; --muted: #949CAA;
+  --rule: #2B3342; --grid: #3A4456; --grid-faint: #222A36;
+  --navy: #9DB8F0; --blue: #8AAAE8; --blue-2: #6F93DD; --sky: #18233A; --gray-t: #1C222D;
+  --red: #E58C86; --red-t: #2A1A1C;
+  --tint-key: #18233A; --tint-deep: #1C222D; --tint-pitfall: #2A1A1C; --tint-example: #1C222D;
+  --tint-intuition: #18233A; --tint-code: #141922;
+}
+
+/* ---- type ---- */
+body { font-family: var(--sans); font-size: 16.5px; line-height: 1.45; background: var(--paper); }
+.prose p, .box-body p, .howto p, .prose li { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.prose p { margin: 0 0 .75rem; }
+a { color: var(--blue); }
+.topbar, .rail-title, .rail a, .themebtn, .eyebrow, .masthead .by, .howto h2, .sec-h, .sub-h, .par-h,
+.box-title, .bench-title, .bench-note, .cv-cap, .ctl-name, .seg-btn, .btn, .ctl-hint, .bench-legend,
+.panel figcaption, .codelab-note, .toc-mobile summary, .toc-mobile a, aside.recall b, span.sans,
+.chcard .s, .hub-head .by, .hub h2.hub-h, .hub-head .eyebrow, .ctl-mark, .rail a.pending::after {
+  font-family: var(--sans);
+}
+
+/* ---- layout: one column for text and figures ---- */
+.page { grid-template-columns: 13rem minmax(0, 1fr); gap: 0 2.2rem; max-width: 68rem; }
+.panel { width: 100%; margin: 1.4rem 0 1.6rem; }
+.panel figcaption { font-size: 14.5px; line-height: 1.45; max-width: none; text-align: justify; hyphens: auto; color: var(--ink-2); }
+.panel figcaption .figlab { color: var(--navy); }
+
+/* ---- page header: small ---- */
+.masthead { padding: 1.8rem 0 0; }
+.masthead .eyebrow { font-size: 11.5px; color: var(--blue); }
+.masthead .rule { height: 1px; background: var(--navy); margin: .45rem 0 .9rem; }
+.masthead h1 { font: 700 1.85rem/1.15 var(--sans); color: var(--navy); letter-spacing: 0; margin: 0 0 .35rem; }
+.masthead .by { font-size: 14.5px; }
+.masthead .by em { font-size: 13.5px; }
+.howto { margin: 1.2rem 0 1.4rem; padding: .8rem 1rem; background: var(--gray-t); border: 0; border-left: 3px solid var(--navy); border-radius: 2px; }
+.howto h2 { color: var(--navy); font-size: 11.5px; margin-bottom: .4rem; }
+.howto p { font-size: 15.5px; margin-bottom: 0; }
+
+/* ---- headings ---- */
+.prose { margin-top: 1.2rem; }
+.sec-h { font: 700 1.3rem/1.25 var(--sans); color: var(--navy); margin: 2.2rem 0 .7rem; padding-bottom: .3rem; border-bottom: 1px solid var(--navy); }
+.sec-h .secnum { background: var(--navy); color: #FFFFFF; font-size: .8em; padding: .05em .45em; }
+:root[data-theme="dark"] .sec-h .secnum { color: var(--paper); }
+.sub-h { font: 700 1.05rem/1.3 var(--sans); color: var(--blue); margin: 1.4rem 0 .45rem; }
+.par-h { font: 700 .98rem/1.3 var(--sans); color: var(--ink); margin: 1rem 0 .3rem; }
+
+/* ---- rail and top bar ---- */
+.rail { padding-top: 2rem; }
+.rail a { font-size: 14px; padding-top: .22rem; padding-bottom: .22rem; }
+.rail a .n { color: var(--blue); }
+.rail a.on { border-left-color: var(--navy); }
+.topbar { font-size: 13.5px; background: color-mix(in srgb, var(--paper) 96%, transparent); padding-left: max(1.2rem, calc((100vw - 68rem) / 2 + 1.5rem)); padding-right: max(1.2rem, calc((100vw - 68rem) / 2 + 1.5rem)); }
+.tb-home { color: var(--navy) !important; }
+.themebtn:hover { border-color: var(--blue); }
+
+/* ---- boxes ---- */
+.box { margin: 1.1rem 0; padding: .75rem .95rem; border-radius: 2px; }
+.box-body p { font-size: 15.5px; }
+.box-key { background: var(--tint-key); border: 1px solid var(--blue); border-left: 3px solid var(--navy); }
+.box-key .box-icon, .box-key .box-title { color: var(--navy); }
+details.box-deep { background: var(--tint-deep); border-left: 3px solid #6B7486; }
+details.box-deep summary .box-icon, details.box-deep summary .box-title, details.box-deep summary::after { color: var(--ink-2); }
+.box-pitfall { background: var(--tint-pitfall); border-left: 3px solid var(--red); }
+.box-pitfall .box-icon, .box-pitfall .box-title { color: var(--red); }
+.box-intuition { background: var(--tint-intuition); border-left-color: var(--blue); }
+.box-code { border: 1px solid var(--ink-2); }
+.box-body { overflow-x: auto; overflow-y: hidden; }
+/* algorithms and listings: the text of the steps is prose, not code, and is not justified */
+.box-code .box-body { font-family: var(--sans); font-size: 15.5px; line-height: 1.45; }
+.box-code .box-body p, .box-code .box-body li { text-align: left; hyphens: manual; }
+.box-body .boxlist, .box-body .tex-list, .box-body ol, .box-body ul { margin: .3rem 0 .4rem; padding-left: 1.5rem; }
+.box-body li { margin: .2rem 0; }
+/* a reminder of an earlier definition: a short note after the paragraph that uses it */
+aside.recall { float: none; clear: none; width: auto; margin: -.2rem 0 .9rem; padding: .45rem .8rem;
+  background: var(--gray-t); border-left: 3px solid var(--blue); border-radius: 2px; font-size: 14.5px; line-height: 1.45; }
+aside.recall b { display: inline; margin: 0 .5rem 0 0; color: var(--navy); }
+
+/* ---- equations never leave their box ---- */
+.prose, .box-body, .panel figcaption { min-width: 0; }
+mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; margin: .7rem 0 !important; }
+mjx-container:not([display="true"]) { max-width: 100%; }
+
+/* ---- figures: one frame for all of them ---- */
+.bench { background: var(--bench); border: 1px solid var(--rule); border-top: 2px solid var(--navy); border-radius: 2px; }
+.bench-head { padding: .55rem .85rem .05rem; }
+.bench .eyebrow { color: var(--navy); }
+.bench-title { font: 700 .98rem/1.3 var(--sans); }
+.bench-note { font-size: 12.5px; }
+.bench-body { grid-template-columns: minmax(0, 1fr); }
+.stage { padding: .6rem .85rem; }
+.controls { border-left: 0; border-top: 1px solid var(--rule); padding: .6rem .85rem .7rem;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); gap: .55rem 1.2rem; align-items: start; background: var(--surface); }
+.controls .ctl-hint { grid-column: 1 / -1; margin: 0; padding-top: .45rem; font-size: 13px; }
+.controls .ctl-buttons { align-self: end; }
+.ctl { max-width: none; }
+.ctl-name, .seg-btn, .btn { font-size: 13px; }
+.ctl-value, .ctl-name i { color: var(--blue); }
+.seg-btn.on, .btn-primary { background: var(--navy); border-color: var(--navy); color: #FFFFFF; }
+:root[data-theme="dark"] .seg-btn.on, :root[data-theme="dark"] .btn-primary { color: var(--paper); }
+input[type="range"]::-webkit-slider-thumb { background: var(--navy); }
+input[type="range"]::-moz-range-thumb { background: var(--navy); }
+.cv-cap { font-size: 11px; }
+.readout { padding: .4rem .85rem; font-size: 12px; background: var(--surface); }
+.codelab { border-left-color: var(--navy); }
+.codenum { background: var(--blue); }
+
+/* a figure without controls: the printed drawing inside the same frame */
+.bench-static .stage-static { padding: .6rem .85rem .75rem; }
+.panel .bench-static img.static-fig { display: block; width: 100%; max-width: 100%; margin: 0; padding: 6px;
+  background: #FFFFFF; border-radius: 2px; }
+
+/* parts of a frame that a figure does not use */
+.controls:empty, .readout:empty, .codeline:empty { display: none; }
+.cv-wrap.cv-square-sm canvas { aspect-ratio: 1 / 1; height: auto; min-height: 0; max-height: none; }
+
+/* tables and code */
+table.numtab { font-size: 14.5px; }
+pre.codeblock { font-size: 12.5px; line-height: 1.5; }
+
+@media (max-width: 1100px) {
+  .page { grid-template-columns: minmax(0, 1fr); }
+  .rail { display: none; }
+  .toc-mobile { display: block; margin: 1rem 0 0; }
+}
+@media (max-width: 620px) {
+  body { font-size: 16px; }
+  .prose p, .box-body p, .panel figcaption { text-align: left; }
+  .controls { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* the hub page */
+.hub { max-width: 60rem; }
+.hub-head h1 { font: 700 clamp(1.8rem, 4vw, 2.3rem)/1.1 var(--sans); color: var(--navy); }
+.hub-head .rule { background: var(--navy); }
+.hub-head .eyebrow { color: var(--blue); }
+.chcard .num { font: 700 1.45rem/1 var(--sans); color: var(--navy); }
+.chcard .t { font: 700 1.05rem/1.3 var(--sans); }
+a.chcard:hover { border-color: var(--blue); }
+
+.cv-wrap.cv-square { max-width: 470px; margin-inline: auto; width: 100%; }
+.cv-wrap.cv-square canvas { aspect-ratio: 1 / 1; max-height: 430px; }
+.boxlist { margin: .4rem 0 .2rem 1.1rem; padding: 0; }
+.boxlist li { margin: .25rem 0; }
+pre.codeblock {
+  font: 400 12.5px/1.55 "IBM Plex Mono", ui-monospace, monospace;
+  background: var(--tint-code); border: 1px solid var(--rule); border-radius: 4px;
+  padding: .7rem .85rem; overflow-x: auto; margin: .6rem 0; color: var(--ink);
+}
+.tablewrap { overflow-x: auto; margin: .6rem 0; }
+p code, li code { overflow-wrap: anywhere; }
+table.numtab { border-collapse: collapse; font-size: 14px; width: 100%; }
+table.numtab th, table.numtab td { padding: .38rem .55rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+table.numtab thead th { color: var(--muted); font: 600 11px/1.4 "Carlito", "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .08em; text-transform: uppercase; }
+/* the kernel editor of the filter figure */
+.ctl.k3 { display: grid; gap: .35rem; }
+.k3-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; max-width: 12rem; }
+.k3-in { width: 100%; box-sizing: border-box; font: 500 12.5px/1.3 "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--plum); background: var(--tint-deep); border: 1px solid var(--rule); border-radius: 3px;
+  padding: .3rem .35rem; text-align: center; }
+.k3-in:focus { outline: 2px solid var(--plum); outline-offset: -1px; }
+.seg { flex-wrap: wrap; }
+.seg-btn { flex: 1 1 auto; }
+.moe-text { font: 500 15px/2.1 "IBM Plex Mono", ui-monospace, monospace; word-break: break-all; padding: .3rem 0; }
+.moe-ch { display: inline-block; min-width: .62em; text-align: center; color: #fff; margin: 0 1px 2px 0; border-radius: 2px; }
+.moe-input { width: 100%; box-sizing: border-box; font: 400 13px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 3px; padding: .3rem; }
+.stage.stage-shift { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); }
+@media (max-width: 720px) { .moe-text { font: 500 15px/2.1 "IBM Plex Mono", ui-monospace, monospace; word-break: break-all; padding: .3rem 0; }
+.moe-ch { display: inline-block; min-width: .62em; text-align: center; color: #fff; margin: 0 1px 2px 0; border-radius: 2px; }
+.moe-input { width: 100%; box-sizing: border-box; font: 400 13px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 3px; padding: .3rem; }
+.stage.stage-shift { grid-template-columns: minmax(0, 1fr); } }
+p.tablecap { font-size: .92rem; color: var(--ink-2, var(--ink)); margin: 1.2rem 0 .3rem; }
+img.static-fig { display: block; width: 100%; max-width: 760px; margin: .4rem auto .2rem;
+  background: #fff; border-radius: 4px; padding: 6px; box-sizing: border-box; }
+</style>
+<script>
+/* a displayed equation wider than its column is scaled down to fit (to 55% at most), then scrolls */
+function fitEquations() {
+  document.querySelectorAll('mjx-container[display="true"]').forEach(m => {
+    m.style.fontSize = '';
+    const avail = m.clientWidth, need = m.scrollWidth;
+    if (need > avail + 1) m.style.fontSize = Math.max(0.55, avail / need) * 100 + '%';
+  });
+}
+window.addEventListener('load', () => {
+  const go = () => (window.MathJax && MathJax.startup && MathJax.startup.promise ? MathJax.startup.promise : Promise.resolve()).then(fitEquations);
+  setTimeout(go, 50);
+  let t = null; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fitEquations, 150); });
+});
+/* figures shown as the printed drawing get the frame, the number and a title, like the others */
+document.addEventListener('DOMContentLoaded', () => {
+  /* a recall note goes after the paragraph that uses the definition */
+  document.querySelectorAll('aside.recall').forEach(a => {
+    let p = a.nextElementSibling;
+    while (p && p.tagName === 'ASIDE') p = p.nextElementSibling;
+    if (p && p.tagName === 'P') p.after(a);
+  });
+  document.querySelectorAll('figure.panel img.static-fig').forEach(img => {
+    const fig = img.closest('figure'), lab = fig.querySelector('.figlab'), cap = fig.querySelector('figcaption');
+    let t = cap ? cap.cloneNode(true) : null;
+    if (t) { const l = t.querySelector('.figlab'); if (l) l.remove(); }
+    let title = t ? t.textContent.trim() : '';
+    const m = title.match(/^(.*?[a-z0-9)\]])\.\s/);
+    title = (m ? m[1] : title).replace(/\s+/g, ' ');
+    if (title.length > 90 || /\$|\\\(/.test(title)) title = '';
+    const bench = document.createElement('div'); bench.className = 'bench bench-static';
+    const head = document.createElement('div'); head.className = 'bench-head';
+    const eb = document.createElement('span'); eb.className = 'eyebrow'; eb.textContent = lab ? lab.textContent.replace(/\.\s*$/, '') : '';
+    head.append(eb);
+    if (title) { const h = document.createElement('h5'); h.className = 'bench-title'; h.textContent = title; head.append(h); }
+    const st = document.createElement('div'); st.className = 'stage-static';
+    img.replaceWith(bench); st.append(img); bench.append(head, st);
+  });
+});
+</script>
+<script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "displayMath": [["$$", "$$"], ["\\[", "\\]"]], "processEnvironments": true, "tags": "ams", "macros": {"xv": "\\mathbf{x}", "wv": "\\mathbf{w}", "Wm": "\\mathbf{W}", "uv": "\\mathbf{u}", "gv": "\\mathbf{g}", "Hm": "\\mathbf{H}", "Xm": "\\mathbf{X}", "Idm": "\\mathbf{I}", "ev": "\\mathbf{e}", "bphi": "\\boldsymbol{\\phi}", "data": "\\mathcal{D}", "sig": "\\sigma", "Loss": "\\mathcal{L}", "Lreg": "\\mathcal{L}_\\lambda", "pred": "\\hat{y}", "softmax": "\\mathrm{softmax}", "R": "\\mathbb{R}", "E": "\\mathbb{E}", "N": "\\mathcal{N}", "KL": "\\mathrm{KL}", "given": "\\,|\\,", "half": "\\tfrac{1}{2}", "Tr": "\\mathrm{Tr}", "dd": "\\mathrm{d}", "argmin": "\\mathop{\\mathrm{arg\\,min}}", "argmax": "\\mathop{\\mathrm{arg\\,max}}", "ind": ["\\mathbb{1}\\!\\left[#1\\right]", 1], "bv": "\\mathbf{b}", "av": "\\mathbf{a}", "zv": "\\mathbf{z}", "hv": "\\mathbf{h}", "dv": "\\boldsymbol{\\delta}", "relu": "\\mathrm{ReLU}", "diag": "\\mathrm{diag}", "Var": "\\mathrm{Var}", "Pm": "\\mathbf{P}", "qv": "\\mathbf{q}", "yv": "\\mathbf{y}", "Wl": ["\\mathbf{W}^{(#1)}", 1], "bl": ["\\mathbf{b}^{(#1)}", 1], "zl": ["\\mathbf{z}^{(#1)}", 1], "hl": ["\\mathbf{h}^{(#1)}", 1], "dl": ["\\boldsymbol{\\delta}^{(#1)}", 1], "coloneqq": "\\mathrel{:=}", "Am": "\\mathbf{A}", "Dm": "\\mathbf{D}", "Pg": "\\hat{\\mathbf{A}}", "Hg": ["\\mathbf{H}^{(#1)}", 1], "Gm": "\\mathbf{G}", "Fm": "\\mathbf{F}", "IoU": "\\mathrm{IoU}", "cv": "\\mathbf{c}", "fv": "\\mathbf{f}", "iv": "\\mathbf{i}", "ov": "\\mathbf{o}", "rv": "\\mathbf{r}", "Jm": "\\mathbf{J}", "Qm": "\\mathbf{Q}", "Bm": "\\mathbf{B}", "Cm": "\\mathbf{C}", "Lam": "\\boldsymbol{\\Lambda}", "Em": "\\mathbf{E}", "vv": "\\mathbf{v}", "sv": "\\mathbf{s}", "Um": "\\mathbf{U}", "PMI": "\\mathrm{PMI}", "kv": "\\mathbf{k}", "Km": "\\mathbf{K}", "Vm": "\\mathbf{V}", "Ym": "\\mathbf{Y}", "Sm": "\\mathbf{S}", "Mm": "\\mathbf{M}", "pv": "\\mathbf{p}", "LN": "\\mathrm{LN}", "FFN": "\\mathrm{FFN}", "GELU": "\\mathrm{GELU}", "Attn": "\\mathrm{Attn}", "RMS": "\\mathrm{RMSNorm}", "SiLU": "\\mathrm{SiLU}", "Rm": "\\mathbf{R}", "cvl": "\\mathbf{c}", "gvec": "\\mathbf{g}", "xlt": ["\\mathbf{x}_{<#1}", 1], "Mk": "\\mathbf{M}", "muv": "\\boldsymbol{\\mu}", "epsv": "\\boldsymbol{\\epsilon}", "Cmat": "\\mathbf{C}", "Mmat": "\\mathbf{M}", "ELBO": "\\mathrm{ELBO}", "sg": "\\mathrm{sg}", "tr": "\\mathrm{tr}", "JS": "\\mathrm{JS}", "pdata": "p_{\\mathrm{data}}", "pth": "p_\\theta"}, "packages": {"[+]": ["boldsymbol"]}}, "svg": {"fontCache": "global", "scale": 1.0}, "options": {"skipHtmlTags": ["script", "noscript", "style", "textarea", "pre", "code"]}, "startup": {"typeset": true}, "loader": {"load": ["[tex]/boldsymbol"]}};</script>
+<script id="MathJax-script" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
+
+</head>
+<body>
+
+<nav class="topbar">
+  <a class="tb-home" href="index.html">Deep Learning with Neural Networks</a><span class="tb-sep">&#9656;</span>
+  <span class="tb-ch"><b>Chapter 18</b> &nbsp;Pretraining Large Language Models at Scale</span>
+  <span class="tb-nav"><a href="ch17.html" title="The Architecture of Current Large Language Models">&#8249;&nbsp;Previous</a><a href="ch19.html" title="Instruction Tuning and Preference Optimization">Next&nbsp;&#8250;</a></span>
+</nav>
+<div class="page">
+<aside class="rail">
+  <p class="rail-title">Contents</p>
+  <ol>
+<li><a href="#sec-data"><span class="n">1</span><span>The pretraining task and its data</span></a></li>
+<li><a href="#sec-bpb"><span class="n">2</span><span>Loss, perplexity and bits per byte</span></a></li>
+<li><a href="#sec-flops"><span class="n">3</span><span>The computation of training</span></a></li>
+<li><a href="#sec-scaling"><span class="n">4</span><span>Scaling laws and the compute-optimal model</span></a></li>
+<li><a href="#sec-memory"><span class="n">5</span><span>The memory of training</span></a></li>
+<li><a href="#sec-parallel"><span class="n">6</span><span>Distributed training</span></a></li>
+<li><a href="#sec-hardware"><span class="n">7</span><span>Hardware and FlashAttention</span></a></li>
+<li><a href="#sec-schedule"><span class="n">8</span><span>Learning-rate schedules and the last stages of pretraining</span></a></li>
+  </ol>
+  <button class="themebtn" type="button">Invert</button>
+</aside>
+
+<main>
+  <header class="masthead">
+    <p class="eyebrow">Chapter 18 &nbsp;&#9656;&nbsp; Deep Learning with Neural Networks</p>
+    <div class="rule"></div>
+    <h1>Pretraining Large Language Models at Scale</h1>
+    <p class="by">Alejandro Lancho &middot; Pablo M. Olmos<em>Departamento de Teor&iacute;a de la Se&ntilde;al y Comunicaciones, Universidad Carlos III de Madrid</em></p>
+  </header>
+
+  <div class="howto">
+    <h2>About this chapter</h2>
+    <p>This chapter presents the pretraining of a large language model. Pretraining is the next-token
+prediction of Chapter 10, applied to a corpus of trillions of tokens with a model of billions of
+parameters, and at this scale three practical questions decide the result. The first is which data
+to use and how to measure the model on it, which leads to filtering, data mixtures and the loss in
+bits per byte. The second is how to divide a fixed computing budget between the size of the model
+and the number of training tokens, which we answer by counting the operations of training and
+fitting scaling laws, here on a small experiment with character models of English Wikipedia text.
+The third is how to fit the computation on real hardware, which requires mixed precision, the
+division of the model and the data among many GPUs, and an attention computation that respects the
+memory hierarchy of the GPU (FlashAttention). The chapter ends with learning-rate schedules and the
+final stages of pretraining, in which the data become more selective and the context longer.</p>
+  </div>
+
+  <details class="toc-mobile">
+    <summary>Contents</summary>
+    <ol><li><a href="#sec-data"><span class="n">1</span><span>The pretraining task and its data</span></a></li>
+<li><a href="#sec-bpb"><span class="n">2</span><span>Loss, perplexity and bits per byte</span></a></li>
+<li><a href="#sec-flops"><span class="n">3</span><span>The computation of training</span></a></li>
+<li><a href="#sec-scaling"><span class="n">4</span><span>Scaling laws and the compute-optimal model</span></a></li>
+<li><a href="#sec-memory"><span class="n">5</span><span>The memory of training</span></a></li>
+<li><a href="#sec-parallel"><span class="n">6</span><span>Distributed training</span></a></li>
+<li><a href="#sec-hardware"><span class="n">7</span><span>Hardware and FlashAttention</span></a></li>
+<li><a href="#sec-schedule"><span class="n">8</span><span>Learning-rate schedules and the last stages of pretraining</span></a></li></ol>
+  </details>
+
+  <article class="prose">
+<h2 id="sec-data" class="sec-h"><span class="secnum">1</span>The pretraining task and its data</h2>
+<p>This section states the task of pretraining, describes the data on which current models are
+pretrained, and introduces the running example of the chapter. Pretraining is the first stage of
+the training of a language model. Its result is a base model, which continues a text in a
+plausible way but does not yet follow instructions. The later stages (Chapters 19 and 20) start
+from this model.</p>
+<h3 class="sub-h">The task</h3>
+<aside class="recall"><b>Recall: teacher forcing</b>The model reads the true previous tokens, not its own predictions, so all
+$T$ positions of a window are trained in one forward pass, with a causal mask.</aside><p>The task is the next-token prediction of Chapter 10. A corpus is a long sequence of tokens. It is
+cut into windows of $T$ tokens, and the model receives each window and predicts, at every position
+$t$, the probability of the next token $x_{t+1}$ given the tokens $x_1, \dots, x_t$. The loss is the
+average cross-entropy over all the positions of all the windows of a batch,
+\begin{equation}\label{eq:lm}
+\Loss = -\frac{1}{BT}\sum_{b=1}^{B}\sum_{t=1}^{T}\log p_\theta\big(x^{(b)}_{t+1} \given x^{(b)}_1,
+\dots, x^{(b)}_t\big),
+\end{equation}
+where $B$ is the number of windows in the batch and $\theta$ are the parameters of the model. Because of the causal mask, the $T$ predictions of a window are computed in one forward pass, so
+one step of training processes $BT$ tokens at once. Nothing in Eq. \eqref{eq:lm} is new. What
+changes at scale is the number of tokens, the number of parameters, and therefore the cost.</p>
+<p>Current models are pretrained on trillions of tokens. Llama 3.1 405B was pretrained on 15.6
+trillion tokens, DeepSeek-V3 on 14.8 trillion, and GLM-5, published in 2026, on about 30 trillion.
+For comparison, the whole English Wikipedia amounts to a few billion tokens, less than one
+thousandth of one of these corpora.</p>
+<h3 class="sub-h">Sources and filtering</h3>
+<p>The data come from four main kinds of sources, namely pages of the web (mostly from Common Crawl, a public
+archive of crawled pages), source code (mostly from GitHub), mathematical and scientific text
+(papers, textbooks, question-and-answer sites), and books. Text in many languages is included. The
+web is by far the largest source, and also the one of the lowest average quality, so most of the
+work on the data is filtering. A typical pipeline applies the following steps in order.
+<ul class="boxlist"><li>Extraction of the text from the HTML of each page, without menus and advertisements.</li><li>Identification of the language of each document.</li><li>Heuristic filters that remove documents that are too short, that consist mostly of symbols
+  or numbers, or that repeat the same line many times.</li><li>Deduplication. Exact duplicates are found by hashing the documents or their lines.
+  Near-duplicates, such as the same article on two sites with different headers, are found with
+  MinHash, which estimates the fraction of shared word sequences between two documents without
+  comparing all pairs.</li><li>Quality classifiers. A small model is trained to separate a reference set of good text
+  (for example, pages cited by Wikipedia, or pages that a language model rates as educational)
+  from random web text, and only the documents with a high score are kept.</li><li>Removal of personal data and of toxic content, and removal of the documents that contain the
+  questions of the benchmarks used later for evaluation (decontamination).</li></ul>
+Deduplication matters because a document repeated a thousand times in the corpus is seen a thousand
+times in one pass. The model then spends capacity on memorizing it, and it is more likely to repeat
+it word for word when it generates text.</p>
+<h3 class="sub-h">Data mixtures and repetition</h3>
+<p>The filtered sources are combined in a data mixture, which fixes the fraction of the training
+tokens taken from each source. The mixture has a large effect on the abilities of the model. More
+code improves programming and also reasoning in general, and more mathematics improves the
+solution of mathematical problems, at the cost of a smaller share of general text. The fractions are
+chosen with small experiments. One method (RegMix) trains many small models, each on a different
+mixture, fits a regression model that predicts the loss on a target set of data from the
+mixture, and selects the mixture with the best predicted loss for the large model. The mixture also
+changes during training, as Section <a class="xref" href="#sec-schedule">8</a> describes.</p>
+<p>When the data of good quality are limited, the question is whether to repeat them. Muennighoff and
+colleagues (2023) trained models of the same size on unique data and on data repeated for several
+epochs. Up to about four epochs, repeated data were almost as useful as new data. Beyond that, the
+value of each further repetition decreased quickly, and after about 16 epochs additional
+computation brought almost no improvement. Current corpora therefore repeat their best sources
+(for example, mathematics or Wikipedia) a few times and the bulk of the web once.</p>
+<h3 class="sub-h">Text generated by models</h3>
+<p>A growing part of the text on the web is generated by language models, and some corpora add
+synthetic text on purpose, for example rewritten web pages or generated exercises with solutions.
+Training repeatedly on the output of earlier models produces model collapse (Shumailov and
+colleagues, 2023). The mechanism can be seen on the simplest model of text, a distribution over
+words estimated by counting.</p>
+<p>Suppose that a word has probability $0.001$ and that a new model is estimated from a sample of
+1,000 words generated by the previous model. The probability that the word does not appear in
+the sample is $0.999^{1000} = 0.37$. With probability $0.37$, then, the new model gives the word
+probability zero, and every later model, estimated from the text of the new one, also gives it
+probability zero. Rare words, rare facts and rare styles are the ones lost, generation after
+generation, and the distribution becomes narrower. A real model is not an estimate by counting, but
+the same two effects are present. A finite sample does not contain the tail of the distribution,
+and every model has small errors that the next one learns as if they were data. The usual remedy is
+to keep the human-written data and add the generated data to it, not replace it, and to filter the
+generated data as strictly as the web.</p>
+<h3 class="sub-h">Packing the documents into windows</h3>
+<p>Documents have very different lengths, while a batch is a block of $B$ windows of exactly $T$ tokens.
+The simplest method concatenates all the documents, with an end-of-sequence token between
+consecutive documents, and cuts the result into windows of $T$ tokens. A window then contains the
+end of one document and the beginning of the next, and no token is wasted on padding. The tokens of
+the second document can attend to those of the first, which is unrelated text. Many current models
+use a document mask, which allows attention only within the same document. Another method, best-fit
+packing, places whole documents into windows like objects into boxes, and cuts only the documents
+longer than $T$.</p>
+<h3 class="sub-h" id="sec-example">The running example</h3>
+<p>The running example is the character model of Chapter 17. The corpus is text8, the first $10^8$
+characters of an English Wikipedia dump, with 27 symbols (the 26 lower-case letters and the space).
+The first 90 million characters are used for training and the last 5 million for testing. The
+model is the current decoder-only block of Chapter 17 (RMSNorm, SwiGLU and RoPE) with $L = 4$
+blocks, 4 heads, context $T = 128$ and batches of $B = 32$ windows. In Section <a class="xref" href="#sec-scaling">4</a> we
+train it with eight widths, from $d = 32$ to $d = 256$, to measure how the loss depends on the size
+of the model and on the number of training characters.</p>
+<h2 id="sec-bpb" class="sec-h"><span class="secnum">2</span>Loss, perplexity and bits per byte</h2>
+<p>This section defines the three measures of a language model used in practice and explains why
+models with different tokenizers are compared in bits per byte.</p>
+<p>The loss of Eq. \eqref{eq:lm}, evaluated on test text, is the average number of nats that the
+model needs per token. Its exponential is the perplexity,
+\begin{equation}\label{eq:ppl}
+\mathrm{PPL} = e^{\Loss}.
+\end{equation}
+A model that gives probability $1/k$ to the correct token at every position has loss $\log k$ and
+perplexity $k$, so the perplexity is the number of equally likely tokens among which the model
+hesitates on average. A loss of $2.3$ nats per token corresponds to a perplexity of about 10.</p>
+<aside class="recall"><b>Recall: cross-entropy</b>$-\log p$ of the correct class, in nats with the natural logarithm and in
+bits with $\log_2$. One nat is $1/\ln 2 = 1.443$ bits.</aside><p>The loss per token cannot be compared between models with different tokenizers. A tokenizer with a
+larger vocabulary produces fewer and longer tokens, and each token is harder to predict, so the
+loss per token increases even when the model is better. The measure that does not depend on the
+tokenizer is the number of bits per byte of text. If a test text of $N_{\mathrm{bytes}}$ bytes is
+split into $N_{\mathrm{tok}}$ tokens and the loss is $\Loss$ nats per token, the total number of
+nats is $N_{\mathrm{tok}}\Loss$, and
+\begin{equation}\label{eq:bpb}
+\mathrm{bpb} = \frac{N_{\mathrm{tok}}\,\Loss}{N_{\mathrm{bytes}}\,\ln 2}.
+\end{equation}
+Consider a test text of 1,000 bytes and two models. Model A splits it into 250 tokens and has a
+loss of $2.4$ nats per token. Model B has a larger vocabulary, splits the text into 200 tokens, and
+has a loss of $2.9$ nats per token. Per token, model A looks better. In total, model A needs
+$250 \times 2.4 = 600$ nats and model B needs $200 \times 2.9 = 580$ nats, so model B assigns the
+text a higher probability. In bits per byte, model A obtains $0.866$ and model B $0.837$.</p>
+<p>Bits per byte also has a direct meaning. A language model can be combined with arithmetic coding to
+compress text, and the compressed size is, up to a few bits, the total loss in bits. Bits per byte is
+therefore the size of the compressed text divided by its original size, times 8. A good current model
+compresses English text to well below one bit per byte.</p>
+<p>In the running example each character is one byte, so bits per character and bits per byte are the
+same number. The model of Chapter 17 with $d = 128$, trained on about 16 million characters, reached
+1.870 bits per character on the test set.</p>
+<h2 id="sec-flops" class="sec-h"><span class="secnum">3</span>The computation of training</h2>
+<p>This section counts the floating-point operations needed to train a transformer, and uses the count
+to estimate the time and the hardware needed for a real model. Two units are used. A FLOP is one
+floating-point operation, and FLOPs is the number of them. FLOP/s is the number per second, the
+speed of a processor.</p>
+<h3 class="sub-h">The cost of a matrix product</h3>
+<p>Almost all the computation of a transformer is in matrix products. The product of an $n \times k$
+matrix by a $k \times m$ matrix has $nm$ entries, and each is a sum of $k$ products, so it takes
+$nk m$ multiplications and as many additions,
+\begin{equation}\label{eq:mm}
+\text{FLOPs}(n \times k \text{ by } k \times m) = 2\,nkm.
+\end{equation}</p>
+<h3 class="sub-h">The forward pass</h3>
+<p>Consider a linear layer with weight matrix $\Wm$ of size $d_{\mathrm{in}} \times d_{\mathrm{out}}$,
+applied to a batch of $n$ tokens stored as the rows of $\Xm$ ($n \times d_{\mathrm{in}}$). The output
+$\mathbf{Y} = \Xm\Wm$ costs $2 n d_{\mathrm{in}} d_{\mathrm{out}}$ FLOPs, which is $2n$ times the
+number of weights $d_{\mathrm{in}} d_{\mathrm{out}}$. Every weight is used once per token, in one
+multiplication and one addition. Summing over all the linear layers of the model, the forward pass
+costs $2N$ FLOPs per token, where $N$ is the number of parameters in the matrices. The normalization
+layers, the activation functions and the softmax add only a few operations per element of a vector,
+which is small next to the matrix products.</p>
+<h3 class="sub-h">The backward pass</h3>
+<p>Backpropagation through the same layer needs two products (Figure <a class="xref" href="#fig-backward">1</a>). The gradient
+of the loss with respect to the input,
+\begin{equation}\label{eq:bwd_x}
+\frac{\partial \Loss}{\partial \Xm} = \frac{\partial \Loss}{\partial \mathbf{Y}}\,\Wm^\top
+\qquad (n \times d_{\mathrm{out}} \text{ by } d_{\mathrm{out}} \times d_{\mathrm{in}}),
+\end{equation}
+is passed on to the previous layer, and the gradient with respect to the weights,
+\begin{equation}\label{eq:bwd_w}
+\frac{\partial \Loss}{\partial \Wm} = \Xm^\top\frac{\partial \Loss}{\partial \mathbf{Y}}
+\qquad (d_{\mathrm{in}} \times n \text{ by } n \times d_{\mathrm{out}}),
+\end{equation}
+is used to update the weights. By Eq. \eqref{eq:mm} each of them costs $2nd_{\mathrm{in}}
+d_{\mathrm{out}}$, the same as the forward product. The backward pass therefore costs twice the
+forward pass, $4N$ per token.</p>
+<figure class="panel" id="fig-backward"><div class="panel-mount" data-widget="backward"></div><figcaption><span class="figlab">Figure 1.</span> The three matrix products of a linear layer during training, for a batch of $n$ tokens.
+A symbol $\partial\mathbf{Z}$ stands for the gradient of the loss with respect to $\mathbf{Z}$. The forward product and the two backward products have the same cost, $2nd_{\mathrm{in}}
+d_{\mathrm{out}}$ FLOPs. The gradient with respect to the input continues backpropagation and the
+gradient with respect to the weights updates them.</figcaption></figure>
+<div class="box box-key"><div class="box-head"><span class="box-icon">&#9660;</span><span class="box-title">Key result</span></div><div class="box-body"><p>Training a model with $N$ parameters on $D$ tokens costs</p>
+<div class="eq">\begin{equation}\label{eq:6nd}
+C \approx 6ND \ \text{FLOPs},
+\end{equation}</div>
+<p>$2N$ per token for the forward pass and $4N$ for the backward pass. The operations of attention
+add $6LTd$ per token for a model with $L$ blocks of width $d$ and context $T$, which is a fraction
+of about $T/(12d)$ of $6N$.</p></div></div>
+<p>The attention term needs one more step. For a token at position $t$, the scores against $t$ keys
+of size $d$ (all heads together) cost $2td$ FLOPs, and the weighted sum of $t$ values another $2td$.
+With the causal mask the average position is $T/2$, so the forward pass of one block costs $2Td$ per
+token, and forward and backward over $L$ blocks cost $6LTd$. A block of width $d$ has about $12d^2$
+parameters ($4d^2$ in attention and $8d^2$ in a feed-forward network of the usual size), so
+$N \approx 12Ld^2$ and the ratio of the two terms is $T/(12d)$. For Llama 3.1 405B, with $d = 16{,}384$
+and $T = 8{,}192$ during most of pretraining, the ratio is 4%. For our model with $d = 128$ and
+$T = 128$ it is 8%, and for $d = 32$ it is 25%, so in the running example we
+count the attention term explicitly.</p>
+<h3 class="sub-h">From FLOPs to GPUs and days</h3>
+<p>Llama 3.1 405B has $N = 405 \times 10^9$ parameters and was trained on $D = 15.6 \times 10^{12}$
+tokens. Equation \eqref{eq:6nd} gives
+\begin{equation*}
+C = 6 \times 405 \times 10^9 \times 15.6 \times 10^{12} = 3.79 \times 10^{25} \ \text{FLOPs},
+\end{equation*}
+which agrees with the $3.8 \times 10^{25}$ FLOPs reported by Meta. It was trained on up to
+16,384 H100 GPUs. The peak speed of an H100 for matrix products in 16-bit precision is 989 TFLOP/s
+($989 \times 10^{12}$ FLOP/s). No training run reaches the peak, and the fraction reached is the
+model FLOPs utilization (MFU),
+\begin{equation}\label{eq:mfu}
+\mathrm{MFU} = \frac{6ND / \text{training time}}{\text{number of GPUs} \times \text{peak FLOP/s}}.
+\end{equation}
+Meta reports an MFU between 38% and 43%. With 40%, the training time is
+\begin{equation*}
+\frac{3.8 \times 10^{25}}{16,384 \times 989 \times 10^{12} \times 0.40} = 5.86 \times 10^{6} \ \text{s}
+\approx 68 \ \text{days}.
+\end{equation*}
+The other 60% of the time is lost to communication between GPUs, to operations that are limited by
+memory and not by computation (Section <a class="xref" href="#sec-hardware">7</a>), to the idle stages of a pipeline
+(Section <a class="xref" href="#sec-parallel">6</a>), and to restarts after hardware failures, which are frequent with
+16,384 GPUs. The MFU counts only the FLOPs of Eq. \eqref{eq:6nd}. When some activations are
+computed twice to save memory (Section <a class="xref" href="#sec-memory">5</a>), the hardware performs more operations,
+but these do not count as useful work.</p>
+<p>For the running example, the model with $d = 128$ has $N = 791{,}680$ parameters in its matrices
+and $LTd = 65{,}536$, so one character costs $6(N + LTd) = 5{,}143{,}296$ FLOPs. The run of
+Chapter 17 (4,000 steps of 32 windows of 128 characters, about 16.4 million characters) therefore
+cost $8.4 \times 10^{13}$ FLOPs, about $4.5 \times 10^{11}$ times less than Llama 3.1 405B.</p>
+<h2 id="sec-scaling" class="sec-h"><span class="secnum">4</span>Scaling laws and the compute-optimal model</h2>
+<p>This section describes how the test loss depends on the number of parameters $N$ and on the number
+of training tokens $D$, and uses this dependence to decide how to divide a fixed budget of
+computation between the two. The budget is $C = 6ND$ (Eq. \eqref{eq:6nd}). A larger model trained on
+fewer tokens and a smaller model trained on more tokens can cost the same, and the question is which
+of them reaches the lower loss.</p>
+<h3 class="sub-h">Power laws</h3>
+<p>Kaplan and colleagues (2020) trained transformers over seven orders of magnitude of size and
+observed that the test loss falls as a power law of $N$ when the data are not a limit, as a power
+law of $D$ when the model is not a limit, and as a power law of $C$ when both are chosen well. A
+power law $L = A/N^{\alpha}$ is a straight line on a log-log plot, $\log L = \log A - \alpha\log N$, so
+doubling the model always reduces the loss by the same factor $2^{-\alpha}$. The regularity is
+useful in practice. A law fitted on small models, which are cheap to train, predicts the loss of a
+model one hundred times larger before it is trained.</p>
+<h3 class="sub-h">The loss as a function of model size and data</h3>
+<p>Hoffmann and colleagues (2022), in the paper that introduced the Chinchilla model, fitted the
+loss with the form
+\begin{equation}\label{eq:chin}
+L(N, D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}}.
+\end{equation}
+Each term has a meaning. $E$ is the loss of an ideal model trained on unlimited data, the entropy of
+the text itself, which no model can go below. $A/N^{\alpha}$ is the extra loss of a model with $N$
+parameters trained on unlimited data, the error due to the limited capacity of the model.
+$B/D^{\beta}$ is the extra loss due to a limited number of training tokens, for a model of unlimited
+size. A replication of the fit by Besiroglu and colleagues (2024), on the data of the original
+paper, gives
+\begin{equation}\label{eq:chinfit}
+E = 1.82, \quad A = 482, \quad \alpha = 0.348, \quad B = 2085, \quad \beta = 0.366,
+\end{equation}
+with the loss in nats per token of the tokenizer used by Chinchilla.</p>
+<p>The two error terms explain the trade-off. For a fixed budget, a larger model reduces
+$A/N^\alpha$ but receives fewer tokens, which increases $B/D^\beta$. The best division is where one
+more unit of computation reduces the loss equally whether it is spent on parameters or on tokens.</p>
+<details class="box box-deep"><summary><span class="box-icon">&#10050;</span><span class="box-title">Derivation</span><span class="box-hint">show the derivation</span></summary><div class="box-body"><p>We minimize $L(N, D)$ subject to $6ND = C$. Substituting $D = C/(6N)$,
+\begin{equation*}
+L(N) = E + A N^{-\alpha} + B \Big(\frac{C}{6}\Big)^{-\beta} N^{\beta}.
+\end{equation*}
+The first term decreases with $N$ and the second increases, so the minimum is where the derivative
+is zero,
+\begin{equation*}
+-\alpha A N^{-\alpha - 1} + \beta B \Big(\frac{C}{6}\Big)^{-\beta} N^{\beta - 1} = 0
+\quad\Longleftrightarrow\quad
+\alpha\,\frac{A}{N^{\alpha}} = \beta\,\frac{B}{D^{\beta}}.
+\end{equation*}
+At the optimum, the two error terms are in the fixed ratio $\beta/\alpha$. Solving for $N$,</p>
+<div class="eq">\begin{equation}\label{eq:nopt}
+N_{\mathrm{opt}} = G\,\Big(\frac{C}{6}\Big)^{\frac{\beta}{\alpha + \beta}}, \qquad
+D_{\mathrm{opt}} = G^{-1}\Big(\frac{C}{6}\Big)^{\frac{\alpha}{\alpha + \beta}}, \qquad
+G = \Big(\frac{\alpha A}{\beta B}\Big)^{\frac{1}{\alpha + \beta}}.
+\end{equation}</div>
+<p>The two exponents add up to one, as they must, since $N_{\mathrm{opt}}D_{\mathrm{opt}} = C/6$.</p></div></details>
+<p>With the values of Eq. \eqref{eq:chinfit}, the exponents of Eq. \eqref{eq:nopt} are
+$\beta/(\alpha+\beta) = 0.51$ and $\alpha/(\alpha+\beta) = 0.49$, both close to
+$1/2$. Model size and data should grow at almost the same rate, each as the square root of the
+budget. Ten times more computation means a model about three times larger, trained on about three
+times more tokens. Because both grow at about the same rate, the number of tokens per parameter at
+the optimum is almost constant. The fit gives $D_{\mathrm{opt}}/N_{\mathrm{opt}} = 22$ at
+$C = 10^{21}$ and $17$ at $C = 3.8 \times 10^{25}$, and the rule usually quoted from the
+Chinchilla paper is about 20 tokens per parameter.</p>
+<div class="box box-key"><div class="box-head"><span class="box-icon">&#9660;</span><span class="box-title">Key result</span></div><div class="box-body"><p>For a fixed training budget $C = 6ND$, the loss is lowest when the model size and the number of
+training tokens both grow approximately as $\sqrt{C}$, which keeps about 20 training tokens per
+parameter.</p></div></div>
+<p>This conclusion corrected an earlier one. Kaplan and colleagues had found $N_{\mathrm{opt}} \propto
+C^{0.73}$, which favored large models trained on few tokens. GPT-3, with 175 billion parameters
+trained on 300 billion tokens (1.7 tokens per parameter), followed it. The difference came from the
+learning-rate schedule. Kaplan and colleagues used a cosine schedule of the same length in all runs
+and read the loss of the shorter runs from intermediate checkpoints, where the learning rate had not
+yet decayed, so the loss of the runs with few tokens was overestimated (Section <a class="xref" href="#sec-schedule">8</a>).
+Hoffmann and colleagues matched the length of the schedule to the number of tokens of each run.
+Their Chinchilla model, with 70 billion parameters trained on 1.4 trillion tokens, outperformed the
+280-billion-parameter Gopher, trained with the same computation on 300 billion tokens.</p>
+<h3 class="sub-h">IsoFLOP curves in the running example</h3>
+<p>The most direct way to find $N_{\mathrm{opt}}$ is to fix a budget $C$, train models of several sizes
+for $D = C/(6N)$ tokens each, and plot the final test loss against $N$. The curve has a minimum,
+because the smallest models are limited by their capacity and the largest by their data. Repeating
+this for several budgets gives one minimum per budget and therefore $N_{\mathrm{opt}}(C)$. These
+curves are called IsoFLOP curves, since all the points of one curve cost the same. They are the
+second of the three methods of Hoffmann and colleagues, and the scaling experiments of Llama 3
+used them as well.</p>
+<p>We applied this method to the running example with three budgets, $10^{13}$, $3 \times 10^{13}$ and
+$10^{14}$ FLOPs, counted with the attention term ($6(N + LTd)$ per character). For each budget we
+trained the model of Section <a class="xref" href="#sec-example">1.6</a> with widths between $d = 32$ ($N = 50{,}464$) and
+$d = 256$ ($N = 3.14\text{ million}$), keeping the widths for which the run made less than one pass over the
+training text. The batches had 32 windows, except in the runs that would then have had fewer than
+2,000 steps of the optimizer, which used 16 or 8 windows, so that every run had at least
+1,493 steps. The schedule was the same in all runs, a linear warm-up followed by a cosine
+decay that ends exactly at the last step of each run. Figure <a class="xref" href="#fig-isoflop">2</a>
+shows the result.</p>
+<figure class="panel" id="fig-isoflop"><div class="panel-mount" data-widget="isoflop"></div><figcaption><span class="figlab">Figure 2.</span> IsoFLOP curves of the character model on text8. (a) Test loss in bits per character against the number of parameters $N$, one curve per budget. All the runs of a curve cost the same computation, so the larger models were trained on fewer characters. The dashed lines are parabolas in $\log N$ fitted to each curve, and the stars mark their minima. (b) The model size $N_{\mathrm{opt}}$ and the number of training characters $D_{\mathrm{opt}}$ at the minima, against the budget, with the fitted power laws. (c) The loss predicted by the Chinchilla fit of Section 4.2 for models of every size at the budget chosen with the slider, and its minimum.</figcaption></figure>
+<p>Each curve has the expected shape. At $3 \times 10^{13}$ FLOPs, for example, the model with
+$d = 32$, trained on 75 million characters, reached 2.055 bits per character, the
+model with $d = 256$, trained on 1.5 million characters, reached 2.242, and the best
+model in between, with $d = 48$, reached 1.958. The minima move to larger models as the
+budget grows, from $N_{\mathrm{opt}} = 134{,}000$ at $10^{13}$ FLOPs to $488{,}000$ at $10^{14}$. Fitting
+straight lines to the minima in log-log scale gives $N_{\mathrm{opt}} \propto C^{0.56}$ and
+$D_{\mathrm{opt}} \propto C^{0.48}$. The two exponents add up to slightly more than one
+because of the attention term, which makes the cost per character grow more slowly than $N$.</p>
+<p>The exponent of $N_{\mathrm{opt}}$ is close to the value $0.51$ that the fit of Chinchilla
+gives, slightly larger, so model size and data grow at similar rates here as well. The estimate is
+sensitive to the details of the experiment. The budgets cover only one decade, so a small error in
+the position of one minimum changes the slope noticeably. With batches of 32 windows in every run,
+the larger models at $10^{13}$ FLOPs had fewer than a thousand steps, their loss was higher, and the
+fitted exponent was 0.61, because these models were limited by the number of steps of the
+optimizer and not only by the number of characters. At the minima, the models were trained
+on 63 to 76 characters per parameter. A character carries much less information
+than a token, which contains about four bytes of English text, so this ratio cannot be compared
+directly with the 20 tokens per parameter of Chinchilla. Measured in bytes, that rule corresponds to
+about 80 bytes per parameter, which is of the same order.</p>
+<p>The experiment shows the method and the shape of the curves, which do not depend on the scale. Its numbers
+describe models of a few hundred thousand parameters that predict 27 symbols, with one learning rate for all
+sizes, and they must not be used to predict the behavior of a real model. For real models the reference values
+are the fits of Hoffmann and colleagues and of the replication of Eq. \eqref{eq:chinfit}, which are based on
+models of up to 16 billion parameters, and the experiments that each team runs on its own recipe.</p>
+<h3 class="sub-h">Over-training for cheaper inference</h3>
+<p>The compute-optimal model minimizes the cost of training only. Once trained, a model is used to
+generate tokens, and each generated token costs about $2N$ FLOPs. A model that will generate many
+trillions of tokens is cheaper overall if it is smaller than the compute-optimal model and trained
+on more tokens. Current small models are therefore trained far beyond 20 tokens per parameter.
+Llama 3 8B was trained on 15 trillion tokens, about 1,900 tokens per parameter.</p>
+<p>The fit of Eq. \eqref{eq:chinfit} allows a rough estimate of the price, keeping in mind that it was
+obtained on other data and with another tokenizer. Training 8 billion parameters on 15 trillion tokens
+costs $7.2 \times 10^{23}$ FLOPs and gives $L = 2.022$. According to Eq. \eqref{eq:nopt}, the same loss is
+reached at the lowest cost by a model of $34$ billion parameters trained on $645$ billion tokens,
+for $1.3 \times 10^{23}$ FLOPs. Over-training therefore costs about $5.5$ times more computation in
+training. In exchange, every generated token costs $2 \times 8 \times 10^9$ FLOPs instead of
+$2 \times 34 \times 10^9$, which saves $5.2 \times 10^{10}$ FLOPs per token. The extra
+training is recovered after about $11$ trillion generated tokens, a volume that a widely used
+model produces in a short time.</p>
+<div class="box box-pitfall"><div class="box-head"><span class="box-icon">&#10007;</span><span class="box-title">Caution</span></div><div class="box-body"><p>A scaling law holds for the recipe on which it was fitted. Its constants change with the data, the
+tokenizer, the architecture and the optimizer, so the values of Eq. \eqref{eq:chinfit} cannot be
+used to predict the loss of a different model, and the prediction concerns the loss, not the
+abilities that the model shows on a given task. The law also assumes that the tokens are new. With
+repeated data, the value of each further token decreases (Section <a class="xref" href="#sec-data">1</a>). In practice, each
+team fits its own law on small runs of its own recipe before choosing the size of a large run.
+Llama 3 did so. Its IsoFLOP experiments up to $10^{22}$ FLOPs predicted that the compute-optimal
+model for $3.8 \times 10^{25}$ FLOPs had about 402 billion parameters and 16.55 trillion tokens,
+close to the 405 billion and 15.6 trillion that were used.</p></div></div>
+<h2 id="sec-memory" class="sec-h"><span class="secnum">5</span>The memory of training</h2>
+<p>This section counts the memory that training needs on the GPUs. The count shows why a model of a few
+billion parameters does not fit for training on one GPU, although it fits for inference, and it
+prepares the methods of Section <a class="xref" href="#sec-parallel">6</a> that divide the memory among many GPUs.</p>
+<h3 class="sub-h">Mixed precision and the 16 bytes per parameter</h3>
+<p>Numbers are stored in floating-point formats that differ in the number of bits for the exponent,
+which sets the range, and for the mantissa, which sets the precision (Table <a class="xref" href="#tab-formats">1</a>).
+Matrix products on current GPUs are much faster in 16-bit formats than in 32-bit ones, so the
+forward and backward passes are computed with 16-bit weights and activations. The weights are also
+kept in a 32-bit master copy, for a reason that a small example shows.</p>
+<p><p class="tablecap" id="tab-formats"><span class="figlab">Table 1.</span> Floating-point formats used in training. BF16 has the range of FP32 with less precision,
+FP16 has more precision but a much smaller range.</p></p>
+<div class="tablewrap"><table class="numtab"><thead><tr><th>format</th><th>bits (sign, exp., mantissa)</th><th>largest</th><th>smallest normal</th><th>spacing near 1</th></tr></thead><tbody><tr><td>FP32</td><td>1, 8, 23</td><td>$3.4 \times 10^{38}$</td><td>$1.2 \times 10^{-38}$</td><td>$1.2 \times 10^{-7}$</td></tr><tr><td>FP16</td><td>1, 5, 10</td><td>$65{,}504$</td><td>$6.1 \times 10^{-5}$</td><td>$9.8 \times 10^{-4}$</td></tr><tr><td>BF16</td><td>1, 8, 7</td><td>$3.4 \times 10^{38}$</td><td>$1.2 \times 10^{-38}$</td><td>$7.8 \times 10^{-3}$</td></tr><tr><td>FP8 (E4M3)</td><td>1, 4, 3</td><td>$448$</td><td>$1.6 \times 10^{-2}$</td><td>$1.25 \times 10^{-1}$</td></tr></tbody></table></div>
+<p>A weight with value $0.02$ is stored in BF16 with a spacing of $2^{-13} = 1.2 \times 10^{-4}$
+between consecutive representable numbers near it. Late in training, when the learning rate is small,
+an update of $3 \times 10^{-5}$ is less than half of this spacing, so $0.02 + 0.00003$ rounds back to
+$0.02$, and the update is lost. Thousands of such updates are lost in the same way, although
+together they would move the weight. In the FP32 master copy, with a spacing of about $1.9 \times
+10^{-9}$ near $0.02$, every update is kept. Each step therefore updates the FP32 weights and then
+rounds them to BF16 for the next forward pass.</p>
+<p>BF16 is now the usual 16-bit format, because it has the same range as FP32. With FP16, the
+gradients of many weights are smaller than $6 \times 10^{-5}$ and become zero or lose precision, so
+the loss has to be multiplied by a large factor before backpropagation and the gradients divided by
+it afterwards (loss scaling). The most recent runs, such as that of DeepSeek-V3, compute most
+matrix products in FP8, with a separate scale factor for each small block of a matrix to compensate
+for the small range of the format.</p>
+<aside class="recall"><b>Recall: Adam</b>Keeps two running averages per parameter, of the gradient ($m$) and of its square
+($v$), and moves each weight by about $\eta\, m/\sqrt{v}$.</aside><p>With BF16 computation and the AdamW optimizer, each parameter needs
+\begin{equation}\label{eq:16bytes}
+\underbrace{2}_{\text{BF16 weight}} + \underbrace{2}_{\text{BF16 gradient}}
++ \underbrace{4}_{\text{FP32 master weight}} + \underbrace{4 + 4}_{\text{Adam } m,\ v}
+= 16 \ \text{bytes}.
+\end{equation}
+A model of 7 billion parameters needs 14 GB for its BF16 weights, which fit on a GPU with 80 GB,
+but 112 GB for training, which do not. Llama 3.1 405B needs $6.48$ TB, the memory of
+about 81 such GPUs, before counting the activations.</p>
+<h3 class="sub-h">Activations and recomputation</h3>
+<p>The backward pass needs intermediate results of the forward pass, the activations, such as the
+input of every linear layer (Eq. \eqref{eq:bwd_w}). Their size grows with the number of tokens in
+the batch, not with the number of parameters. Korthikanti and colleagues (2022) counted, for one
+block of a GPT-style transformer in 16-bit precision, about
+\begin{equation}\label{eq:act}
+s\,b\,d\,\Big(34 + 5\,\frac{h s}{d}\Big) \ \text{bytes},
+\end{equation}
+for $b$ sequences of length $s$, width $d$ and $h$ heads. The first term holds the inputs of the
+linear layers and of the normalizations. The second holds the attention probabilities, $s \times s$
+for each head. For a block with the sizes of Llama 3 8B ($d = 4{,}096$, $h = 32$) and one sequence
+of $s = 8{,}192$ tokens, the first term is 1.14 GB and the second 10.7 GB per block. The
+attention probabilities dominate, and they are the reason for FlashAttention
+(Section <a class="xref" href="#sec-hardware">7</a>), which never stores them. Without that term, the 32 blocks still need
+36.5 GB for one sequence.</p>
+<p>Activation recomputation (also called activation checkpointing) reduces this memory. Only the
+input of each block is kept during the forward pass ($2sd$ bytes, 67 MB per block in the
+example). During the backward pass, the forward pass of each block is computed again from its
+input, just before its gradients are needed. The memory of the activations falls to one block at a
+time plus the stored inputs, and the price is one more forward pass, about $2N$ FLOPs per token on
+top of $6N$, which is a third more computation. Current systems recompute only the parts that are
+cheap to recompute and expensive to store, such as the outputs of the activation functions.</p>
+<h2 id="sec-parallel" class="sec-h"><span class="secnum">6</span>Distributed training</h2>
+<p>This section presents the ways of dividing training among many GPUs. There are two reasons to
+divide it. The memory of Section <a class="xref" href="#sec-memory">5</a> does not fit on one GPU, and the computation of
+Section <a class="xref" href="#sec-flops">3</a> would take years on one GPU (Llama 3.1 405B would need about 3,000 years
+at 40% MFU). Each method splits something different, the batch, the stored state of the model, or
+the computation of each layer, and pays for it with a different amount of communication between
+GPUs. For each method we state what is replicated on every GPU, what is split, and what is
+communicated. Figure <a class="xref" href="#fig-parallel">3</a> summarizes them.</p>
+<figure class="panel" id="fig-parallel"><div class="panel-mount" data-widget="parallel"></div><figcaption><span class="figlab">Figure 3.</span> Four ways of dividing training among GPUs, for a model of four blocks on four GPUs.
+(a) Data parallelism, in which every GPU holds the whole model and processes a different part of the batch.
+(b) Tensor parallelism, in which every weight matrix is split, and each GPU computes part of every layer.
+(c) Pipeline parallelism, in which each GPU holds a group of consecutive blocks. (d) Context parallelism, in which
+each GPU holds a part of every sequence. Expert parallelism, not drawn, places different experts of a
+mixture-of-experts layer on different GPUs.</figcaption></figure>
+<h3 class="sub-h">Data parallelism</h3>
+<p>In data parallelism, every GPU holds a complete copy of the model and receives a different part of
+the batch. Each GPU computes the gradient of its part. The gradients are then averaged over the GPUs
+with an all-reduce operation, so that every GPU applies the same update and the copies stay
+identical. The result is the same as one step with the whole batch on one GPU.</p>
+<p>The communication is fixed by the size of the model. In the usual ring all-reduce, every GPU sends
+and receives about twice the size of the gradients, $2 \times 2N$ bytes in BF16, at every step. For
+a model of 7 billion parameters this is 28 GB per step and per GPU. At 50 GB/s, the usual bandwidth
+of the network between servers for each GPU, it takes 0.56 s, which the frameworks overlap with the
+backward pass by sending the gradients of the last layers while the first layers are still being
+computed. Data parallelism alone does not reduce the memory, since every GPU stores the 16 bytes per
+parameter of Eq. \eqref{eq:16bytes}.</p>
+<h3 class="sub-h">Sharding the state with ZeRO and FSDP</h3>
+<p>Most of these 16 bytes are redundant, since every GPU stores the same optimizer state, the same
+gradients and the same weights. The Zero Redundancy Optimizer (ZeRO, Rajbhandari and colleagues,
+2019) divides them among the $N_d$ GPUs of data parallelism in three stages. In stage 1, each GPU
+stores and updates the optimizer state ($12$ bytes per parameter, the master weights and the two
+moments) of only $1/N_d$ of the parameters. In stage 2, it also keeps only the gradients of that
+part. In stage 3, it also keeps only that part of the BF16 weights. Before a block is computed, its
+weights are gathered from all the GPUs, and they are discarded after use. Stage 3 is also called
+fully sharded data parallelism (FSDP), the name of its PyTorch implementation.</p>
+<div class="box box-key"><div class="box-head"><span class="box-icon">&#9660;</span><span class="box-title">Key result</span></div><div class="box-body"><p>With $N$ parameters, $N_d$ GPUs and mixed-precision Adam, the memory per GPU for the state of the
+model is</p>
+<div class="eq">\begin{equation}\label{eq:zero}
+\underbrace{16N}_{\text{data parallel}}, \qquad
+\underbrace{4N + \frac{12N}{N_d}}_{\text{ZeRO-1}}, \qquad
+\underbrace{2N + \frac{14N}{N_d}}_{\text{ZeRO-2}}, \qquad
+\underbrace{\frac{16N}{N_d}}_{\text{ZeRO-3 (FSDP)}} \ \text{bytes}.
+\end{equation}</div>
+<p>Stages 1 and 2 communicate as much as data parallelism, and stage 3 about 1.5 times as much.</p></div></div>
+<p>Figure <a class="xref" href="#fig-zero">4</a> shows Eq. \eqref{eq:zero} for a model of 7.5 billion parameters on 64 GPUs,
+the example of the ZeRO paper. The memory per GPU falls from 120 GB to 31.4, 16.6 and 1.88 GB. Stages 1
+and 2 cost no extra communication, because the all-reduce of data parallelism is itself made of two
+halves. A reduce-scatter leaves on each GPU the averaged gradient of its own part of the parameters,
+and an all-gather sends the updated parameters to all the GPUs. ZeRO only changes what happens
+between the two halves, where each GPU updates its own part. Stage 3 adds one gathering of the
+weights for the backward pass, because they were discarded after the forward pass.</p>
+<figure class="panel" id="fig-zero"><div class="panel-mount" data-widget="zero"></div><figcaption><span class="figlab">Figure 4.</span> Memory per GPU for the state of a model of 7.5 billion parameters trained with
+mixed-precision Adam on 64 GPUs (Eq. \eqref{eq:zero}), split into the BF16 weights, the BF16
+gradients and the optimizer state (FP32 master weights and the two moments). Activations are not
+included. The dashed line marks the 80 GB of an H100.</figcaption></figure>
+<h3 class="sub-h">Tensor parallelism</h3>
+<p>Tensor parallelism (Shoeybi and colleagues, 2019, in Megatron-LM) splits the matrices of each block
+among GPUs, so that each GPU performs part of every matrix product. In the feed-forward network
+$\mathbf{Y} = \phi(\Xm \Am)\Bm$, the first matrix is split by columns, $\Am = [\Am_1, \Am_2]$, and the
+second by rows, $\Bm = [\Bm_1; \Bm_2]$. GPU $i$ computes $\phi(\Xm\Am_i)\Bm_i$, and the activation
+$\phi$ can be applied separately because it acts on each element. The output is the sum
+\begin{equation}\label{eq:tp}
+\mathbf{Y} = \phi(\Xm\Am_1)\Bm_1 + \phi(\Xm\Am_2)\Bm_2,
+\end{equation}
+which one all-reduce produces. Attention is split by heads in the same way, with one all-reduce at
+its output. A block therefore needs two all-reduces of the activations in the forward pass and two in
+the backward pass. Their size is that of the activations of the block, $2sbd$ bytes, and they occur
+in every block, at every step, so tensor parallelism is used only among the GPUs of one server,
+which are connected by a much faster link (NVLink, 900 GB/s per GPU on the H100) than the network
+between servers.</p>
+<h3 class="sub-h">Pipeline parallelism</h3>
+<p>Pipeline parallelism assigns consecutive blocks to different GPUs, called stages. GPU 1 computes the
+first blocks and sends its output to GPU 2, and so on. Only the activations at the boundaries between
+stages are communicated. The difficulty is that a stage waits while the others work. To reduce the
+waiting, the batch is divided into $m$ micro-batches that follow each other through the pipeline
+(Figure <a class="xref" href="#fig-pipeline">5</a>). With $p$ stages, the pipeline is full only after $p-1$ micro-batches
+have entered, and it empties in the same way at the end of the step. The fraction of idle time,
+called the bubble, is
+\begin{equation}\label{eq:bubble}
+\frac{p - 1}{m + p - 1}.
+\end{equation}
+With $p = 4$ stages and $m = 8$ micro-batches, 27% of the time is idle. With $m = 32$, it is 8.6%.
+More micro-batches reduce the bubble, but they also make each micro-batch smaller, which makes the
+matrix products less efficient. Later schedules, such as one-forward-one-backward (1F1B), start the
+backward pass of a micro-batch as soon as its forward pass ends, which does not change the bubble but
+limits the number of micro-batches whose activations are stored at once. DeepSeek-V3 used its own
+schedule, DualPipe, which overlaps the communication of one micro-batch with the computation of
+another.</p>
+<figure class="panel" id="fig-pipeline"><div class="panel-mount" data-widget="pipeline"></div><figcaption><span class="figlab">Figure 5.</span> Schedule of one training step with $p = 4$ pipeline stages and $m = 8$ micro-batches. Each
+cell is the forward (light) or backward (dark) pass of one micro-batch on one stage. The backward
+pass takes twice as long as the forward pass (Section <a class="xref" href="#sec-flops">3</a>). The empty cells are the
+bubble, $(p-1)/(m+p-1) = 3/11$ of the time.</figcaption></figure>
+<h3 class="sub-h">Context and expert parallelism</h3>
+<p>Two more methods divide dimensions that appear only in some models. Context parallelism splits each
+sequence among GPUs, which is needed when one sequence of 128,000 tokens has too many activations
+for one GPU. Each GPU holds the queries of its part of the sequence, but attention needs all the keys
+and values. In ring attention, the GPUs are arranged in a ring and pass their keys and values to the
+next one, so that every GPU sees all of them in turn while it computes. Expert parallelism places the
+experts of a mixture-of-experts layer on different GPUs. After the router of Chapter 17 assigns each
+token to its experts, an all-to-all operation sends every token to the GPUs that hold its experts and
+another one returns the results.</p>
+<h3 class="sub-h">Combining the methods</h3>
+<p>Large runs combine several methods, and each one is placed where its communication is cheapest. The
+rule is that the most frequent communication uses the fastest links. Tensor parallelism, with
+all-reduces in every block, stays inside one server of 8 GPUs. Pipeline parallelism, which sends
+only the activations at a few boundaries, crosses servers. Data parallelism, with one exchange of
+gradients per step that can be overlapped with computation, is the outermost level. Llama 3.1 405B
+used this four-dimensional scheme on 16,384 GPUs, with 8-way tensor, 16-way pipeline and 128-way
+data parallelism ($8 \times 16 \times 128 = 16{,}384$) for most of pretraining, and 16-way context
+parallelism with 8-way data parallelism when the context reached 128,000 tokens. DeepSeek-V3, a
+mixture of experts, used pipeline, expert and data parallelism on 2,048 GPUs and no tensor
+parallelism.</p>
+<h2 id="sec-hardware" class="sec-h"><span class="secnum">7</span>Hardware and FlashAttention</h2>
+<p>This section describes the two kinds of memory of a GPU, explains why some operations are limited by
+the movement of data and not by computation, and presents FlashAttention, which computes exact
+attention with much less movement of data.</p>
+<h3 class="sub-h">Computation and memory bandwidth</h3>
+<p>A GPU has a large main memory, the high-bandwidth memory (HBM), and a small and much faster memory
+on the chip, next to the compute units (SRAM). An H100 has 80 GB of HBM, read at 3.35 TB/s, and
+about 30 MB of SRAM distributed among its 132 streaming multiprocessors, with roughly ten times the
+bandwidth. Its compute units perform 989 TFLOP/s in BF16. Every operation reads its inputs from HBM,
+computes in the compute units and writes its output back to HBM. Its time is at least the larger of
+the time to compute and the time to move the data,
+\begin{equation}\label{eq:roof}
+\text{time} \ \geq \max\Big(\frac{\text{FLOPs}}{989 \times 10^{12}},\
+\frac{\text{bytes moved}}{3.35 \times 10^{12}}\Big).
+\end{equation}
+The ratio of FLOPs to bytes moved is the arithmetic intensity of the operation. If it is larger than
+$989/3.35 = 295$ FLOPs per byte, the ridge point of the H100, the operation is limited by
+computation (compute-bound). If it is smaller, the compute units wait for the data, and the operation
+is limited by memory (memory-bound). Figure <a class="xref" href="#fig-roofline">6</a> plots the largest speed reachable
+for each intensity, which is called the roofline.</p>
+<figure class="panel" id="fig-roofline"><div class="panel-mount" data-widget="roofline"></div><figcaption><span class="figlab">Figure 6.</span> Roofline of an H100 in BF16. The speed of an operation is limited by the memory bandwidth
+(sloped line) when its arithmetic intensity is below the ridge point of 295 FLOPs per byte, and
+by the peak computation (flat line) above it. The points are the operations discussed in the text.</figcaption></figure>
+<p>Two examples show the range. The product of two $n \times n$ matrices costs $2n^3$ FLOPs and moves
+three matrices of $2n^2$ bytes each, so its intensity is $n/3$, which is 1,365 for $n = 4{,}096$.
+Large matrix products are compute-bound. An operation applied to each element, such as the
+exponential of the softmax, an activation function or a residual addition, performs a few FLOPs per
+element and reads and writes two bytes per element. Its intensity is close to one, and it is strongly
+memory-bound. This is why the MFU of Eq. \eqref{eq:mfu} counts only the matrix products. The other
+operations do little computation and still take time.</p>
+<h3 class="sub-h">Why standard attention is memory-bound</h3>
+<aside class="recall"><b>Recall: attention</b>$\softmax(\Qm\mathbf{K}^\top/\sqrt{d_h})\mathbf{V}$ with one row of scores per
+query, normalized over the keys.</aside><p>The standard computation of attention for one head runs in three steps, each reading its inputs from
+HBM and writing its output to HBM. It computes the scores $\mathbf{S} = \Qm\mathbf{K}^\top/
+\sqrt{d_h}$ ($T \times T$), then the probabilities $\Pm = \softmax(\mathbf{S})$ row by row, and
+then the output $\Pm\mathbf{V}$. For $T = 8{,}192$ and heads of size $d_h = 128$, the matrix
+$\mathbf{S}$ has 67 million entries, 134 MB in BF16. It is written once, read once by the softmax,
+written again as $\Pm$ and read again, which moves 537 MB and takes 160 $\mu$s at
+3.35 TB/s. The two matrix products, with $4T^2d_h = 3.44 \times 10^{10}$ FLOPs, take 35 $\mu$s.
+Moving the scores costs 4.6 times more time than all the arithmetic of attention, and the
+stored probabilities are also the term of Eq. \eqref{eq:act} that dominates the memory.</p>
+<h3 class="sub-h">FlashAttention</h3>
+<p>FlashAttention (Dao and colleagues, 2022) computes the same output without writing $\mathbf{S}$ or
+$\Pm$ to HBM. It divides $\Qm$, $\mathbf{K}$ and $\mathbf{V}$ into blocks of rows that fit in SRAM.
+For each block of queries, it loads the blocks of keys and values one after the other, computes the
+scores of the block in SRAM, uses them, and discards them. Only the output is written to HBM.</p>
+<p>The obstacle is the softmax. The output of a query is
+\begin{equation}\label{eq:attrow}
+\ov = \frac{\sum_j e^{s_j}\vv_j}{\sum_j e^{s_j}},
+\end{equation}
+and both sums run over all the keys, which are not in SRAM at the same time. Moreover, the
+exponentials are computed as $e^{s_j - m}$ with $m = \max_j s_j$ to avoid overflow, and the maximum is
+known only after all the scores have been seen. The online softmax solves both problems. It keeps
+three running quantities, the maximum $m$ of the scores seen so far, the sum $\ell = \sum_j
+e^{s_j - m}$, and the vector $\mathbf{a} = \sum_j e^{s_j - m}\vv_j$. When a new block of scores
+arrives with a larger maximum $m'$, the old sums were computed relative to $m$, and multiplying them
+by $e^{m - m'}$ makes them relative to $m'$, because $e^{s_j - m}\,e^{m - m'} = e^{s_j - m'}$. After
+the last block, $\ov = \mathbf{a}/\ell$, exactly as in Eq. \eqref{eq:attrow}.</p>
+<p>A small example with one query and four scores, $s = (1, 3, 2, 5)$, in two blocks, shows the
+correction. Computed directly, the maximum is 5 and the denominator is $e^{-4} + e^{-2} + e^{-3} +
+e^{0} = 1.20344$. Online, the first block gives $m = 3$ and $\ell = e^{-2} + e^{0} = 1.13534$.
+The second block has maximum 5, so the old sum is rescaled to $1.13534 \times e^{3-5} =
+0.15365$ and the new terms $e^{-3} + e^{0} = 1.04979$ are added, giving $1.20344$. The
+numerators are corrected in the same way, so the result is exact and not an approximation.</p>
+<div class="box box-code"><div class="box-head"><span class="box-icon">&#10148;</span><span class="box-title">Online softmax for one query (the inner loop of FlashAttention)</span></div><div class="box-body"><pre class="codeblock">import numpy as np
+
+def attention_online(q, K, V, block=64):
+    m, l = -np.inf, 0.0                    # running max and running sum
+    a = np.zeros(V.shape[1])               # running weighted sum of values
+    for j in range(0, len(K), block):
+        s = K[j:j+block] @ q / np.sqrt(len(q))     # scores of this block
+        m_new = max(m, s.max())
+        scale = np.exp(m - m_new)          # correction of the old sums
+        p = np.exp(s - m_new)
+        l = l * scale + p.sum()
+        a = a * scale + p @ V[j:j+block]
+        m = m_new
+    return a / l                           # equals softmax(K q / sqrt(d)) @ V</pre></div></div>
+<p>FlashAttention processes all the queries of a block together, so the products of each block are
+matrix products and run on the fast units of the GPU. During training it applies a second idea. The
+backward pass needs the probabilities $\Pm$, which were never stored, and FlashAttention computes
+them again, block by block, from $\Qm$, $\mathbf{K}$ and the saved values of $m$ and $\ell$ for each
+row. This adds FLOPs but saves the movement of the $T \times T$ matrices, and the step is faster. The
+memory of attention becomes proportional to $T$ instead of $T^2$. On the hardware of the time, the
+original paper reported training of GPT-2 up to three times faster. Later versions adapted the method
+to new GPUs (FlashAttention-2, FlashAttention-3 for the H100 and FlashAttention-4 for the Blackwell
+generation), and PyTorch uses it by default for attention on the GPUs that support it.</p>
+<h2 id="sec-schedule" class="sec-h"><span class="secnum">8</span>Learning-rate schedules and the last stages of pretraining</h2>
+<p>This section describes how the learning rate changes during pretraining and how the data and the
+context length change in the last part of the run.</p>
+<h3 class="sub-h">Warm-up and decay</h3>
+<p>The learning rate starts near zero and grows linearly during a warm-up of a few thousand steps. At
+the start, the second-moment estimate of Adam is based on few gradients, and the weights are
+random, so large steps would make training unstable. After the warm-up, the learning rate decays.
+The most common schedule is the cosine decay, from the peak to about 10% of it at the
+last step. Llama 3.1 405B used a peak learning rate of $8 \times 10^{-5}$ with this schedule.</p>
+<p>The cosine schedule has a drawback. Its shape depends on the total number of steps, which must be
+fixed in advance. Training cannot be extended at the end, and a checkpoint in the middle of the run
+does not represent a shorter run, because its learning rate is still high. This is the effect that
+biased the early scaling laws (Section <a class="xref" href="#sec-scaling">4</a>). The warm-up-stable-decay schedule (WSD)
+removes it. After the warm-up, the learning rate stays constant, and a short decay, typically the
+last 10–20% of the steps, brings it down at the end. A model for a shorter budget is obtained by
+branching a decay from a checkpoint of the constant phase, at the cost of the decay steps only.</p>
+<figure class="panel" id="fig-schedule"><div class="panel-mount" data-widget="schedule"></div><figcaption><span class="figlab">Figure 7.</span> Learning-rate schedules in the running example ($d = 128$). (a) The learning rate of a
+cosine schedule of 4,747 steps, of a cosine schedule of 2,373 steps, and of a WSD schedule
+with its decay at the end and with an early decay branched from its constant phase. (b) Test loss
+during the four runs. The loss of the long cosine run at step 2,373 is higher than that of the
+short run, which has finished its decay, and the decays of the WSD runs bring their loss down to that
+of the cosine runs of the same length.</figcaption></figure>
+<p>Figure <a class="xref" href="#fig-schedule">7</a> shows both effects in the running example. At step 2,373, the long
+cosine run had a loss of 2.020 bits per character, while the short cosine run, which ended its
+decay at that step, reached 1.974 (both on the same 200 test windows). A scaling law that
+read the loss of the shorter run from the longer one would have overestimated it by 0.046 bits
+per character. The WSD run ended at a test loss of 1.850, against 1.849 for the long cosine
+run. Its branch, which started its decay from the constant phase at step 1,898, went from
+2.091 to 1.972 during the 475 steps of the decay and reached a test loss of
+1.920, against 1.921 for the short cosine run. The WSD run and its branch therefore gave
+both models for 5,222 steps of training instead of 7,120. Hägele and colleagues (2024) observed the same
+behavior with larger transformers, and used it to measure scaling laws with one long run and several short
+decays instead of one complete run per budget.</p>
+<h3 class="sub-h">Annealing on selected data</h3>
+<p>The last part of pretraining, while the learning rate decays, is also used to change the data. The
+mixture shifts toward the sources of highest quality, such as mathematics, code, scientific text and
+examples of reasoning. Because the learning rate is low, the model adapts to these data without
+forgetting what it learned before. Llama 3 reports that annealing on small amounts of high-quality
+code and mathematical data improved the results of its smaller models, with a negligible effect on
+the 405B model. Current reports, such as those of Olmo 3 and GLM-5, call this stage mid-training and
+use it to prepare the model for the post-training of Chapters 19 and 20.</p>
+<h3 class="sub-h">Extending the context</h3>
+<aside class="recall"><b>Recall: RoPE</b>Rotates the queries and keys of position $i$ by angles $i\,\theta_k$. Scaling the
+frequencies (position interpolation, YaRN) adapts a model to longer contexts.</aside><p>Most of pretraining uses a context of 4,000 to 8,000 tokens, for two reasons. The cost of
+attention per token grows with the context (Section <a class="xref" href="#sec-flops">3</a>), and few documents are long
+enough to fill a longer context. The context is extended at the end, in stages, on data with long
+documents. At each stage the frequencies of RoPE are rescaled (Chapter 17), for example with YaRN, and the
+model is trained for a short time on sequences of the new length. Llama 3 extended its context
+from 8,000 to 128,000 tokens in six stages, with about 800 billion tokens in total. DeepSeek-V3
+went from 4,000 to 32,000 and then to 128,000 tokens, using YaRN. These stages need the context
+parallelism of Section <a class="xref" href="#sec-parallel">6</a>.</p>
+<p>At the end of these stages the result is a base model. Given the question “Can I put my teddy bear
+in the washer?”, it may continue with a description of the materials of teddy bears, because such
+text is a plausible continuation on the web, instead of answering. Chapter 19 presents the
+post-training that turns it into an assistant.</p>
+  </article>
+
+  <div class="endnote" id="endnote">
+    <p><a href="ch17.html">&#8249; Chapter 17: The Architecture of Current Large Language Models</a> &nbsp;&middot;&nbsp; <a href="index.html">Course index</a> &nbsp;&middot;&nbsp; <a href="ch19.html">Chapter 19: Instruction Tuning and Preference Optimization &#8250;</a></p>
+  </div>
+</main>
+</div>
+<script>
+const DATA = {"law": {"E": 1.8172, "A": 482.01, "B": 2085.43, "a": 0.3478, "b": 0.3658}, "gpus": {"H100": {"flops": 989000000000000.0, "bw": 3350000000000.0}, "H200": {"flops": 989000000000000.0, "bw": 4800000000000.0}}, "iso": {"curves": {"1e13": {"C": 10000000000000.0, "coef": [0.3026121953589492, -3.1037038168261257, 10.026148496572693], "xsel": [4.702981671648809, 5.64663110759071], "Nopt": 134334.30753103652, "Lopt": 2.0679618055549023, "runs": [{"N": 50464, "d": 32, "D": 24932352, "bpc": 2.1274737004116395}, {"N": 111024, "d": 48, "D": 12292096, "bpc": 2.051968363582522}, {"N": 195136, "d": 64, "D": 7313408, "bpc": 2.0936918940194325}, {"N": 443232, "d": 96, "D": 3385344, "bpc": 2.144792501946535}, {"N": 791680, "d": 128, "D": 1944576, "bpc": 2.219361746838035}]}, "3e13": {"C": 30000000000000.0, "coef": [0.26767076529461925, -2.8515912444905336, 9.542457688982779], "xsel": [4.702981671648809, 5.64663110759071], "Nopt": 212166.4333288139, "Lopt": 1.9477054037408426, "runs": [{"N": 50464, "d": 32, "D": 74797056, "bpc": 2.0547704975509475}, {"N": 111024, "d": 48, "D": 36872192, "bpc": 1.9578047307750273}, {"N": 195136, "d": 64, "D": 21938176, "bpc": 1.9589545655028597}, {"N": 443232, "d": 96, "D": 10153984, "bpc": 1.972344336699538}, {"N": 791680, "d": 128, "D": 5832704, "bpc": 1.9949131054001732}, {"N": 1771200, "d": 192, "D": 2674688, "bpc": 2.1172083339056025}, {"N": 3139840, "d": 256, "D": 1528832, "bpc": 2.2418186194984346}]}, "1e14": {"C": 100000000000000.0, "coef": [0.1813928463101347, -2.0636441362666775, 7.720654118264821], "xsel": [5.290337398349267, 6.496907517854254], "Nopt": 487897.21474415204, "Lopt": 1.851311407435566, "runs": [{"N": 195136, "d": 64, "D": 73129984, "bpc": 1.8770955896753834}, {"N": 443232, "d": 96, "D": 33849344, "bpc": 1.8624376872043034}, {"N": 791680, "d": 128, "D": 19443712, "bpc": 1.8491811764206807}, {"N": 1771200, "d": 192, "D": 8916992, "bpc": 1.90993661519498}, {"N": 3139840, "d": 256, "D": 5095424, "bpc": 1.9704368427222885}]}}, "Dopt": [10145392.585592872, 20124815.069285657, 30536412.793107703], "fitN": [0.5622376300861298, -2.2048562571682924], "fitD": [0.47644160582816003, 0.8366113744255258]}, "schedule": [{"label": "cosine, 4747 steps", "col": "--petrold", "dash": false, "lr_x": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250, 260, 270, 280, 290, 300, 310, 320, 330, 340, 350, 360, 370, 380, 390, 400, 410, 420, 430, 440, 450, 460, 470, 480, 490, 500, 510, 520, 530, 540, 550, 560, 570, 580, 590, 600, 610, 620, 630, 640, 650, 660, 670, 680, 690, 700, 710, 720, 730, 740, 750, 760, 770, 780, 790, 800, 810, 820, 830, 840, 850, 860, 870, 880, 890, 900, 910, 920, 930, 940, 950, 960, 970, 980, 990, 1000, 1010, 1020, 1030, 1040, 1050, 1060, 1070, 1080, 1090, 1100, 1110, 1120, 1130, 1140, 1150, 1160, 1170, 1180, 1190, 1200, 1210, 1220, 1230, 1240, 1250, 1260, 1270, 1280, 1290, 1300, 1310, 1320, 1330, 1340, 1350, 1360, 1370, 1380, 1390, 1400, 1410, 1420, 1430, 1440, 1450, 1460, 1470, 1480, 1490, 1500, 1510, 1520, 1530, 1540, 1550, 1560, 1570, 1580, 1590, 1600, 1610, 1620, 1630, 1640, 1650, 1660, 1670, 1680, 1690, 1700, 1710, 1720, 1730, 1740, 1750, 1760, 1770, 1780, 1790, 1800, 1810, 1820, 1830, 1840, 1850, 1860, 1870, 1880, 1890, 1900, 1910, 1920, 1930, 1940, 1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020, 2030, 2040, 2050, 2060, 2070, 2080, 2090, 2100, 2110, 2120, 2130, 2140, 2150, 2160, 2170, 2180, 2190, 2200, 2210, 2220, 2230, 2240, 2250, 2260, 2270, 2280, 2290, 2300, 2310, 2320, 2330, 2340, 2350, 2360, 2370, 2380, 2390, 2400, 2410, 2420, 2430, 2440, 2450, 2460, 2470, 2480, 2490, 2500, 2510, 2520, 2530, 2540, 2550, 2560, 2570, 2580, 2590, 2600, 2610, 2620, 2630, 2640, 2650, 2660, 2670, 2680, 2690, 2700, 2710, 2720, 2730, 2740, 2750, 2760, 2770, 2780, 2790, 2800, 2810, 2820, 2830, 2840, 2850, 2860, 2870, 2880, 2890, 2900, 2910, 2920, 2930, 2940, 2950, 2960, 2970, 2980, 2990, 3000, 3010, 3020, 3030, 3040, 3050, 3060, 3070, 3080, 3090, 3100, 3110, 3120, 3130, 3140, 3150, 3160, 3170, 3180, 3190, 3200, 3210, 3220, 3230, 3240, 3250, 3260, 3270, 3280, 3290, 3300, 3310, 3320, 3330, 3340, 3350, 3360, 3370, 3380, 3390, 3400, 3410, 3420, 3430, 3440, 3450, 3460, 3470, 3480, 3490, 3500, 3510, 3520, 3530, 3540, 3550, 3560, 3570, 3580, 3590, 3600, 3610, 3620, 3630, 3640, 3650, 3660, 3670, 3680, 3690, 3700, 3710, 3720, 3730, 3740, 3750, 3760, 3770, 3780, 3790, 3800, 3810, 3820, 3830, 3840, 3850, 3860, 3870, 3880, 3890, 3900, 3910, 3920, 3930, 3940, 3950, 3960, 3970, 3980, 3990, 4000, 4010, 4020, 4030, 4040, 4050, 4060, 4070, 4080, 4090, 4100, 4110, 4120, 4130, 4140, 4150, 4160, 4170, 4180, 4190, 4200, 4210, 4220, 4230, 4240, 4250, 4260, 4270, 4280, 4290, 4300, 4310, 4320, 4330, 4340, 4350, 4360, 4370, 4380, 4390, 4400, 4410, 4420, 4430, 4440, 4450, 4460, 4470, 4480, 4490, 4500, 4510, 4520, 4530, 4540, 4550, 4560, 4570, 4580, 4590, 4600, 4610, 4620, 4630, 4640, 4650, 4660, 4670, 4680, 4690, 4700, 4710, 4720, 4730, 4740, 4746], "lr_y": [0.01, 0.11, 0.21, 0.31, 0.41, 0.51, 0.61, 0.71, 0.81, 0.91, 1.01, 1.11, 1.21, 1.31, 1.41, 1.51, 1.61, 1.71, 1.81, 1.91, 2.0, 2.0, 1.9999, 1.9998, 1.9997, 1.9995, 1.9992, 1.9989, 1.9986, 1.9983, 1.9979, 1.9974, 1.9969, 1.9964, 1.9958, 1.9952, 1.9945, 1.9938, 1.993, 1.9923, 1.9914, 1.9905, 1.9896, 1.9887, 1.9877, 1.9866, 1.9855, 1.9844, 1.9832, 1.982, 1.9807, 1.9794, 1.9781, 1.9767, 1.9753, 1.9738, 1.9723, 1.9708, 1.9692, 1.9675, 1.9658, 1.9641, 1.9624, 1.9606, 1.9587, 1.9568, 1.9549, 1.953, 1.951, 1.9489, 1.9468, 1.9447, 1.9425, 1.9403, 1.9381, 1.9358, 1.9335, 1.9311, 1.9287, 1.9263, 1.9238, 1.9212, 1.9187, 1.9161, 1.9134, 1.9108, 1.908, 1.9053, 1.9025, 1.8996, 1.8968, 1.8939, 1.8909, 1.8879, 1.8849, 1.8818, 1.8787, 1.8756, 1.8724, 1.8692, 1.866, 1.8627, 1.8594, 1.856, 1.8526, 1.8492, 1.8457, 1.8422, 1.8387, 1.8351, 1.8315, 1.8279, 1.8242, 1.8205, 1.8168, 1.813, 1.8092, 1.8053, 1.8015, 1.7975, 1.7936, 1.7896, 1.7856, 1.7816, 1.7775, 1.7734, 1.7692, 1.7651, 1.7609, 1.7566, 1.7523, 1.748, 1.7437, 1.7394, 1.735, 1.7305, 1.7261, 1.7216, 1.7171, 1.7126, 1.708, 1.7034, 1.6988, 1.6941, 1.6894, 1.6847, 1.68, 1.6752, 1.6704, 1.6656, 1.6607, 1.6558, 1.6509, 1.646, 1.6411, 1.6361, 1.6311, 1.626, 1.621, 1.6159, 1.6108, 1.6057, 1.6005, 1.5953, 1.5901, 1.5849, 1.5796, 1.5744, 1.5691, 1.5638, 1.5584, 1.553, 1.5477, 1.5423, 1.5368, 1.5314, 1.5259, 1.5204, 1.5149, 1.5094, 1.5038, 1.4983, 1.4927, 1.4871, 1.4815, 1.4758, 1.4702, 1.4645, 1.4588, 1.4531, 1.4474, 1.4416, 1.4359, 1.4301, 1.4243, 1.4185, 1.4126, 1.4068, 1.401, 1.3951, 1.3892, 1.3833, 1.3774, 1.3715, 1.3655, 1.3596, 1.3536, 1.3477, 1.3417, 1.3357, 1.3297, 1.3237, 1.3176, 1.3116, 1.3055, 1.2995, 1.2934, 1.2873, 1.2813, 1.2752, 1.2691, 1.2629, 1.2568, 1.2507, 1.2446, 1.2384, 1.2323, 1.2261, 1.22, 1.2138, 1.2076, 1.2015, 1.1953, 1.1891, 1.1829, 1.1767, 1.1705, 1.1643, 1.1581, 1.1519, 1.1457, 1.1395, 1.1333, 1.127, 1.1208, 1.1146, 1.1084, 1.1022, 1.096, 1.0897, 1.0835, 1.0773, 1.0711, 1.0649, 1.0587, 1.0525, 1.0462, 1.04, 1.0338, 1.0276, 1.0214, 1.0152, 1.0091, 1.0029, 0.9967, 0.9905, 0.9844, 0.9782, 0.972, 0.9659, 0.9597, 0.9536, 0.9475, 0.9413, 0.9352, 0.9291, 0.923, 0.9169, 0.9108, 0.9048, 0.8987, 0.8926, 0.8866, 0.8806, 0.8745, 0.8685, 0.8625, 0.8565, 0.8505, 0.8446, 0.8386, 0.8327, 0.8267, 0.8208, 0.8149, 0.809, 0.8031, 0.7973, 0.7914, 0.7856, 0.7798, 0.774, 0.7682, 0.7624, 0.7567, 0.7509, 0.7452, 0.7395, 0.7338, 0.7281, 0.7225, 0.7168, 0.7112, 0.7056, 0.7, 0.6945, 0.6889, 0.6834, 0.6779, 0.6724, 0.667, 0.6615, 0.6561, 0.6507, 0.6453, 0.64, 0.6347, 0.6293, 0.6241, 0.6188, 0.6135, 0.6083, 0.6031, 0.598, 0.5928, 0.5877, 0.5826, 0.5775, 0.5725, 0.5674, 0.5624, 0.5575, 0.5525, 0.5476, 0.5427, 0.5378, 0.533, 0.5282, 0.5234, 0.5186, 0.5139, 0.5092, 0.5045, 0.4998, 0.4952, 0.4906, 0.4861, 0.4815, 0.477, 0.4726, 0.4681, 0.4637, 0.4593, 0.455, 0.4507, 0.4464, 0.4421, 0.4379, 0.4337, 0.4295, 0.4254, 0.4213, 0.4172, 0.4132, 0.4092, 0.4052, 0.4013, 0.3974, 0.3935, 0.3897, 0.3859, 0.3821, 0.3784, 0.3747, 0.371, 0.3674, 0.3638, 0.3602, 0.3567, 0.3532, 0.3498, 0.3463, 0.343, 0.3396, 0.3363, 0.333, 0.3298, 0.3266, 0.3234, 0.3203, 0.3172, 0.3142, 0.3112, 0.3082, 0.3053, 0.3024, 0.2995, 0.2967, 0.2939, 0.2911, 0.2884, 0.2858, 0.2831, 0.2805, 0.278, 0.2755, 0.273, 0.2706, 0.2682, 0.2658, 0.2635, 0.2612, 0.259, 0.2568, 0.2547, 0.2525, 0.2505, 0.2484, 0.2464, 0.2445, 0.2426, 0.2407, 0.2389, 0.2371, 0.2353, 0.2336, 0.232, 0.2304, 0.2288, 0.2272, 0.2257, 0.2243, 0.2229, 0.2215, 0.2202, 0.2189, 0.2176, 0.2164, 0.2153, 0.2142, 0.2131, 0.212, 0.211, 0.2101, 0.2092, 0.2083, 0.2075, 0.2067, 0.206, 0.2053, 0.2046, 0.204, 0.2035, 0.2029, 0.2025, 0.202, 0.2016, 0.2013, 0.201, 0.2007, 0.2005, 0.2003, 0.2002, 0.2001, 0.2, 0.2], "val_x": [118, 236, 354, 472, 590, 708, 826, 944, 1062, 1180, 1298, 1416, 1534, 1652, 1770, 1888, 2006, 2124, 2242, 2360, 2478, 2596, 2714, 2832, 2950, 3068, 3186, 3304, 3422, 3540, 3658, 3776, 3894, 4012, 4130, 4248, 4366, 4484, 4602, 4720, 4747], "val_y": [3.1603, 2.6676, 2.4839, 2.3909, 2.319, 2.2804, 2.246, 2.2044, 2.173, 2.1694, 2.1431, 2.133, 2.1024, 2.088, 2.0798, 2.0761, 2.0484, 2.0479, 2.0353, 2.0215, 2.0053, 2.002, 1.9891, 1.9855, 1.9831, 1.9703, 1.9612, 1.9566, 1.9446, 1.9369, 1.9347, 1.9293, 1.929, 1.9187, 1.9141, 1.9109, 1.9074, 1.9069, 1.9047, 1.9038, 1.9041]}, {"label": "cosine, 2373 steps", "col": "--petrol", "dash": true, "lr_x": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250, 260, 270, 280, 290, 300, 310, 320, 330, 340, 350, 360, 370, 380, 390, 400, 410, 420, 430, 440, 450, 460, 470, 480, 490, 500, 510, 520, 530, 540, 550, 560, 570, 580, 590, 600, 610, 620, 630, 640, 650, 660, 670, 680, 690, 700, 710, 720, 730, 740, 750, 760, 770, 780, 790, 800, 810, 820, 830, 840, 850, 860, 870, 880, 890, 900, 910, 920, 930, 940, 950, 960, 970, 980, 990, 1000, 1010, 1020, 1030, 1040, 1050, 1060, 1070, 1080, 1090, 1100, 1110, 1120, 1130, 1140, 1150, 1160, 1170, 1180, 1190, 1200, 1210, 1220, 1230, 1240, 1250, 1260, 1270, 1280, 1290, 1300, 1310, 1320, 1330, 1340, 1350, 1360, 1370, 1380, 1390, 1400, 1410, 1420, 1430, 1440, 1450, 1460, 1470, 1480, 1490, 1500, 1510, 1520, 1530, 1540, 1550, 1560, 1570, 1580, 1590, 1600, 1610, 1620, 1630, 1640, 1650, 1660, 1670, 1680, 1690, 1700, 1710, 1720, 1730, 1740, 1750, 1760, 1770, 1780, 1790, 1800, 1810, 1820, 1830, 1840, 1850, 1860, 1870, 1880, 1890, 1900, 1910, 1920, 1930, 1940, 1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020, 2030, 2040, 2050, 2060, 2070, 2080, 2090, 2100, 2110, 2120, 2130, 2140, 2150, 2160, 2170, 2180, 2190, 2200, 2210, 2220, 2230, 2240, 2250, 2260, 2270, 2280, 2290, 2300, 2310, 2320, 2330, 2340, 2350, 2360, 2370, 2372], "lr_y": [0.01, 0.11, 0.21, 0.31, 0.41, 0.51, 0.61, 0.71, 0.81, 0.91, 1.01, 1.11, 1.21, 1.31, 1.41, 1.51, 1.61, 1.71, 1.81, 1.91, 2.0, 1.9999, 1.9996, 1.9992, 1.9985, 1.9976, 1.9966, 1.9954, 1.994, 1.9924, 1.9906, 1.9886, 1.9865, 1.9842, 1.9816, 1.9789, 1.976, 1.973, 1.9697, 1.9663, 1.9626, 1.9588, 1.9549, 1.9507, 1.9464, 1.9419, 1.9372, 1.9323, 1.9273, 1.922, 1.9167, 1.9111, 1.9054, 1.8995, 1.8934, 1.8872, 1.8808, 1.8743, 1.8676, 1.8607, 1.8537, 1.8465, 1.8391, 1.8316, 1.824, 1.8162, 1.8082, 1.8001, 1.7919, 1.7835, 1.7749, 1.7662, 1.7574, 1.7485, 1.7394, 1.7302, 1.7208, 1.7113, 1.7017, 1.692, 1.6821, 1.6721, 1.662, 1.6518, 1.6415, 1.631, 1.6204, 1.6098, 1.599, 1.5881, 1.5771, 1.5661, 1.5549, 1.5436, 1.5322, 1.5208, 1.5092, 1.4976, 1.4859, 1.4741, 1.4622, 1.4503, 1.4382, 1.4262, 1.414, 1.4018, 1.3895, 1.3771, 1.3647, 1.3523, 1.3397, 1.3272, 1.3146, 1.3019, 1.2892, 1.2765, 1.2637, 1.2509, 1.238, 1.2252, 1.2123, 1.1993, 1.1864, 1.1734, 1.1605, 1.1475, 1.1345, 1.1215, 1.1085, 1.0954, 1.0824, 1.0694, 1.0564, 1.0434, 1.0305, 1.0175, 1.0045, 0.9916, 0.9787, 0.9658, 0.953, 0.9402, 0.9274, 0.9146, 0.9019, 0.8892, 0.8766, 0.864, 0.8515, 0.839, 0.8266, 0.8142, 0.8019, 0.7897, 0.7775, 0.7654, 0.7533, 0.7414, 0.7295, 0.7176, 0.7059, 0.6943, 0.6827, 0.6712, 0.6598, 0.6485, 0.6373, 0.6262, 0.6152, 0.6043, 0.5934, 0.5827, 0.5722, 0.5617, 0.5513, 0.541, 0.5309, 0.5209, 0.511, 0.5012, 0.4916, 0.482, 0.4726, 0.4634, 0.4542, 0.4452, 0.4364, 0.4277, 0.4191, 0.4107, 0.4024, 0.3942, 0.3862, 0.3784, 0.3707, 0.3631, 0.3557, 0.3485, 0.3414, 0.3345, 0.3277, 0.3211, 0.3147, 0.3084, 0.3023, 0.2964, 0.2906, 0.285, 0.2795, 0.2743, 0.2692, 0.2643, 0.2595, 0.255, 0.2506, 0.2464, 0.2423, 0.2385, 0.2348, 0.2313, 0.228, 0.2249, 0.2219, 0.2192, 0.2166, 0.2142, 0.212, 0.21, 0.2081, 0.2065, 0.205, 0.2037, 0.2026, 0.2017, 0.201, 0.2005, 0.2002, 0.2, 0.2], "val_x": [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, 2000, 2100, 2200, 2300, 2373], "val_y": [3.2965, 2.7812, 2.5647, 2.451, 2.3603, 2.3108, 2.2766, 2.2361, 2.2033, 2.1822, 2.1469, 2.1329, 2.1077, 2.0867, 2.0662, 2.0526, 2.0353, 2.0172, 2.007, 1.9977, 1.9885, 1.9824, 1.975, 1.9739]}, {"label": "WSD, 4747 steps", "col": "--amber", "dash": false, "lr_x": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250, 260, 270, 280, 290, 300, 310, 320, 330, 340, 350, 360, 370, 380, 390, 400, 410, 420, 430, 440, 450, 460, 470, 480, 490, 500, 510, 520, 530, 540, 550, 560, 570, 580, 590, 600, 610, 620, 630, 640, 650, 660, 670, 680, 690, 700, 710, 720, 730, 740, 750, 760, 770, 780, 790, 800, 810, 820, 830, 840, 850, 860, 870, 880, 890, 900, 910, 920, 930, 940, 950, 960, 970, 980, 990, 1000, 1010, 1020, 1030, 1040, 1050, 1060, 1070, 1080, 1090, 1100, 1110, 1120, 1130, 1140, 1150, 1160, 1170, 1180, 1190, 1200, 1210, 1220, 1230, 1240, 1250, 1260, 1270, 1280, 1290, 1300, 1310, 1320, 1330, 1340, 1350, 1360, 1370, 1380, 1390, 1400, 1410, 1420, 1430, 1440, 1450, 1460, 1470, 1480, 1490, 1500, 1510, 1520, 1530, 1540, 1550, 1560, 1570, 1580, 1590, 1600, 1610, 1620, 1630, 1640, 1650, 1660, 1670, 1680, 1690, 1700, 1710, 1720, 1730, 1740, 1750, 1760, 1770, 1780, 1790, 1800, 1810, 1820, 1830, 1840, 1850, 1860, 1870, 1880, 1890, 1900, 1910, 1920, 1930, 1940, 1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020, 2030, 2040, 2050, 2060, 2070, 2080, 2090, 2100, 2110, 2120, 2130, 2140, 2150, 2160, 2170, 2180, 2190, 2200, 2210, 2220, 2230, 2240, 2250, 2260, 2270, 2280, 2290, 2300, 2310, 2320, 2330, 2340, 2350, 2360, 2370, 2380, 2390, 2400, 2410, 2420, 2430, 2440, 2450, 2460, 2470, 2480, 2490, 2500, 2510, 2520, 2530, 2540, 2550, 2560, 2570, 2580, 2590, 2600, 2610, 2620, 2630, 2640, 2650, 2660, 2670, 2680, 2690, 2700, 2710, 2720, 2730, 2740, 2750, 2760, 2770, 2780, 2790, 2800, 2810, 2820, 2830, 2840, 2850, 2860, 2870, 2880, 2890, 2900, 2910, 2920, 2930, 2940, 2950, 2960, 2970, 2980, 2990, 3000, 3010, 3020, 3030, 3040, 3050, 3060, 3070, 3080, 3090, 3100, 3110, 3120, 3130, 3140, 3150, 3160, 3170, 3180, 3190, 3200, 3210, 3220, 3230, 3240, 3250, 3260, 3270, 3280, 3290, 3300, 3310, 3320, 3330, 3340, 3350, 3360, 3370, 3380, 3390, 3400, 3410, 3420, 3430, 3440, 3450, 3460, 3470, 3480, 3490, 3500, 3510, 3520, 3530, 3540, 3550, 3560, 3570, 3580, 3590, 3600, 3610, 3620, 3630, 3640, 3650, 3660, 3670, 3680, 3690, 3700, 3710, 3720, 3730, 3740, 3750, 3760, 3770, 3780, 3790, 3800, 3810, 3820, 3830, 3840, 3850, 3860, 3870, 3880, 3890, 3900, 3910, 3920, 3930, 3940, 3950, 3960, 3970, 3980, 3990, 4000, 4010, 4020, 4030, 4040, 4050, 4060, 4070, 4080, 4090, 4100, 4110, 4120, 4130, 4140, 4150, 4160, 4170, 4180, 4190, 4200, 4210, 4220, 4230, 4240, 4250, 4260, 4270, 4280, 4290, 4300, 4310, 4320, 4330, 4340, 4350, 4360, 4370, 4380, 4390, 4400, 4410, 4420, 4430, 4440, 4450, 4460, 4470, 4480, 4490, 4500, 4510, 4520, 4530, 4540, 4550, 4560, 4570, 4580, 4590, 4600, 4610, 4620, 4630, 4640, 4650, 4660, 4670, 4680, 4690, 4700, 4710, 4720, 4730, 4740, 4746], "lr_y": [0.01, 0.11, 0.21, 0.31, 0.41, 0.51, 0.61, 0.71, 0.81, 0.91, 1.01, 1.11, 1.21, 1.31, 1.41, 1.51, 1.61, 1.71, 1.81, 1.91, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 1.9962, 1.9772, 1.9583, 1.9393, 1.9203, 1.9014, 1.8824, 1.8634, 1.8445, 1.8255, 1.8065, 1.7876, 1.7686, 1.7496, 1.7307, 1.7117, 1.6927, 1.6738, 1.6548, 1.6358, 1.6169, 1.5979, 1.5789, 1.56, 1.541, 1.522, 1.5031, 1.4841, 1.4651, 1.4462, 1.4272, 1.4082, 1.3893, 1.3703, 1.3513, 1.3323, 1.3134, 1.2944, 1.2754, 1.2565, 1.2375, 1.2185, 1.1996, 1.1806, 1.1616, 1.1427, 1.1237, 1.1047, 1.0858, 1.0668, 1.0478, 1.0289, 1.0099, 0.9909, 0.972, 0.953, 0.934, 0.9151, 0.8961, 0.8771, 0.8582, 0.8392, 0.8202, 0.8013, 0.7823, 0.7633, 0.7444, 0.7254, 0.7064, 0.6875, 0.6685, 0.6495, 0.6306, 0.6116, 0.5926, 0.5737, 0.5547, 0.5357, 0.5168, 0.4978, 0.4788, 0.4599, 0.4409, 0.4219, 0.403, 0.384, 0.365, 0.346, 0.3271, 0.3081, 0.2891, 0.2702, 0.2512, 0.2322, 0.2133, 0.2019], "val_x": [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, 2000, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900, 3000, 3100, 3200, 3300, 3400, 3500, 3600, 3700, 3800, 3900, 4000, 4100, 4200, 4300, 4400, 4500, 4600, 4700, 4747], "val_y": [3.2965, 2.7812, 2.565, 2.4523, 2.3628, 2.3143, 2.2898, 2.2513, 2.2136, 2.2047, 2.182, 2.1688, 2.1493, 2.1358, 2.1236, 2.12, 2.0999, 2.0962, 2.0912, 2.0837, 2.0825, 2.0741, 2.0676, 2.0611, 2.0434, 2.0447, 2.0389, 2.0425, 2.041, 2.0357, 2.0291, 2.0225, 2.0265, 2.0183, 2.009, 2.014, 2.0115, 1.9989, 2.0044, 1.9857, 1.9711, 1.9646, 1.948, 1.9364, 1.9253, 1.9157, 1.9105, 1.9044]}, {"label": "WSD branch, 2373 steps", "col": "--rose", "dash": true, "lr_x": [1897, 1907, 1917, 1927, 1937, 1947, 1957, 1967, 1977, 1987, 1997, 2007, 2017, 2027, 2037, 2047, 2057, 2067, 2077, 2087, 2097, 2107, 2117, 2127, 2137, 2147, 2157, 2167, 2177, 2187, 2197, 2207, 2217, 2227, 2237, 2247, 2257, 2267, 2277, 2287, 2297, 2307, 2317, 2327, 2337, 2347, 2357, 2367, 2372], "lr_y": [2.0, 1.9659, 1.928, 1.8901, 1.8522, 1.8143, 1.7764, 1.7385, 1.7006, 1.6627, 1.6248, 1.5869, 1.5491, 1.5112, 1.4733, 1.4354, 1.3975, 1.3596, 1.3217, 1.2838, 1.2459, 1.208, 1.1701, 1.1322, 1.0943, 1.0564, 1.0185, 0.9806, 0.9427, 0.9048, 0.8669, 0.8291, 0.7912, 0.7533, 0.7154, 0.6775, 0.6396, 0.6017, 0.5638, 0.5259, 0.488, 0.4501, 0.4122, 0.3743, 0.3364, 0.2985, 0.2606, 0.2227, 0.2038], "val_x": [1900, 2000, 2100, 2200, 2300, 2373], "val_y": [2.0912, 2.0653, 2.0425, 2.0159, 1.9888, 1.9719]}]};
+</script>
+<script>
+
+/* ==========================================================================
+   Shared framework: plotting, the bench, the store, and mounting
+   Everything here mirrors the derivations in the text: the same average loss,
+   the same gradient (p - y)x, the same Hessian X'SX/N. The dataset is the one
+   the printed figures use, embedded verbatim, so every number on the page
+   agrees with the numbers in the notes.
+   ========================================================================== */
+'use strict';
+
+/* ==========================================================================
+   Plot — a small canvas layer. Colors are read from the CSS custom
+   properties at draw time, so both themes are drawn from one code path.
+   ========================================================================== */
+class Plot {
+  constructor(canvas, { xlim = [-1, 1], ylim = [-1, 1], pad = [40, 12, 34, 14], equal = false } = {}) {
+    this.cv = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.xlim = xlim.slice();
+    this.ylim = ylim.slice();
+    this.base = { xlim: xlim.slice(), ylim: ylim.slice() };
+    this.equal = equal;                   // one unit of x = one unit of y on screen
+    this.pad = pad;                       // left, right, bottom, top
+    this.resize();
+  }
+  setLimits(xlim, ylim) {
+    this.base = { xlim: xlim.slice(), ylim: ylim.slice() };
+    this.applyLimits();
+  }
+  applyLimits() {
+    this.xlim = this.base.xlim.slice();
+    this.ylim = this.base.ylim.slice();
+    if (!this.equal) return;
+    const B = this.box;
+    const s = Math.min(B.w / (this.xlim[1] - this.xlim[0]), B.h / (this.ylim[1] - this.ylim[0]));
+    const cx = (this.xlim[0] + this.xlim[1]) / 2, cy = (this.ylim[0] + this.ylim[1]) / 2;
+    this.xlim = [cx - B.w / (2 * s), cx + B.w / (2 * s)];
+    this.ylim = [cy - B.h / (2 * s), cy + B.h / (2 * s)];
+  }
+  static css(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+  resize() {
+    const r = this.cv.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.w = Math.max(r.width, 10);
+    this.h = Math.max(r.height, 10);
+    this.cv.width = Math.round(this.w * dpr);
+    this.cv.height = Math.round(this.h * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (this.base) this.applyLimits();
+  }
+  get box() {
+    const [l, r, b, t] = this.pad;
+    return { x0: l, x1: this.w - r, y0: this.h - b, y1: t, w: this.w - l - r, h: this.h - b - t };
+  }
+  X(v) { const B = this.box; return B.x0 + (v - this.xlim[0]) / (this.xlim[1] - this.xlim[0]) * B.w; }
+  Y(v) { const B = this.box; return B.y0 - (v - this.ylim[0]) / (this.ylim[1] - this.ylim[0]) * B.h; }
+  invX(px) { const B = this.box; return this.xlim[0] + (px - B.x0) / B.w * (this.xlim[1] - this.xlim[0]); }
+  invY(py) { const B = this.box; return this.ylim[0] + (B.y0 - py) / B.h * (this.ylim[1] - this.ylim[0]); }
+  clear() {
+    this.ctx.clearRect(0, 0, this.w, this.h);
+  }
+  clip(fn) {
+    const B = this.box, c = this.ctx;
+    c.save(); c.beginPath(); c.rect(B.x0, B.y1, B.w, B.h); c.clip(); fn(); c.restore();
+  }
+  frame({ xlabel = '', ylabel = '', xticks = null, yticks = null, grid = false,
+          xfmt = null, yfmt = null } = {}) {
+    const c = this.ctx, B = this.box;
+    const rule = Plot.css('--rule'), muted = Plot.css('--muted');
+    c.save();
+    c.font = '11px "Carlito", "IBM Plex Sans", system-ui, sans-serif';
+    c.strokeStyle = rule; c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(B.x0, B.y1); c.lineTo(B.x0, B.y0); c.lineTo(B.x1, B.y0);
+    c.stroke();
+    const tx = xticks || Plot.ticks(this.xlim), ty = yticks || Plot.ticks(this.ylim);
+    c.fillStyle = muted; c.textAlign = 'center'; c.textBaseline = 'top';
+    for (const t of tx) {
+      const x = this.X(t);
+      if (x < B.x0 - 1 || x > B.x1 + 1) continue;
+      if (grid) { c.strokeStyle = Plot.css('--grid-faint'); c.beginPath(); c.moveTo(x, B.y0); c.lineTo(x, B.y1); c.stroke(); }
+      c.strokeStyle = rule; c.beginPath(); c.moveTo(x, B.y0); c.lineTo(x, B.y0 + 4); c.stroke();
+      c.fillText(xfmt ? xfmt(t) : Plot.fmt(t), x, B.y0 + 7);
+    }
+    c.textAlign = 'right'; c.textBaseline = 'middle';
+    for (const t of ty) {
+      const y = this.Y(t);
+      if (y > B.y0 + 1 || y < B.y1 - 1) continue;
+      if (grid) { c.strokeStyle = Plot.css('--grid-faint'); c.beginPath(); c.moveTo(B.x0, y); c.lineTo(B.x1, y); c.stroke(); }
+      c.strokeStyle = rule; c.beginPath(); c.moveTo(B.x0 - 4, y); c.lineTo(B.x0, y); c.stroke();
+      c.fillText(yfmt ? yfmt(t) : Plot.fmt(t), B.x0 - 7, y);
+    }
+    c.fillStyle = muted;
+    if (xlabel) { c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(xlabel, (B.x0 + B.x1) / 2, this.h - 1); }
+    if (ylabel) {
+      c.save(); c.translate(10, (B.y0 + B.y1) / 2); c.rotate(-Math.PI / 2);
+      c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(ylabel, 0, 0); c.restore();
+    }
+    c.restore();
+  }
+  /* A legend inside the axes. items: {label, color, kind} where kind is
+     'dot' (filled marker), 'ring' (hollow marker), 'line', 'dash' or 'band'.
+     Every figure that draws more than one thing should carry one. */
+  legend(items, { corner = 'tr', size = 10.5, pad = 7 } = {}) {
+    if (!items || !items.length) return;
+    const c = this.ctx, B = this.box;
+    c.save();
+    c.font = `400 ${size}px "Carlito", "IBM Plex Sans", system-ui, sans-serif`;
+    const sw = 15, gap = 5, lh = size + 5.5;
+    let w = 0;
+    for (const it of items) w = Math.max(w, sw + gap + c.measureText(it.label).width);
+    const h = items.length * lh;
+    const right = corner[1] === 'r';
+    const bottom = corner[0] === 'b';
+    const x0 = right ? B.x1 - w - pad : B.x0 + pad;
+    const y0 = bottom ? B.y0 - h - pad : B.y1 + pad;
+    c.fillStyle = Plot.css('--surface');
+    c.globalAlpha = 0.82;
+    c.beginPath();
+    c.roundRect(x0 - 5, y0 - 4, w + 10, h + 7, 3);
+    c.fill();
+    c.globalAlpha = 1;
+    c.strokeStyle = Plot.css('--rule');
+    c.lineWidth = 0.8;
+    c.stroke();
+    items.forEach((it, i) => {
+      const y = y0 + i * lh + lh / 2 - 1;
+      c.strokeStyle = it.color; c.fillStyle = it.color; c.lineWidth = it.width || 2;
+      c.setLineDash(it.kind === 'dash' ? [3, 2.5] : []);
+      if (it.kind === 'dot' || it.kind === 'ring') {
+        c.beginPath(); c.arc(x0 + sw / 2, y, 3.4, 0, 7);
+        if (it.kind === 'ring') { c.lineWidth = 1.3; c.stroke(); } else c.fill();
+      } else if (it.kind === 'band') {
+        c.globalAlpha = 0.35; c.fillRect(x0, y - 4, sw, 8); c.globalAlpha = 1;
+      } else {
+        c.beginPath(); c.moveTo(x0, y); c.lineTo(x0 + sw, y); c.stroke();
+      }
+      c.setLineDash([]);
+      c.fillStyle = Plot.css('--ink-2');
+      c.textAlign = 'left'; c.textBaseline = 'middle';
+      c.fillText(it.label, x0 + sw + gap, y);
+    });
+    c.restore();
+  }
+  static fmt(v) {
+    if (Math.abs(v) >= 1000 || (Math.abs(v) < 0.01 && v !== 0)) return v.toExponential(0).replace('e+', 'e');
+    const s = (Math.round(v * 1000) / 1000).toString();
+    return s === '-0' ? '0' : s;
+  }
+  static ticks([a, b], n = 5) {
+    const span = b - a, raw = span / n;
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const norm = raw / mag;
+    const step = (norm < 1.5 ? 1 : norm < 3 ? 2 : norm < 7 ? 5 : 10) * mag;
+    const out = [];
+    for (let t = Math.ceil(a / step) * step; t <= b + 1e-9; t += step) out.push(Math.abs(t) < 1e-12 ? 0 : t);
+    return out;
+  }
+  line(pts, { color, width = 1.8, dash = null, alpha = 1 } = {}) {
+    const c = this.ctx;
+    if (pts.length < 2) return;
+    c.save(); c.globalAlpha = alpha; c.strokeStyle = color; c.lineWidth = width;
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    if (dash) c.setLineDash(dash);
+    c.beginPath();
+    c.moveTo(this.X(pts[0][0]), this.Y(pts[0][1]));
+    for (let i = 1; i < pts.length; i++) c.lineTo(this.X(pts[i][0]), this.Y(pts[i][1]));
+    c.stroke(); c.restore();
+  }
+  dot(x, y, { color, r = 3, ring = null, alpha = 1 } = {}) {
+    const c = this.ctx;
+    c.save(); c.globalAlpha = alpha;
+    c.beginPath(); c.arc(this.X(x), this.Y(y), r, 0, 7);
+    if (ring) { c.strokeStyle = color; c.lineWidth = 1.2; c.stroke(); }
+    else { c.fillStyle = color; c.fill(); }
+    c.restore();
+  }
+  star(x, y, { color, r = 9 } = {}) {
+    const c = this.ctx, cx = this.X(x), cy = this.Y(y);
+    c.save(); c.fillStyle = color; c.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r;
+      const px = cx + rr * Math.cos(a), py = cy + rr * Math.sin(a);
+      i ? c.lineTo(px, py) : c.moveTo(px, py);
+    }
+    c.closePath(); c.fill();
+    c.strokeStyle = Plot.css('--surface'); c.lineWidth = 1.2; c.stroke();
+    c.restore();
+  }
+  arrow(x0, y0, x1, y1, { color, width = 1.6, head = 7 } = {}) {
+    const c = this.ctx;
+    const X0 = this.X(x0), Y0 = this.Y(y0), X1 = this.X(x1), Y1 = this.Y(y1);
+    const a = Math.atan2(Y1 - Y0, X1 - X0);
+    c.save(); c.strokeStyle = color; c.fillStyle = color; c.lineWidth = width; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(X0, Y0); c.lineTo(X1 - head * 0.6 * Math.cos(a), Y1 - head * 0.6 * Math.sin(a)); c.stroke();
+    c.beginPath();
+    c.moveTo(X1, Y1);
+    c.lineTo(X1 - head * Math.cos(a - 0.4), Y1 - head * Math.sin(a - 0.4));
+    c.lineTo(X1 - head * Math.cos(a + 0.4), Y1 - head * Math.sin(a + 0.4));
+    c.closePath(); c.fill(); c.restore();
+  }
+  label(x, y, text, { color, align = 'left', baseline = 'middle', size = 11, weight = 400, halo = false, clamp = false } = {}) {
+    const c = this.ctx;
+    if (clamp) {
+      const B = this.box;
+      x = Math.max(this.invX(B.x0 + 4), Math.min(this.invX(B.x1 - 4), x));
+      y = Math.max(this.invY(B.y0 - 9), Math.min(this.invY(B.y1 + 9), y));
+    }
+    c.save();
+    c.font = `${weight} ${size}px "Carlito", "IBM Plex Sans", system-ui, sans-serif`;
+    c.textAlign = align; c.textBaseline = baseline;
+    if (halo) { c.strokeStyle = Plot.css('--surface'); c.lineWidth = 3; c.strokeText(text, this.X(x), this.Y(y)); }
+    c.fillStyle = color; c.fillText(text, this.X(x), this.Y(y));
+    c.restore();
+  }
+  /* per-pixel field, painted from a value -> rgba function */
+  field(fn, ramp, { step = 2 } = {}) {
+    const B = this.box, c = this.ctx;
+    const w = Math.max(1, Math.round(B.w / step)), h = Math.max(1, Math.round(B.h / step));
+    const img = c.createImageData(w, h);
+    for (let j = 0; j < h; j++) {
+      const yv = this.ylim[1] - (j + 0.5) / h * (this.ylim[1] - this.ylim[0]);
+      for (let i = 0; i < w; i++) {
+        const xv = this.xlim[0] + (i + 0.5) / w * (this.xlim[1] - this.xlim[0]);
+        const [r, g, b, a] = ramp(fn(xv, yv));
+        const k = 4 * (j * w + i);
+        img.data[k] = r; img.data[k + 1] = g; img.data[k + 2] = b; img.data[k + 3] = a;
+      }
+    }
+    const off = document.createElement('canvas');
+    off.width = w; off.height = h;
+    off.getContext('2d').putImageData(img, 0, 0);
+    c.save();
+    c.imageSmoothingEnabled = true;
+    c.drawImage(off, B.x0, B.y1, B.w, B.h);
+    c.restore();
+  }
+  /* marching squares on a scalar grid */
+  contour(fn, levels, { color, width = 0.8, n = 90, alpha = 1, dash = null } = {}) {
+    const Z = [], xs = [], ys = [];
+    for (let i = 0; i <= n; i++) xs.push(this.xlim[0] + i / n * (this.xlim[1] - this.xlim[0]));
+    for (let j = 0; j <= n; j++) ys.push(this.ylim[0] + j / n * (this.ylim[1] - this.ylim[0]));
+    for (let j = 0; j <= n; j++) { const row = []; for (let i = 0; i <= n; i++) row.push(fn(xs[i], ys[j])); Z.push(row); }
+    const c = this.ctx;
+    c.save(); c.globalAlpha = alpha; c.strokeStyle = color; c.lineWidth = width;
+    if (dash) c.setLineDash(dash);
+    c.beginPath();
+    const seg = (x1, y1, x2, y2) => { c.moveTo(this.X(x1), this.Y(y1)); c.lineTo(this.X(x2), this.Y(y2)); };
+    const ip = (a, b, va, vb, L) => a + (b - a) * (L - va) / (vb - va || 1e-12);
+    for (const L of levels) {
+      for (let j = 0; j < n; j++) {
+        for (let i = 0; i < n; i++) {
+          const v = [Z[j][i], Z[j][i + 1], Z[j + 1][i + 1], Z[j + 1][i]];
+          let idx = 0;
+          for (let k = 0; k < 4; k++) if (v[k] > L) idx |= 1 << k;
+          if (idx === 0 || idx === 15) continue;
+          const x0 = xs[i], x1 = xs[i + 1], y0 = ys[j], y1 = ys[j + 1];
+          const e = [
+            [ip(x0, x1, v[0], v[1], L), y0],
+            [x1, ip(y0, y1, v[1], v[2], L)],
+            [ip(x0, x1, v[3], v[2], L), y1],
+            [x0, ip(y0, y1, v[0], v[3], L)],
+          ];
+          const table = {
+            1: [[0, 3]], 2: [[0, 1]], 3: [[1, 3]], 4: [[1, 2]], 5: [[0, 1], [2, 3]], 6: [[0, 2]],
+            7: [[2, 3]], 8: [[2, 3]], 9: [[0, 2]], 10: [[0, 3], [1, 2]], 11: [[1, 2]], 12: [[1, 3]],
+            13: [[0, 1]], 14: [[0, 3]],
+          };
+          for (const [a, b] of table[idx]) seg(e[a][0], e[a][1], e[b][0], e[b][1]);
+        }
+      }
+    }
+    c.stroke(); c.restore();
+  }
+}
+
+/* the diverging ramp used for every probability field: petrol (class 0) ->
+   neutral -> rose (class 1), i.e. the same two hues the scatter points use */
+function probRamp(alpha = 150) {
+  const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const c0 = hex(Plot.css('--field-lo')), cm = hex(Plot.css('--field-mid')), c1 = hex(Plot.css('--field-hi'));
+  return p => {
+    const t = Math.max(0, Math.min(1, p));
+    const [a, b, u] = t < 0.5 ? [c0, cm, t * 2] : [cm, c1, (t - 0.5) * 2];
+    return [
+      Math.round(a[0] + (b[0] - a[0]) * u),
+      Math.round(a[1] + (b[1] - a[1]) * u),
+      Math.round(a[2] + (b[2] - a[2]) * u),
+      alpha,
+    ];
+  };
+}
+
+/* ==========================================================================
+   The bench: the chrome every live figure shares — a stage for the drawing,
+   a strip of controls, a readout of the numbers, and the line of PyTorch the
+   controls correspond to.
+   ========================================================================== */
+'use strict';
+
+const REDRAW = [];
+
+/* ==========================================================================
+   Store — the one place a figure and its code block agree on a value.
+   A slider writes here; the code block below the figure reads here, and the
+   other way round, so the two are always showing the same number.
+   ========================================================================== */
+const Store = (() => {
+  const val = {}, subs = {};
+  return {
+    get: k => val[k],
+    init(k, v) { if (!(k in val)) val[k] = v; return val[k]; },
+    set(k, v, from) {
+      if (val[k] === v) return;
+      val[k] = v;
+      (subs[k] || []).forEach(f => { if (f !== from) f(v); });
+    },
+    on(k, f) { (subs[k] = subs[k] || []).push(f); return f; },
+  };
+})();
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function el(tag, cls, html) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html != null) n.innerHTML = html;
+  return n;
+}
+
+function Bench(mount, { eyebrow, title, note }) {
+  const root = el('div', 'bench');
+  const head = el('div', 'bench-head');
+  /* the eyebrow is the figure number of the enclosing figure, as in print */
+  const fl = mount.closest('figure') && mount.closest('figure').querySelector('.figlab');
+  head.append(el('span', 'eyebrow', fl ? fl.textContent.replace(/\.\s*$/, '') : (eyebrow || '')));
+  head.append(el('h5', 'bench-title', title));
+  if (note) head.append(el('span', 'bench-note', note));
+  const body = el('div', 'bench-body');
+  const stage = el('div', 'stage');
+  const ctrl = el('div', 'controls');
+  const read = el('div', 'readout');
+  const code = el('div', 'codeline');
+  const leg = el('div', 'bench-legend');
+  leg.hidden = true;
+  body.append(stage, ctrl);
+  root.append(head, body, leg, read, code);
+  mount.append(root);
+
+  const api = {
+    root, stage, ctrl,
+    canvas(cls, opts) {
+      const wrap = el('div', 'cv-wrap ' + (cls || ''));
+      const cap = opts && opts.cap ? el('div', 'cv-cap', opts.cap) : null;
+      const cv = document.createElement('canvas');
+      if (cap) wrap.append(cap);
+      wrap.append(cv);
+      stage.append(wrap);
+      return cv;
+    },
+    slider({ label, min, max, value, step = 0.01, fmt = v => v.toFixed(2), marks = [], onInput }) {
+      const row = el('div', 'ctl ctl-slider');
+      const lab = el('label', 'ctl-label');
+      const name = el('span', 'ctl-name', label);
+      const val = el('span', 'ctl-value', fmt(value));
+      lab.append(name, val);
+      const input = el('input');
+      input.type = 'range';
+      input.min = min; input.max = max; input.step = step; input.value = value;
+      input.setAttribute('aria-label', label.replace(/<[^>]+>/g, ''));
+      const track = el('div', 'ctl-track');
+      track.append(input);
+      if (marks.length) {
+        const m = el('div', 'ctl-marks');
+        for (const mk of marks) {
+          const t = el('span', 'ctl-mark', mk.label);
+          t.style.left = ((mk.at - min) / (max - min) * 100) + '%';
+          m.append(t);
+        }
+        track.append(m);
+      }
+      row.append(lab, track);
+      ctrl.append(row);
+      input.addEventListener('input', () => {
+        val.textContent = fmt(+input.value);
+        onInput(+input.value);
+      });
+      return {
+        set(v) { input.value = v; val.textContent = fmt(+v); },
+        get() { return +input.value; },
+      };
+    },
+    toggle({ label, options, value, onChange }) {
+      const row = el('div', 'ctl ctl-toggle');
+      row.append(el('span', 'ctl-name', label));
+      const grp = el('div', 'seg');
+      const btns = options.map(o => {
+        const b = el('button', 'seg-btn' + (o.value === value ? ' on' : ''), o.label);
+        b.type = 'button';
+        b.addEventListener('click', () => {
+          grp.querySelectorAll('.seg-btn').forEach(x => x.classList.remove('on'));
+          b.classList.add('on');
+          onChange(o.value);
+        });
+        grp.append(b);
+        return b;
+      });
+      row.append(grp);
+      ctrl.append(row);
+      return { set(v) { btns.forEach((b, i) => b.classList.toggle('on', options[i].value === v)); } };
+    },
+    buttons(list) {
+      const row = el('div', 'ctl ctl-buttons');
+      const made = list.map(o => {
+        const b = el('button', 'btn' + (o.primary ? ' btn-primary' : ''), o.label);
+        b.type = 'button';
+        b.addEventListener('click', () => o.onClick(b));
+        row.append(b);
+        return b;
+      });
+      ctrl.append(row);
+      return made;
+    },
+    check({ label, value, onChange }) {
+      const row = el('div', 'ctl ctl-check');
+      const id = 'c' + Math.random().toString(36).slice(2, 8);
+      const input = el('input');
+      input.type = 'checkbox'; input.checked = value; input.id = id;
+      const lab = el('label', 'ctl-name', label);
+      lab.setAttribute('for', id);
+      row.append(input, lab);
+      ctrl.append(row);
+      input.addEventListener('change', () => onChange(input.checked));
+      return { set(v) { input.checked = v; } };
+    },
+    /* a figure legend under the drawing, where it covers no data */
+    legend(items) {
+      leg.hidden = !items || !items.length;
+      leg.innerHTML = (items || []).map(it => {
+        const k = it.kind || 'line';
+        const sw = k === 'dot' ? `<span class="lg-dot" style="background:${it.color}"></span>`
+          : k === 'ring' ? `<span class="lg-ring" style="border-color:${it.color}"></span>`
+          : k === 'dash' ? `<span class="lg-dash" style="border-top-color:${it.color}"></span>`
+          : k === 'band' ? `<span class="lg-band" style="background:${it.color}"></span>`
+          : `<span class="lg-line" style="background:${it.color}"></span>`;
+        return `<span class="lg">${sw}${it.label}</span>`;
+      }).join('');
+    },
+    setReadout(items) {
+      read.innerHTML = items
+        .map(([k, v, cls]) => `<span class="ro ${cls || ''}"><span class="ro-k">${k}</span><span class="ro-v">${v}</span></span>`)
+        .join('');
+    },
+    hint(text, tryIt) {
+      const h = el('p', 'ctl-hint', text);
+      ctrl.append(h);
+      /* an optional second paragraph: what to look for with the controls */
+      if (tryIt) ctrl.append(el('p', 'ctl-hint ctl-try', tryIt));
+      return h;
+    },
+    setCode(text, comment) {
+      code.innerHTML = `<span class="code-py">${text}</span>` + (comment ? `<span class="code-cmt"># ${comment}</span>` : '');
+    },
+  };
+  return api;
+}
+
+/* ==========================================================================
+   A code block whose numbers are the figure's controls. Write the snippet
+   with {{key|format}} where a bound value goes; the field it becomes is
+   wired to the Store in both directions.
+   ========================================================================== */
+function CodeLab(mount, { lang = 'python', title, note, lines, fields = {} }) {
+  const root = el('figure', 'codelab');
+  const head = el('figcaption', 'codelab-head');
+  head.append(el('span', 'eyebrow', title || 'In code'));
+  if (note) head.append(el('span', 'codelab-note', note));
+  const pre = el('pre', 'codelab-body');
+  root.append(head, pre);
+  mount.append(root);
+
+  const src = Array.isArray(lines) ? lines.join('\n') : lines;
+  const parts = src.split(/(\{\{[^}]+\}\})/);
+  for (const part of parts) {
+    const m = part.match(/^\{\{([^|}]+)(?:\|([^}]+))?\}\}$/);
+    if (!m) { pre.append(highlight(part)); continue; }
+    const key = m[1].trim();
+    const spec = fields[key] || {};
+    const fmt = spec.fmt || (v => String(v));
+    const input = el('input', 'codenum');
+    input.type = 'text';
+    input.inputMode = 'decimal';
+    input.size = Math.max(3, fmt(Store.init(key, spec.value)).length);
+    input.value = fmt(Store.get(key));
+    input.setAttribute('aria-label', spec.label || key);
+    if (spec.options) input.classList.add('codenum-word');
+    const push = v => {
+      input.value = fmt(v);
+      input.size = Math.max(3, input.value.length);
+    };
+    Store.on(key, push);
+    const commit = () => {
+      let v = input.value.trim();
+      if (spec.options) {
+        if (!spec.options.includes(v.replace(/["']/g, ''))) { push(Store.get(key)); return; }
+        v = v.replace(/["']/g, '');
+      } else {
+        const n = Number(v);
+        if (!isFinite(n)) { push(Store.get(key)); return; }
+        v = Math.min(spec.max ?? Infinity, Math.max(spec.min ?? -Infinity, n));
+      }
+      Store.set(key, v, push);
+      push(v);
+    };
+    input.addEventListener('change', commit);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); input.blur(); } });
+    pre.append(input);
+  }
+  return root;
+}
+
+/* a very small Python highlighter: keywords, strings, comments, numbers */
+function highlight(text) {
+  const frag = document.createDocumentFragment();
+  const re = /(#[^\n]*)|('[^']*'|"[^"]*")|\b(for|in|range|def|return|with|import|from|if|else|not|and|or|True|False|None)\b|\b(\d+\.?\d*(?:e-?\d+)?)\b/g;
+  let last = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > last) frag.append(document.createTextNode(text.slice(last, m.index)));
+    const cls = m[1] ? 'c-cmt' : m[2] ? 'c-str' : m[3] ? 'c-kw' : 'c-num';
+    const span = el('span', cls);
+    span.textContent = m[0];
+    frag.append(span);
+    last = m.index + m[0].length;
+  }
+  frag.append(document.createTextNode(text.slice(last)));
+  return frag;
+}
+
+/* one animation clock per widget */
+function Ticker(step) {
+  let id = null, running = false;
+  const loop = () => { if (!running) return; step(); id = requestAnimationFrame(loop); };
+  return {
+    get running() { return running; },
+    play() { if (!running) { running = true; id = requestAnimationFrame(loop); } },
+    pause() { running = false; if (id) cancelAnimationFrame(id); },
+    toggle() { running ? this.pause() : this.play(); },
+  };
+}
+
+/* redraw everything when the theme flips or the layout changes size */
+function watch(plot, draw) {
+  const run = () => { plot.resize(); draw(); };
+  REDRAW.push(run);
+  new ResizeObserver(run).observe(plot.cv.parentElement);
+  return run;
+}
+
+(function themeWatch() {
+  const fire = () => REDRAW.forEach(f => f());
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', fire);
+  new MutationObserver(fire).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();
+
+/* pointer helper: returns data coordinates, and drags */
+function onDrag(cv, plot, handler) {
+  let active = false;
+  const pos = ev => {
+    const r = cv.getBoundingClientRect();
+    const t = ev.touches ? ev.touches[0] : ev;
+    return [plot.invX(t.clientX - r.left), plot.invY(t.clientY - r.top)];
+  };
+  const down = ev => { active = true; handler(pos(ev), 'down', ev); ev.preventDefault(); };
+  const move = ev => { if (active) handler(pos(ev), 'move', ev); };
+  const up = () => { active = false; };
+  cv.addEventListener('pointerdown', down);
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up);
+  cv.addEventListener('pointermove', ev => { if (!active) handler(pos(ev), 'hover', ev); });
+  cv.addEventListener('pointerleave', () => handler(null, 'leave'));
+}
+
+/* ==========================================================================
+   Mounting. Every chapter declares WIDGETS (id -> builder) and CODELABS
+   (id -> spec); this walks the page and builds each one the first time it
+   comes near the viewport.
+   ========================================================================== */
+'use strict';
+
+function mountWidgets() {
+  /* build a figure the first time it comes near the viewport: ten of them at
+     once would block the first paint for no reason */
+  const build = m => {
+    if (m.dataset.built) return;
+    m.dataset.built = '1';
+    const f = WIDGETS[m.dataset.widget];
+    if (f) { try { f(m); } catch (e) { console.error('widget', m.dataset.widget, e); } }
+    else { const p = m.closest('.panel'); if (p) p.classList.add('panel-pending'); }
+  };
+  const io = new IntersectionObserver((es, obs) => {
+    es.forEach(e => { if (e.isIntersecting) { build(e.target); obs.unobserve(e.target); } });
+  }, { rootMargin: '1200px 0px' });
+  document.querySelectorAll('.panel-mount').forEach(m => io.observe(m));
+  document.querySelectorAll('[data-codelab]').forEach(m => {
+    const spec = CODELABS[m.dataset.codelab];
+    if (spec) { try { CodeLab(m, spec); } catch (e) { console.error('codelab', m.dataset.codelab, e); } }
+  });
+}
+
+/* ==========================================================================
+   Chapter 3 — the network itself, in the browser.
+
+   Everything the figures show is computed here: the forward pass of
+   Eq. (3), the backward recursion of Eqs. (10)-(12), and a full-batch Adam
+   loop. The dataset is the one the printed figures use, so a readout that
+   says 84.8% is the number in the text.
+   ========================================================================== */
+'use strict';
+
+
+/* ==========================================================================
+   Chapter 18 -- the formulas of the chapter, as the figures use them.
+   ========================================================================== */
+'use strict';
+
+const C = name => Plot.css(name);
+const fmt = (v, d = 2) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+const pow10 = e => '10' + String(e).split('').map(c => SUP[c]).join('');
+/* 3.79e25 -> "3.79 × 10²⁵" */
+function sci(x, d = 2) {
+  if (x === 0) return '0';
+  let e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e);
+  if (+m.toFixed(d) >= 10) { m /= 10; e += 1; }
+  return `${m.toFixed(d)} × ${pow10(e)}`;
+}
+function human(n) {
+  if (n >= 1e12) return fmt(n / 1e12, n >= 1e13 ? 0 : 1) + ' trillion';
+  if (n >= 1e9) return fmt(n / 1e9, n >= 1e10 ? 0 : 1) + ' billion';
+  if (n >= 1e6) return fmt(n / 1e6, n >= 1e7 ? 0 : 1) + ' million';
+  return Math.round(n).toLocaleString('en-US');
+}
+function gb(b) { return b >= 1e12 ? fmt(b / 1e12, 2) + ' TB' : b >= 100e9 ? fmt(b / 1e9, 0) + ' GB' : fmt(b / 1e9, 1) + ' GB'; }
+
+function mkCanvas(b, { cap, height = 260 } = {}) {
+  const wrap = el('div', 'cv-wrap');
+  if (cap) wrap.append(el('div', 'cv-cap', cap));
+  const cv = document.createElement('canvas');
+  cv.style.height = height + 'px'; cv.style.maxHeight = 'none'; cv.style.minHeight = '0';
+  wrap.append(cv);
+  b.stage.append(wrap);
+  return new Plot(cv, { xlim: [0, 1], ylim: [0, 1], pad: [50, 14, 38, 14] });
+}
+const span = P => { P.cv.parentElement.style.gridColumn = '1 / -1'; return P; };
+function rect(P, x0, y0, x1, y1, color, alpha = 1) {
+  const c = P.ctx;
+  c.save(); c.globalAlpha = alpha; c.fillStyle = color;
+  const a = P.X(x0), b = P.X(x1), u = P.Y(y1), v = P.Y(y0);
+  c.fillRect(Math.min(a, b), Math.min(u, v), Math.abs(b - a), Math.abs(v - u));
+  c.restore();
+}
+function strokeRect(P, x0, y0, x1, y1, color, width = 1) {
+  const c = P.ctx;
+  c.save(); c.strokeStyle = color; c.lineWidth = width;
+  c.strokeRect(P.X(x0), P.Y(y1), P.X(x1) - P.X(x0), P.Y(y0) - P.Y(y1));
+  c.restore();
+}
+const logTicks = (a, b) => { const t = []; for (let e = Math.ceil(a); e <= Math.floor(b); e++) t.push(e); return t; };
+
+/* Eq. (chin) with the fit of Eq. (chinfit), and its optimum Eq. (nopt) */
+const LAW = DATA.law;
+const chinL = (N, D) => LAW.E + LAW.A / Math.pow(N, LAW.a) + LAW.B / Math.pow(D, LAW.b);
+function chinOpt(Cb) {
+  const G = Math.pow(LAW.a * LAW.A / (LAW.b * LAW.B), 1 / (LAW.a + LAW.b));
+  const N = G * Math.pow(Cb / 6, LAW.b / (LAW.a + LAW.b));
+  return [N, Cb / 6 / N];
+}
+/* Eq. (zero): memory per GPU of weights, gradients and optimizer state */
+function zeroParts(N, Nd) {
+  return [['data parallel', 2 * N, 2 * N, 12 * N], ['ZeRO-1', 2 * N, 2 * N, 12 * N / Nd],
+          ['ZeRO-2', 2 * N, 2 * N / Nd, 12 * N / Nd], ['ZeRO-3 (FSDP)', 2 * N / Nd, 2 * N / Nd, 12 * N / Nd]];
+}
+const linspace = (a, b, n) => Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
+
+/* ==========================================================================
+   Chapter 18 -- the figures of the page.
+   ========================================================================== */
+'use strict';
+
+const WIDGETS17 = {};
+const BCOL = { '1e13': '--amber', '3e13': '--petrol', '1e14': '--plum' };
+const BLAB = { '1e13': '10¹³ FLOPs', '3e13': '3 × 10¹³ FLOPs', '1e14': '10¹⁴ FLOPs' };
+
+/* ------------------------------------------------------- IsoFLOP curves --- */
+WIDGETS17.isoflop = function (mount) {
+  const ISO = DATA.iso;
+  const b = Bench(mount, { title: 'IsoFLOP curves', note: 'Measured on the character model, and predicted by the fitted law.' });
+  const A = mkCanvas(b, { cap: '(a) test loss at a fixed budget', height: 270 });
+  const B = mkCanvas(b, { cap: '(b) optimum against the budget', height: 270 });
+  const L = span(mkCanvas(b, { cap: '(c) the fitted law of Chinchilla at the budget of the slider', height: 280 }));
+  const st = { lc: Math.log10(3.8e25), show: { '1e13': true, '3e13': true, '1e14': true } };
+  b.slider({ label: 'budget <i>C</i> in (c)', min: 18, max: 27, step: 0.05, value: st.lc, fmt: v => sci(Math.pow(10, v), 1) + ' FLOPs', onInput: v => { st.lc = v; drawLaw(); } });
+  Object.keys(ISO.curves).forEach(k => b.check({ label: 'show ' + BLAB[k] + ' in (a)', value: true, onChange: v => { st.show[k] = v; drawRuns(); } }));
+  b.hint('In (a), the small models lose because of their capacity and the large ones because of their data. In (c), the optimum stays between 15 and 26 tokens per parameter over the whole range of budgets.');
+  function drawRuns() {
+    const xs = [], ys = [];
+    Object.values(ISO.curves).forEach(c => c.runs.forEach(r => { xs.push(Math.log10(r.N)); ys.push(r.bpc); }));
+    A.setLimits([Math.min(...xs) - 0.15, Math.max(...xs) + 0.15], [Math.min(...ys) - 0.04, Math.max(...ys) + 0.3]);
+    A.resize(); A.clear();
+    A.frame({ xlabel: 'parameters N', ylabel: 'bits per character', xticks: [4.5, 5, 5.5, 6, 6.5], xfmt: v => v % 1 ? '' : pow10(v) });
+    const leg = [];
+    for (const [k, c] of Object.entries(ISO.curves)) {
+      if (!st.show[k]) continue;
+      const col = C(BCOL[k]);
+      A.clip(() => {
+        const xx = linspace(c.xsel[0] - 0.1, c.xsel[1] + 0.1, 80);
+        A.line(xx.map(x => [x, c.coef[0] * x * x + c.coef[1] * x + c.coef[2]]), { color: col, width: 1.2, dash: [4, 3] });
+        c.runs.forEach(r => A.dot(Math.log10(r.N), r.bpc, { color: col, r: 3.6 }));
+        A.star(Math.log10(c.Nopt), c.Lopt, { color: col, r: 9 });
+      });
+      leg.push({ label: BLAB[k], color: col, kind: 'dot' });
+    }
+    A.legend(leg, { corner: 'tl' });
+    const cs = Object.values(ISO.curves);
+    B.setLimits([12.8, 14.2], [5, 8.5]); B.resize(); B.clear();
+    B.frame({ xlabel: 'budget C (FLOPs)', ylabel: 'N or D', xticks: [13, 13.5, 14], xfmt: v => v % 1 ? '3 × 10¹³' : pow10(v), yticks: [5, 6, 7, 8], yfmt: pow10 });
+    const fitN = ISO.fitN, fitD = ISO.fitD, cc = [12.85, 14.15];
+    B.line(cc.map(x => [x, fitN[1] + fitN[0] * x]), { color: C('--petrold'), width: 1.4 });
+    B.line(cc.map(x => [x, fitD[1] + fitD[0] * x]), { color: C('--amber'), width: 1.4 });
+    cs.forEach((c, i) => { B.star(Math.log10(c.C), Math.log10(c.Nopt), { color: C('--petrold'), r: 8 }); B.dot(Math.log10(c.C), Math.log10(ISO.Dopt[i]), { color: C('--amber'), r: 4 }); });
+    B.label(14.15, fitN[1] + fitN[0] * 14.15 - 0.3, 'N ∝ C^' + fmt(fitN[0], 2), { color: C('--petrold'), align: 'right', size: 11 });
+    B.label(14.15, fitD[1] + fitD[0] * 14.15 - 0.3, 'D ∝ C^' + fmt(fitD[0], 2), { color: C('--amber'), align: 'right', size: 11 });
+    B.legend([{ label: 'N_opt (parameters)', color: C('--petrold'), kind: 'line' }, { label: 'D_opt (characters)', color: C('--amber'), kind: 'line' }], { corner: 'tl' });
+  }
+  function drawLaw() {
+    const Cb = Math.pow(10, st.lc), [No, Do] = chinOpt(Cb);
+    const lo = Math.log10(No) - 1.6, hi = Math.log10(No) + 1.6;
+    const xs = linspace(lo, hi, 200), ys = xs.map(x => { const N = Math.pow(10, x); return chinL(N, Cb / 6 / N); });
+    const Lo = chinL(No, Do);
+    L.setLimits([lo, hi], [LAW.E - 0.02, Math.min(Math.max(...ys), Lo + 0.6)]); L.resize(); L.clear();
+    L.frame({ xlabel: 'parameters N', ylabel: 'loss (nats per token)', xticks: logTicks(lo, hi), xfmt: pow10 });
+    L.clip(() => {
+      L.line(xs.map((x, i) => [x, ys[i]]), { color: C('--plum'), width: 2.2 });
+      L.line([[lo, LAW.E], [hi, LAW.E]], { color: C('--slate'), width: 1, dash: [3, 3] });
+      L.star(Math.log10(No), Lo, { color: C('--plum'), r: 10 });
+    });
+    L.label(lo + 0.05, LAW.E + 0.012, 'E = ' + fmt(LAW.E, 2), { color: C('--slate'), size: 10.5, baseline: 'bottom' });
+    b.setReadout([['optimal size N', human(No) + ' parameters'], ['optimal data D', human(Do) + ' tokens'],
+      ['tokens per parameter', fmt(Do / No, 1)], ['loss at the optimum', fmt(Lo, 3) + ' nats per token']]);
+  }
+  function draw() { drawRuns(); drawLaw(); }
+  watch(A, draw); draw(); REDRAW.push(draw);
+};
+
+/* ------------------------------------------------------------ ZeRO memory --- */
+WIDGETS17.zero = function (mount) {
+  const b = Bench(mount, { title: 'Memory per GPU with ZeRO', note: 'Weights, gradients and optimizer state of mixed-precision Adam.' });
+  const P = span(mkCanvas(b, { height: 250 }));
+  P.pad = [100, 60, 38, 14];
+  const st = { lN: Math.log10(7.5e9), lg: 6, hbm: 80 };
+  b.slider({ label: 'parameters <i>N</i>', min: 8, max: 12, step: 0.025, value: st.lN, fmt: v => human(Math.pow(10, v)), onInput: v => { st.lN = v; draw(); } });
+  b.slider({ label: 'GPUs <i>N<sub>d</sub></i>', min: 0, max: 14, step: 1, value: st.lg, fmt: v => String(Math.pow(2, v)), onInput: v => { st.lg = v; draw(); } });
+  b.toggle({ label: 'memory of one GPU', options: [{ label: '80 GB (H100)', value: 80 }, { label: '141 GB (H200)', value: 141 }], value: 80, onChange: v => { st.hbm = v; draw(); } });
+  b.hint('Stages 1 and 2 keep a full copy of the BF16 weights, so their memory never falls below 2N bytes, however many GPUs are added. Only stage 3 divides everything.');
+  function draw() {
+    const N = Math.pow(10, st.lN), Nd = Math.pow(2, st.lg), parts = zeroParts(N, Nd);
+    const tot = parts.map(p => p[1] + p[2] + p[3]), mx = Math.max(...tot, st.hbm * 1e9) / 1e9 * 1.08;
+    P.setLimits([0, mx], [-0.6, 3.6]); P.resize(); P.clear();
+    P.frame({ xlabel: 'memory per GPU (GB)', yticks: [] });
+    const cols = [C('--petrol'), C('--amber'), C('--plum')];
+    parts.forEach((p, i) => {
+      const y = 3 - i; let x = 0;
+      for (let k = 0; k < 3; k++) { rect(P, x, y - 0.28, x + p[1 + k] / 1e9, y + 0.28, cols[k], 0.85); x += p[1 + k] / 1e9; }
+      P.label(-mx * 0.01, y, p[0], { color: C('--ink'), align: 'right', size: 11 });
+      P.label(x + mx * 0.01, y, gb(tot[i]), { color: tot[i] > st.hbm * 1e9 ? C('--rose') : C('--ink'), size: 11 });
+    });
+    P.line([[st.hbm, -0.6], [st.hbm, 3.6]], { color: C('--rose'), width: 1.2, dash: [4, 3] });
+    P.legend([{ label: 'BF16 weights', color: cols[0], kind: 'band' }, { label: 'BF16 gradients', color: cols[1], kind: 'band' }, { label: 'optimizer state', color: cols[2], kind: 'band' }], { corner: 'br' });
+    const need = Math.pow(2, Math.ceil(Math.log2(16 * N / (st.hbm * 1e9))));
+    b.setReadout([['state of the model', gb(16 * N) + ' (16 bytes per parameter)'], ['per GPU with ZeRO-3', gb(16 * N / Nd)],
+      ['fewest GPUs for ZeRO-3 to fit', need <= 1 ? 'one GPU' : String(need) + ' (activations not counted)']]);
+  }
+  watch(P, draw); draw(); REDRAW.push(draw);
+};
+
+/* --------------------------------------------------------- pipeline bubble --- */
+WIDGETS17.pipeline = function (mount) {
+  const b = Bench(mount, { title: 'Pipeline schedule and bubble', note: 'All forward passes, then all backward passes (GPipe).' });
+  const P = span(mkCanvas(b, { height: 230 }));
+  P.pad = [62, 12, 40, 10];
+  const st = { p: 4, m: 8 };
+  b.slider({ label: 'stages <i>p</i>', min: 2, max: 8, step: 1, value: st.p, fmt: v => String(v), onInput: v => { st.p = v; draw(); } });
+  b.slider({ label: 'micro-batches <i>m</i>', min: 1, max: 32, step: 1, value: st.m, fmt: v => String(v), onInput: v => { st.m = v; draw(); } });
+  b.hint('A forward pass takes one unit of time and a backward pass two. The idle fraction is the same for every stage.');
+  function draw() {
+    const { p, m } = st, Tf = m + p - 1, total = 3 * Tf;
+    P.setLimits([0, total], [-0.2, p]); P.resize(); P.clear();
+    P.frame({ xlabel: 'time (forward passes)', yticks: [] });
+    for (let s = 0; s < p; s++) {
+      const y = p - 1 - s;
+      strokeRect(P, 0, y + 0.05, total, y + 0.9, C('--rule'), 1);
+      for (let i = 0; i < m; i++) rect(P, s + i + 0.04, y + 0.05, s + i + 0.96, y + 0.9, C('--petrol'), 0.35);
+      for (let i = 0; i < m; i++) { const t = Tf + 2 * ((p - 1 - s) + i); rect(P, t + 0.04, y + 0.05, t + 1.96, y + 0.9, C('--petrold'), 0.95); }
+      P.label(-total * 0.01, y + 0.47, 'stage ' + (s + 1), { color: C('--ink'), align: 'right', size: 11 });
+    }
+    const bub = (p - 1) / (m + p - 1);
+    b.setReadout([['bubble (p − 1) / (m + p − 1)', `${p - 1} / ${m + p - 1} = ${fmt(100 * bub, 1)}%`], ['busy time per stage', `${3 * m} of ${total} units`]]);
+  }
+  watch(P, draw); draw(); REDRAW.push(draw);
+};
+
+/* ----------------------------------------------------------------- roofline --- */
+WIDGETS17.roofline = function (mount) {
+  const GPU = DATA.gpus;
+  const b = Bench(mount, { title: 'The roofline', note: 'Reachable speed against arithmetic intensity.' });
+  const P = span(mkCanvas(b, { height: 300 }));
+  const st = { g: 'H100', ln: 12, lt: 13 };
+  b.toggle({ label: 'GPU', options: Object.keys(GPU).map(k => ({ label: k, value: k })), value: 'H100', onChange: v => { st.g = v; draw(); } });
+  b.slider({ label: 'matrix product <i>n × n</i> by <i>n × n</i>', min: 5, max: 14, step: 1, value: st.ln, fmt: v => String(Math.pow(2, v)), onInput: v => { st.ln = v; draw(); } });
+  b.slider({ label: 'context <i>T</i> of standard attention', min: 9, max: 17, step: 1, value: st.lt, fmt: v => Math.pow(2, v).toLocaleString('en-US'), onInput: v => { st.lt = v; draw(); } });
+  b.hint('Matrix products below about n = 900 fall under the ridge of the H100 and become memory-bound. The intensity of standard attention does not depend on T, because both its FLOPs and its traffic grow as T².');
+  function draw() {
+    const g = GPU[st.g], peak = g.flops / 1e12, bw = g.bw / 1e12, ridge = g.flops / g.bw;
+    P.setLimits([-1, 4], [-1, 3.5]); P.resize(); P.clear();
+    P.frame({ xlabel: 'arithmetic intensity (FLOPs per byte moved)', ylabel: 'reachable TFLOP/s', xticks: [-1, 0, 1, 2, 3, 4], yticks: [-1, 0, 1, 2, 3], xfmt: pow10, yfmt: pow10 });
+    const roof = x => Math.log10(Math.min(peak, bw * Math.pow(10, x)));
+    P.line(linspace(-1, 4, 200).map(x => [x, roof(x)]), { color: C('--ink'), width: 2.2 });
+    P.line([[Math.log10(ridge), -1], [Math.log10(ridge), 3.5]], { color: C('--slate'), width: 1, dash: [2, 3] });
+    P.label(Math.log10(ridge) + 0.05, -0.6, 'ridge ' + fmt(ridge, 0) + ' FLOPs/byte', { color: C('--slate'), size: 10.5 });
+    const n = Math.pow(2, st.ln), T = Math.pow(2, st.lt), dh = 128;
+    const mmF = 2 * n * n * n, mmB = 3 * 2 * n * n, mmI = mmF / mmB;
+    const atF = 4 * T * T * dh, atB = 4 * T * T * 2 + 4 * T * dh * 2, atI = atF / atB;
+    const pts = [[1.25, 'softmax or activation', '--rose'], [atI, 'standard attention, one head', '--amber'], [mmI, 'matrix product', '--petrol']];
+    pts.forEach(([I, lab, col]) => { const x = Math.log10(I); P.dot(x, roof(x), { color: C(col), r: 5 }); P.label(x + 0.06, roof(x) - 0.25, lab, { color: C(col), size: 10.5, clamp: true }); });
+    const tm = Math.max(mmF / g.flops, mmB / g.bw), ta = Math.max(atF / g.flops, atB / g.bw);
+    b.setReadout([['matrix product', `${fmt(mmI, 0)} FLOPs/byte, ${mmI > ridge ? 'compute-bound' : 'memory-bound'}, at least ${fmt(tm * 1e6, 1)} µs`],
+      ['standard attention', `${fmt(atI, 0)} FLOPs/byte, memory-bound, at least ${fmt(ta * 1e6, 0)} µs per head`],
+      ['scores of one head in BF16', T * T * 2 >= 1e9 ? gb(T * T * 2) : fmt(T * T * 2 / 1e6, 0) + ' MB']]);
+  }
+  watch(P, draw); draw(); REDRAW.push(draw);
+};
+
+'use strict';
+/* ==========================================================================
+   Helpers for the figures that have nothing to configure. They are drawn with
+   the same tools as the interactive figures: the bench frame, the fonts and
+   the colors of the theme, so they follow the light and dark themes.
+   ========================================================================== */
+const sfB64 = s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0));
+function sfRGB(name) {
+  const c = document.createElement('canvas').getContext('2d');
+  c.fillStyle = Plot.css(name); const s = c.fillStyle;
+  if (s[0] === '#') return [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16));
+  return s.match(/[\d.]+/g).slice(0, 3).map(Number);
+}
+const sfMix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const sfCss = a => `rgb(${a[0]},${a[1]},${a[2]})`;
+const sfLum = a => (0.299 * a[0] + 0.587 * a[1] + 0.114 * a[2]) / 255;
+const SF_FONT = (w, s, it) => `${it ? 'italic ' : ''}${w} ${s}px "Carlito", "IBM Plex Sans", system-ui, sans-serif`;
+function sfSetH(P, h) { if (Math.abs(P.cv.getBoundingClientRect().height - h) > 1) P.cv.style.height = h + 'px'; P.resize(); }
+function sfCanvas(b, { cap, height = 260, full = false } = {}) {
+  const wrap = el('div', 'cv-wrap');
+  if (cap) wrap.append(el('div', 'cv-cap', cap));
+  const cv = document.createElement('canvas');
+  cv.style.height = height + 'px'; cv.style.maxHeight = 'none'; cv.style.minHeight = '0';
+  wrap.append(cv); b.stage.append(wrap);
+  if (full) wrap.style.gridColumn = '1 / -1';
+  return new Plot(cv, { xlim: [0, 1], ylim: [0, 1], pad: [50, 14, 38, 12] });
+}
+/* gray images (values 0..1, 1 = ink) drawn as ink on the page background */
+function sfImages(P, u8, side, idx, x0, y0, S, cols, gap = 3) {
+  const A = sfRGB('--surface'), B = sfRGB('--ink'), c = P.ctx;
+  const off = document.createElement('canvas'); off.width = side; off.height = side;
+  const oc = off.getContext('2d'), n = side * side;
+  c.imageSmoothingEnabled = false;
+  idx.forEach((k, j) => {
+    const im = oc.createImageData(side, side);
+    for (let d = 0; d < n; d++) {
+      const t = u8[k * n + d] / 255;
+      for (let q = 0; q < 3; q++) im.data[4 * d + q] = Math.round(A[q] + (B[q] - A[q]) * t);
+      im.data[4 * d + 3] = 255;
+    }
+    oc.putImageData(im, 0, 0);
+    const x = x0 + (j % cols) * (S + gap), y = y0 + Math.floor(j / cols) * (S + gap);
+    c.drawImage(off, x, y, S, S);
+  });
+}
+function sfLegendAt(P, items, x, y, size = 10.5) {
+  const c = P.ctx, lh = size + 5.5;
+  c.save(); c.font = SF_FONT(400, size);
+  let w = 0; for (const it of items) w = Math.max(w, 20 + c.measureText(it.label).width);
+  c.fillStyle = Plot.css('--surface'); c.globalAlpha = 0.85; c.beginPath(); c.roundRect(x - 5, y - 4, w + 10, items.length * lh + 7, 3); c.fill();
+  c.globalAlpha = 1; c.strokeStyle = Plot.css('--rule'); c.lineWidth = 0.8; c.stroke();
+  items.forEach((it, i) => {
+    const yy = y + i * lh + lh / 2 - 1;
+    c.strokeStyle = it.color; c.fillStyle = it.color; c.lineWidth = 2;
+    c.setLineDash(it.kind === 'dash' ? [4, 3] : []);
+    if (it.kind === 'dot') { c.beginPath(); c.arc(x + 7, yy, 3.4, 0, 7); c.fill(); }
+    else { c.beginPath(); c.moveTo(x, yy); c.lineTo(x + 15, yy); c.stroke(); }
+    c.setLineDash([]);
+    c.fillStyle = Plot.css('--ink-2') || Plot.css('--ink'); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(it.label, x + 20, yy);
+  });
+  c.restore();
+}
+function sfRect(P, x0, y0, x1, y1, color, alpha = 1) {
+  const c = P.ctx; c.save(); c.globalAlpha = alpha; c.fillStyle = color;
+  const a = P.X(x0), b = P.X(x1), u = P.Y(y1), v = P.Y(y0);
+  c.fillRect(Math.min(a, b), Math.min(u, v), Math.abs(b - a), Math.abs(v - u)); c.restore();
+}
+/* a box in pixels, for schematic figures */
+function sfBox(c, x, y, w, h, { fill = null, stroke = null, lw = 1.2, r = 3, alpha = 1 } = {}) {
+  c.save(); c.beginPath(); c.roundRect(x, y, w, h, r);
+  if (fill) { c.globalAlpha = alpha; c.fillStyle = fill; c.fill(); c.globalAlpha = 1; }
+  if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); }
+  c.restore();
+}
+function sfText(c, s, x, y, { size = 12, color = null, align = 'center', base = 'middle', weight = 400, italic = false, serif = false } = {}) {
+  c.save();
+  c.font = serif ? `${italic ? 'italic ' : ''}${weight} ${size + 1}px "STIX Two Text", "Times New Roman", serif` : SF_FONT(weight, size, italic);
+  c.fillStyle = color || Plot.css('--ink'); c.textAlign = align; c.textBaseline = base; c.fillText(s, x, y); c.restore();
+}
+const SF_SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+const sfPow10 = e => '10' + String(e).split('').map(ch => SF_SUP[ch]).join('');
+const sfLog = v => Math.log10(v);
+/* text with sub- and superscripts written as _{...} and ^{...}, e.g. 'n × d_{in}' */
+function sfSub(c, s, x, y, { size = 12, color = null, align = 'center', italic = true, weight = 400 } = {}) {
+  const parts = []; let i = 0;
+  while (i < s.length) {
+    const m = s.slice(i).match(/^([_^])\{([^}]*)\}/);
+    if (m) { parts.push([m[2], m[1]]); i += m[0].length; }
+    else { const j = s.slice(i).search(/[_^]\{/); const t = j < 0 ? s.slice(i) : s.slice(i, i + j); parts.push([t, '']); i += t.length; }
+  }
+  c.save(); c.fillStyle = color || Plot.css('--ink'); c.textBaseline = 'middle'; c.textAlign = 'left';
+  const f = (sz) => SF_FONT(weight, sz, italic);
+  let w = 0; for (const [t, k] of parts) { c.font = f(k ? size * 0.72 : size); w += c.measureText(t).width; }
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  for (const [t, k] of parts) {
+    c.font = f(k ? size * 0.72 : size);
+    c.fillText(t, cx, y + (k === '_' ? size * 0.3 : k === '^' ? -size * 0.35 : 0)); cx += c.measureText(t).width;
+  }
+  c.restore();
+}
+
+/* ------------------------------------------- the three products of a layer --- */
+WIDGETS17.backward = function (mount) {
+  const b = Bench(mount, { title: 'The three matrix products of a linear layer', note: 'A batch of n tokens.' });
+  b.stage.classList.add('stage-1');
+  const P = sfCanvas(b, { height: 230 });
+  const n = 3.0, di = 2.0, dout = 1.5;
+  const T = { X: '--petrol', W: '--amber', Y: '--slate' };
+  const specs = [
+    ['(a) forward', [['X', n, di, 'X', 'n × d_{in}'], ['W', di, dout, 'W', 'd_{in} × d_{out}'], ['Y', n, dout, 'Y', 'n × d_{out}']]],
+    ['(b) gradient for the input', [['∂Y', n, dout, 'Y', 'n × d_{out}'], ['Wᵀ', dout, di, 'W', 'd_{out} × d_{in}'], ['∂X', n, di, 'X', 'n × d_{in}']]],
+    ['(c) gradient for the weights', [['Xᵀ', di, n, 'X', 'd_{in} × n'], ['∂Y', n, dout, 'Y', 'n × d_{out}'], ['∂W', di, dout, 'W', 'd_{in} × d_{out}']]],
+  ];
+  function draw() {
+    P.resize();
+    const narrow = P.w < 700, pw = narrow ? P.w : P.w / 3, ph = 210;
+    sfSetH(P, narrow ? 3 * ph : ph); P.clear();
+    const c = P.ctx, u = Math.min(pw / 8, 30);
+    specs.forEach(([title, ms], k) => {
+      const ox = narrow ? 0 : k * pw, oy = narrow ? k * ph : 0;
+      sfText(c, title, ox + 4, oy + 10, { size: 12.5, color: Plot.css('--ink-2'), align: 'left' });
+      let x = ox + (pw - u * 7.4) / 2;
+      const top = oy + 30;
+      ms.forEach(([lab, h, w, key, sub], j) => {
+        const y = top + (3.4 - h) * u;
+        sfBox(c, x, y, w * u, h * u, { fill: Plot.css(T[key[0]] || T.Y), alpha: 0.18, stroke: Plot.css('--slate'), lw: 1, r: 1 });
+        sfText(c, lab, x + w * u / 2, y + h * u / 2, { size: 15, weight: 700, serif: true });
+        sfSub(c, sub, x + w * u / 2, top + 3.4 * u + 12, { size: 11.5, color: Plot.css('--muted') });
+        x += w * u;
+        if (j < 2) { sfText(c, j === 0 ? '×' : '=', x + u * 0.35, top + 2.4 * u, { size: 18 }); x += u * 0.7; }
+      });
+      sfSub(c, '2 n d_{in} d_{out} FLOPs', ox + pw / 2, top + 3.4 * u + 38, { size: 13, color: Plot.css('--petrold') });
+    });
+  }
+  watch(P, draw); draw(); REDRAW.push(draw);
+};
+
+/* -------------------------------------------- the four kinds of parallelism --- */
+WIDGETS17.parallel = function (mount) {
+  const b = Bench(mount, { title: 'Four ways to split training over four GPUs', note: 'Boxes: the blocks of the model held by each GPU. Below: the input it receives.' });
+  b.stage.classList.add('stage-1');
+  const P = sfCanvas(b, { height: 260 });
+  const COLS = ['--petrol', '--amber', '--plum', '--rose'];
+  const T = [['(a) data', 'own part of the batch', 'all-reduce of gradients'], ['(b) tensor', 'slice of every matrix', 'all-reduce in every block'],
+    ['(c) pipeline', 'consecutive blocks', 'activations between stages'], ['(d) context', 'part of each sequence', 'keys and values in a ring']];
+  function draw() {
+    P.resize();
+    const cols = P.w < 700 ? 2 : 4, pw = P.w / cols, ph = 250;
+    sfSetH(P, Math.ceil(4 / cols) * ph); P.clear();
+    const c = P.ctx, ink = Plot.css('--ink'), light = Plot.css('--rule');
+    T.forEach(([title, sub, com], p) => {
+      const ox = (p % cols) * pw, oy = Math.floor(p / cols) * ph;
+      sfText(c, title, ox + 6, oy + 10, { size: 12.5, color: Plot.css('--ink-2'), align: 'left' });
+      const gw = (pw - 24) / 4, W = gw * 0.84, H = 130, top = oy + 42;
+      for (let g = 0; g < 4; g++) {
+        const x0 = ox + 12 + g * gw;
+        sfText(c, `GPU ${g + 1}`, x0 + W / 2, top - 9, { size: 10.5, color: Plot.css('--muted') });
+        sfBox(c, x0, top, W, H, { stroke: Plot.css('--slate'), lw: 1, r: 5 });
+        for (let blk = 0; blk < 4; blk++) {
+          const bx = x0 + W * 0.15, bw = W * 0.7, bh = H * 0.16, by = top + H - (blk + 1) * H * 0.22 - 4;
+          if (p === 1) {
+            for (let s = 0; s < 4; s++) {
+              if (s === g) sfBox(c, bx + s * bw / 4, by, bw / 4, bh, { fill: Plot.css(COLS[s]), alpha: 0.75, r: 0 });
+              sfBox(c, bx + s * bw / 4, by, bw / 4, bh, { stroke: ink, lw: 0.6, r: 0 });
+            }
+          } else {
+            const on = p !== 2 || blk === g;
+            sfBox(c, bx, by, bw, bh, { fill: on ? Plot.css('--petrol') : null, alpha: 0.16, stroke: on ? ink : light, lw: 0.7, r: 0 });
+          }
+        }
+        const iy = top + H + 10, ih = 10;
+        if (p === 0) sfBox(c, x0 + W * 0.15, iy, W * 0.7, ih, { fill: Plot.css(COLS[g]), alpha: 0.85, r: 0 });
+        else if (p === 3) for (let s = 0; s < 4; s++) {
+          if (s === g) sfBox(c, x0 + W * 0.15 + s * W * 0.7 / 4, iy, W * 0.7 / 4, ih, { fill: Plot.css(COLS[0]), alpha: 0.85, r: 0 });
+          sfBox(c, x0 + W * 0.15 + s * W * 0.7 / 4, iy, W * 0.7 / 4, ih, { stroke: Plot.css('--slate'), lw: 0.5, r: 0 });
+        }
+        else sfBox(c, x0 + W * 0.15, iy, W * 0.7, ih, { fill: Plot.css('--slate'), alpha: 0.35, r: 0 });
+      }
+      sfText(c, sub, ox + pw / 2, top + H + 36, { size: 11.5 });
+      sfText(c, 'sends: ' + com, ox + pw / 2, top + H + 54, { size: 11, color: Plot.css('--petrold') });
+    });
+  }
+  watch(P, draw); draw(); REDRAW.push(draw);
+};
+
+/* -------------------------------------------------- cosine and WSD schedules --- */
+WIDGETS17.schedule = function (mount) {
+  const S = DATA.schedule;
+  const b = Bench(mount, { title: 'Cosine and warmup-stable-decay schedules', note: 'Model with d = 128 on text8. The WSD branch decays from the stable phase of the long run.' });
+  const A = sfCanvas(b, { cap: '(a) learning rate (× 10⁻³)', height: 270 });
+  const B = sfCanvas(b, { cap: '(b) test loss during training (bits per character)', height: 270 });
+  function draw() {
+    A.pad = [40, 10, 36, 8];
+    A.setLimits([-100, 4900], [-0.05, 2.15]); A.resize(); A.clear();
+    A.frame({ xlabel: 'step', xticks: [0, 1000, 2000, 3000, 4000], xfmt: v => String(v), yticks: [0, 0.5, 1, 1.5, 2] });
+    for (const s of S) A.line(s.lr_x.map((x, i) => [x, s.lr_y[i]]), { color: Plot.css(s.col), width: 1.8, dash: s.dash ? [5, 3] : null });
+    A.legend(S.map(s => ({ label: s.label, color: Plot.css(s.col), kind: s.dash ? 'dash' : 'line' })), { corner: 'bl', size: 10 });
+    B.pad = [40, 10, 36, 8];
+    B.setLimits([-100, 4900], [1.75, 2.35]); B.resize(); B.clear();
+    B.frame({ xlabel: 'step', xticks: [0, 1000, 2000, 3000, 4000], xfmt: v => String(v), yticks: [1.8, 1.9, 2, 2.1, 2.2, 2.3] });
+    B.clip(() => { for (const s of S) B.line(s.val_x.map((x, i) => [x, s.val_y[i]]), { color: Plot.css(s.col), width: 1.6, dash: s.dash ? [5, 3] : null }); });
+    for (const s of S) B.dot(s.val_x[s.val_x.length - 1], s.val_y[s.val_y.length - 1], { color: Plot.css(s.col), r: 4 });
+  }
+  watch(A, draw); draw(); REDRAW.push(draw);
+};
+
+/* ==========================================================================
+   Chapter 18 -- mounting the figures, the contents rail and the theme button.
+   ========================================================================== */
+const WIDGETS = WIDGETS17;
+const CODELABS = {};
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof mountWidgets === 'function') mountWidgets();
+  const links = [...document.querySelectorAll('.rail a[href^="#sec-"]')];
+  const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  if (links.length) {
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => {
+        if (e.isIntersecting) {
+          links.forEach(a => a.classList.remove('on'));
+          const a = map.get(e.target.id); if (a) a.classList.add('on');
+        }
+      });
+    }, { rootMargin: '-10% 0px -80% 0px' });
+    document.querySelectorAll('h2.sec-h').forEach(h => io.observe(h));
+  }
+  const btn = document.querySelector('.themebtn');
+  if (btn) {
+    const setLabel = () => {
+      const t = document.documentElement.getAttribute('data-theme');
+      btn.textContent = t === 'dark' ? 'Light' : t === 'light' ? 'Dark' : 'Invert';
+    };
+    btn.addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const dark = cur ? cur === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+      setLabel();
+      if (typeof REDRAW !== 'undefined') REDRAW.forEach(f => f());
+    });
+    setLabel();
+  }
+});
+
+</script>
+</body>
+</html>

@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.DECK_NOTES_BASE='../notes/';</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neural Networks, Session 5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400;1,700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* ==========================================================================
+   Session decks of the course: the palette and fonts of the lecture notes,
+   the layout of the old Keynote slides (title top left over a rule, footer
+   with the slide number, section dividers with a centered title).
+   ========================================================================== */
+:root {
+  --paper: #FBF9F5; --surface: #FFFFFF; --bench: #F3F1EC;
+  --ink: #14323B; --ink-2: #33525C; --muted: #5C6B70;
+  --rule: #D9E0DE; --grid: #B9C6C4; --grid-faint: #E8EDEB;
+  --petrol: #2B8A94; --petrold: #1E6E78; --amber: #B8821F; --plum: #6E4B6E;
+  --rose: #B0506A; --slate: #5C6B70;
+  --tint-intuition: #E6F1F1; --tint-key: #FBF1DC; --tint-deep: #F0EAF0;
+  --tint-example: #EDEFEC; --tint-pitfall: #FAEAEE; --tint-code: #FFFFFF;
+  --field-lo: #2B8A94; --field-mid: #F3F1EC; --field-hi: #B0506A;
+  --good: #1E6E78; --warn: #B8821F; --bad: #B0506A;
+  --b1: #2B8A94; --b2: #6E4B6E; --b3: #B8821F; --b4: #4F7A3A; --b5: #B0506A;
+  --bp: #5C6B70; --be: #14323B;
+  --slide: #FFFFFF; --backdrop: #E9ECEA;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0D1A1E; --surface: #122327; --bench: #16292E;
+    --ink: #E7EFEC; --ink-2: #C0D2D1; --muted: #93A7AB;
+    --rule: #263C41; --grid: #355056; --grid-faint: #1B3036;
+    --petrol: #57B7C0; --petrold: #7FCDD3; --amber: #DFAE55; --plum: #B695B6;
+    --rose: #E08FA4; --slate: #93A7AB;
+    --tint-intuition: #102E33; --tint-key: #2B2415; --tint-deep: #221C26;
+    --tint-example: #17262A; --tint-pitfall: #2B1920; --tint-code: #0E1F23;
+    --field-lo: #1E6E78; --field-mid: #16292E; --field-hi: #A34A62;
+    --good: #7FCDD3; --warn: #DFAE55; --bad: #E08FA4;
+    --b1: #57B7C0; --b2: #B695B6; --b3: #DFAE55; --b4: #8DBB76; --b5: #E08FA4;
+    --bp: #93A7AB; --be: #E7EFEC;
+    --slide: #0F1F23; --backdrop: #081215;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0D1A1E; --surface: #122327; --bench: #16292E;
+  --ink: #E7EFEC; --ink-2: #C0D2D1; --muted: #93A7AB;
+  --rule: #263C41; --grid: #355056; --grid-faint: #1B3036;
+  --petrol: #57B7C0; --petrold: #7FCDD3; --amber: #DFAE55; --plum: #B695B6;
+  --rose: #E08FA4; --slate: #93A7AB;
+  --tint-intuition: #102E33; --tint-key: #2B2415; --tint-deep: #221C26;
+  --tint-example: #17262A; --tint-pitfall: #2B1920; --tint-code: #0E1F23;
+  --field-lo: #1E6E78; --field-mid: #16292E; --field-hi: #A34A62;
+  --good: #7FCDD3; --warn: #DFAE55; --bad: #E08FA4;
+  --b1: #57B7C0; --b2: #B695B6; --b3: #DFAE55; --b4: #8DBB76; --b5: #E08FA4;
+  --bp: #93A7AB; --be: #E7EFEC;
+  --slide: #0F1F23; --backdrop: #081215;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--backdrop); color: var(--ink); font-family: var(--sans);
+  -webkit-font-smoothing: antialiased; overflow: hidden; }
+
+/* ------------------------------------------------------------ the stage -- */
+.viewport { position: fixed; inset: 0; overflow: hidden; }
+.deckstage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px;
+  transform-origin: 0 0; }
+.slide { position: absolute; inset: 0; display: none; flex-direction: column;
+  background: var(--slide); padding: 34px 56px 46px; overflow: hidden;
+  box-shadow: 0 2px 18px rgba(0,0,0,.12); }
+.slide.on { display: flex; }
+
+/* the title over a rule, as in the Keynote decks */
+.slide > h2 { margin: 0 0 0; font: 600 30px/1.2 var(--sans); color: var(--petrold);
+  letter-spacing: -.005em; }
+.slide > h2 + .rule, .slide .rule { height: 2px; width: 62%; background: var(--petrol);
+  margin: 9px 0 18px; flex: none; }
+.slide .sub { font: 400 15px/1.4 var(--sans); color: var(--muted); font-style: italic;
+  margin: -8px 0 10px; }
+.slide .content { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+  font-size: 24px; line-height: 1.45; }
+.slide p { margin: 0 0 .55em; }
+.slide ul { margin: .1em 0 .6em; padding-left: 1.15em; }
+.slide li { margin: .25em 0; }
+.slide ul li::marker { color: var(--petrol); }
+.slide ul ul { font-size: .9em; }
+.slide a { color: var(--petrold); text-decoration-color: var(--rule); text-underline-offset: 3px; }
+.slide a:hover { text-decoration-color: var(--petrol); }
+.hl { color: var(--petrold); font-weight: 500; }
+.hl-a { color: var(--amber); font-weight: 500; }
+.hl-r { color: var(--rose); font-weight: 500; }
+.small { font-size: 19px; color: var(--ink-2); }
+.tiny { font-size: 15px; color: var(--muted); }
+.mono { font-family: var(--mono); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; align-items: start; }
+.cols.c64 { grid-template-columns: 1.5fr 1fr; }
+.cols.c46 { grid-template-columns: 1fr 1.5fr; }
+.cols.c3 { grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+.center { text-align: center; }
+.grow { flex: 1 1 auto; }
+.mt { margin-top: 14px; } .mtl { margin-top: 26px; }
+
+/* footer: course, section, number */
+.foot { position: absolute; left: 56px; right: 56px; bottom: 14px; display: flex;
+  justify-content: space-between; align-items: baseline;
+  font: 400 12px/1 var(--sans); color: var(--muted); letter-spacing: .02em; }
+.foot .num { font-variant-numeric: tabular-nums; }
+.foot .mark { font-weight: 600; letter-spacing: .08em; color: var(--ink-2); }
+
+/* title and section slides */
+.slide.title { justify-content: center; padding-left: 96px; }
+.slide.title .kicker { font: 600 14px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase;
+  color: var(--petrol); margin-bottom: 22px; }
+.slide.title h1 { font: 600 54px/1.08 var(--sans); color: var(--ink); margin: 0 0 14px;
+  letter-spacing: -.02em; }
+.slide.title .subtitle { font: 400 30px/1.25 var(--sans); color: var(--petrold); margin: 0 0 40px; }
+.slide.title .who { font: 400 19px/1.6 var(--sans); color: var(--ink-2); }
+.slide.title .who b { font-weight: 600; color: var(--ink); }
+.slide.title .bar { position: absolute; left: 56px; top: 150px; bottom: 150px; width: 4px;
+  background: var(--petrol); border-radius: 2px; }
+.slide.section { justify-content: center; align-items: center; text-align: center; }
+.slide.section .kicker { font: 600 14px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase;
+  color: var(--amber); margin-bottom: 16px; }
+.slide.section h1 { font: 600 40px/1.2 var(--sans); color: var(--petrold); margin: 0; }
+.slide.section .rule { width: 120px; margin: 22px auto 0; }
+.slide.section .lead { font-size: 19px; color: var(--ink-2); margin-top: 22px; max-width: 760px; }
+
+/* boxes: amber for the main results, rose for warnings, as the old decks */
+.box { border-radius: 4px; padding: 12px 18px; margin: 8px 0 12px; }
+.box .bt { font: 600 12px/1.3 var(--sans); letter-spacing: .12em; text-transform: uppercase;
+  margin-bottom: 4px; }
+.box.key { background: var(--tint-key); border: 1px solid var(--amber); }
+.box.key .bt { color: var(--amber); }
+.box.warn { background: var(--tint-pitfall); border-left: 3px solid var(--rose); }
+.box.warn .bt { color: var(--rose); }
+.box.info { background: var(--tint-intuition); border-left: 3px solid var(--petrol); }
+.box.info .bt { color: var(--petrold); }
+.box.code { background: var(--tint-code); border: 1px solid var(--ink-2); font: 400 16.5px/1.6 var(--mono);
+  white-space: pre; color: var(--ink-2); }
+.box.code .bt { font-family: var(--sans); color: var(--ink); white-space: normal; }
+.box.code .c { color: var(--muted); font-style: italic; }
+.box.code .k { color: var(--plum); }
+.box p:last-child { margin-bottom: 0; }
+.label { font: 500 18px/1.3 var(--sans); color: var(--petrold); }
+
+/* fragments */
+.step { opacity: 0; transition: opacity .25s ease; }
+.step.shown { opacity: 1; }
+
+/* math */
+mjx-container[display="true"] { margin: .45em 0 !important; }
+.eqbig mjx-container { font-size: 112%; }
+
+/* --------------------------------------------- widgets from the notes ---- */
+.wnote { font: 400 15px/1.35 var(--sans); color: var(--muted); font-style: italic; margin: -8px 0 10px; }
+.wmount { flex: 1 1 auto; min-height: 0; }
+.bench { background: var(--bench); border: 1px solid var(--rule); border-top: 2px solid var(--petrol);
+  border-radius: 3px; overflow: hidden; height: 100%; display: flex; flex-direction: column; }
+.bench-head { display: none; }
+.bench-body { display: grid; grid-template-columns: minmax(0, 1fr) 250px; grid-template-rows: minmax(0, 1fr); flex: 1 1 0; min-height: 0; }
+.bench .stage { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 6px 18px; padding: 10px 14px 6px; min-width: 0; min-height: 0; overflow: hidden; }
+.bench .stage.stage-3 { grid-template-columns: 1.15fr 1fr 1fr; }
+.bench .stage.stage-1 { grid-template-columns: 1fr; }
+.cv-wrap { position: relative; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+.cv-wrap canvas { width: 100%; flex: 1 1 0; height: auto; min-height: 0; display: block; touch-action: none; }
+.cv-cap { font: 500 11px/1.4 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+  margin-bottom: 2px; }
+.controls { border-left: 1px solid var(--rule); padding: 12px 14px; display: flex; flex-direction: column;
+  gap: 12px; background: color-mix(in srgb, var(--surface) 55%, transparent); overflow: hidden; }
+.ctl { display: flex; flex-direction: column; gap: 4px; }
+.ctl-label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ctl-name { font: 500 13px/1.3 var(--sans); color: var(--ink-2); }
+.ctl-value { font: 500 13px/1.3 var(--mono); color: var(--petrold); font-variant-numeric: tabular-nums; }
+.ctl-track { position: relative; padding-bottom: 2px; }
+.ctl-track input[type=range] { width: 100%; accent-color: var(--petrold); }
+.ctl-marks { position: relative; height: 14px; }
+.ctl-mark { position: absolute; top: 0; transform: translateX(-50%); font: 500 10px/1 var(--sans);
+  color: var(--amber); white-space: nowrap; }
+.ctl-mark::before { content: ""; position: absolute; left: 50%; top: -8px; width: 1px; height: 6px; background: var(--amber); }
+.ctl-buttons { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+.ctl-check { flex-direction: row; align-items: center; gap: 7px; }
+.ctl-check input { accent-color: var(--petrold); }
+.ctl-hint { display: none; }
+.seg { display: flex; flex-wrap: wrap; border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; }
+.seg-btn { flex: 1 1 auto; padding: 6px 6px; border: 0; background: transparent; cursor: pointer;
+  font: 500 12.5px/1.3 var(--sans); color: var(--muted); }
+.seg-btn.on { background: var(--petrold); color: var(--paper); }
+.btn { font: 500 12.5px/1.3 var(--sans); padding: 6px 10px; border: 1px solid var(--rule); background: var(--surface);
+  color: var(--ink-2); border-radius: 3px; cursor: pointer; }
+.btn:hover { border-color: var(--petrol); color: var(--ink); }
+.btn-primary { background: var(--petrold); border-color: var(--petrold); color: var(--paper); }
+.btn-primary:hover { color: var(--paper); filter: brightness(1.08); }
+.bench-legend { display: flex; flex-wrap: wrap; gap: 2px 18px; padding: 6px 14px; border-top: 1px dashed var(--rule);
+  font: 400 13px/1.6 var(--sans); color: var(--ink-2); background: var(--bench); flex: none; }
+.bench-legend .lg { display: inline-flex; align-items: center; gap: 6px; }
+.bench-legend .lg-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.bench-legend .lg-ring { width: 8px; height: 8px; border-radius: 50%; display: inline-block; border: 1.5px solid; }
+.bench-legend .lg-line { width: 15px; height: 2.4px; border-radius: 2px; display: inline-block; }
+.bench-legend .lg-dash { width: 15px; height: 0; display: inline-block; border-top: 2px dashed; }
+.bench-legend .lg-band { width: 15px; height: 9px; border-radius: 2px; display: inline-block; opacity: .45; }
+.readout { display: flex; flex-wrap: wrap; gap: 0 18px; padding: 5px 14px; border-top: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--surface) 70%, transparent); font: 400 13px/1.8 var(--mono);
+  font-variant-numeric: tabular-nums; flex: none; }
+.ro-k { color: var(--muted); } .ro-v { color: var(--ink); margin-left: .4em; }
+.ro.dim .ro-v { color: var(--muted); } .ro.live .ro-v { color: var(--petrold); }
+.ro.good .ro-v { color: var(--good); } .ro.warn .ro-v { color: var(--warn); } .ro.bad .ro-v { color: var(--bad); }
+.codeline { padding: 5px 14px 6px; border-top: 1px solid var(--rule); font: 400 13px/1.6 var(--mono);
+  color: var(--ink-2); background: var(--tint-code); display: flex; gap: 16px; flex-wrap: wrap; flex: none; }
+.code-cmt { color: var(--muted); }
+
+/* ------------------------------------------------- course widgets -------- */
+.blocks { list-style: none; padding: 0 !important; margin: 0; }
+.blocks li { display: flex; gap: 12px; align-items: baseline; padding: 7px 10px; margin: 2px 0;
+  border-radius: 4px; cursor: pointer; border: 1px solid transparent; font-size: 20px; line-height: 1.35; }
+.blocks li:hover { border-color: var(--rule); }
+.blocks li.on { background: var(--bench); border-color: var(--rule); }
+.blocks .tag { flex: none; font: 600 14px/1 var(--sans); letter-spacing: .06em; min-width: 62px; }
+.sessgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; }
+.sess { position: relative; height: 78px; border-radius: 4px; padding: 6px 8px; cursor: pointer;
+  background: var(--bench); border: 1px solid var(--rule); border-left: 4px solid var(--c);
+  transition: opacity .2s ease, transform .15s ease; overflow: hidden; }
+.sess .n { font: 600 18px/1 var(--sans); color: var(--c); }
+.sess .t { font: 400 12.5px/1.25 var(--sans); color: var(--ink-2); margin-top: 4px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sess.dim { opacity: .25; }
+.sess.sel { outline: 2px solid var(--c); outline-offset: 1px; }
+.sessinfo { margin-top: 14px; min-height: 60px; font-size: 21px; line-height: 1.4; color: var(--ink); }
+.sessinfo .k { font: 600 13px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+.cards { display: grid; gap: 14px; }
+.cards.k2 { grid-template-columns: 1fr 1fr; } .cards.k3 { grid-template-columns: 1fr 1fr 1fr; }
+.cards.k4 { grid-template-columns: repeat(4, 1fr); }
+.card { background: var(--bench); border: 1px solid var(--rule); border-radius: 4px; padding: 12px 16px;
+  border-top: 3px solid var(--c, var(--petrol)); }
+.card h4 { margin: 0 0 6px; font: 600 21px/1.25 var(--sans); color: var(--ink); }
+.card p { font-size: 18px; line-height: 1.45; color: var(--ink-2); margin: 0 0 6px; }
+.card .where { font: 500 15px/1.3 var(--sans); color: var(--c, var(--petrold)); letter-spacing: .03em; }
+.card .glyph { height: 64px; margin: 2px 0 8px; }
+.card .glyph svg { height: 100%; width: auto; display: block; }
+
+.tl { position: relative; height: 170px; margin: 4px 0 8px; }
+.tl-axis { position: absolute; left: 0; right: 0; top: 84px; height: 2px; background: var(--rule); }
+.tl-ev { position: absolute; top: 0; transform: translateX(-50%); width: 96px; text-align: center; cursor: pointer; }
+.tl-ev .yr { font: 600 16px/1 var(--sans); color: var(--c); }
+.tl-ev .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--slide); border: 3px solid var(--c);
+  margin: 68px auto 0; transition: transform .15s ease; }
+.tl-ev.up .yr { position: absolute; top: 44px; left: 0; right: 0; }
+.tl-ev.up .nm { position: absolute; top: 0px; left: -10px; right: -10px; }
+.tl-ev.down .yr { position: absolute; top: 108px; left: 0; right: 0; }
+.tl-ev.down .nm { position: absolute; top: 130px; left: -10px; right: -10px; }
+.tl-ev .nm { font: 400 14px/1.2 var(--sans); color: var(--ink-2); }
+.tl-ev.sel .dot, .tl-ev:hover .dot { transform: scale(1.35); background: var(--c); }
+.tl-detail { border-left: 3px solid var(--c, var(--petrol)); background: var(--bench); padding: 12px 18px;
+  border-radius: 0 4px 4px 0; min-height: 190px; }
+.tl-detail h4 { margin: 0 0 6px; font: 600 24px/1.25 var(--sans); }
+.tl-detail .ref { font-size: 16px; color: var(--muted); margin: 0 0 8px; }
+.tl-detail p { font-size: 21px; margin: 0 0 6px; }
+.tl-detail .where { font: 500 16px/1.3 var(--sans); color: var(--c, var(--petrold)); }
+
+.weights { display: flex; height: 46px; border-radius: 4px; overflow: hidden; margin: 6px 0 14px; }
+.weights div { display: flex; align-items: center; justify-content: center; color: #fff;
+  font: 600 16px/1.2 var(--sans); }
+.calc .row { display: grid; grid-template-columns: 210px 1fr 54px; align-items: center; gap: 14px; margin: 8px 0; }
+.calc .row label { font-size: 19px; color: var(--ink-2); }
+.calc .row input { width: 100%; accent-color: var(--petrold); }
+.calc .row .v { font: 500 17px/1 var(--mono); color: var(--petrold); text-align: right; }
+.calc .out { margin-top: 14px; font-size: 22px; }
+.calc .out .g { font: 600 30px/1 var(--mono); color: var(--ink); margin-left: 8px; }
+.calc .out .flag { display: block; margin-top: 8px; font-size: 18px; }
+
+table.plain { border-collapse: collapse; font-size: 21px; width: 100%; }
+table.plain th { text-align: left; font: 600 13px/1.3 var(--sans); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted); border-bottom: 1px solid var(--rule); padding: 6px 10px; }
+table.plain td { padding: 8px 10px; border-bottom: 1px solid var(--grid-faint); vertical-align: top; }
+
+.mini-cv { width: 100%; height: 300px; display: block; }
+
+/* --------------------------------------------------------- the toolbar -- */
+.bar-ui { position: fixed; right: 14px; bottom: 12px; display: flex; gap: 6px; z-index: 20;
+  opacity: .0; transition: opacity .25s ease; }
+.bar-ui:hover, body.ui .bar-ui { opacity: 1; }
+.bar-ui button { font: 500 12.5px/1 var(--sans); padding: 8px 10px; border-radius: 4px; cursor: pointer;
+  border: 1px solid var(--rule); background: var(--surface); color: var(--ink-2); }
+.bar-ui button:hover { border-color: var(--petrol); color: var(--ink); }
+.progress { position: fixed; left: 0; bottom: 0; height: 3px; background: var(--petrol); z-index: 21;
+  transition: width .25s ease; }
+.menu { position: fixed; right: 14px; bottom: 56px; width: 360px; max-height: 70vh; overflow: auto; z-index: 30;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 8px 0;
+  box-shadow: 0 8px 30px rgba(0,0,0,.18); display: none; }
+.menu.open { display: block; }
+.menu a { display: flex; gap: 10px; padding: 5px 16px; font: 400 14px/1.35 var(--sans); color: var(--ink-2);
+  text-decoration: none; cursor: pointer; }
+.menu a:hover { background: var(--bench); }
+.menu a.cur { color: var(--petrold); font-weight: 600; }
+.menu a .i { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 22px; text-align: right; }
+.menu .sec { font: 600 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--amber);
+  padding: 12px 16px 6px; }
+.notes-panel { position: fixed; left: 0; right: 0; bottom: 0; max-height: 34vh; overflow: auto; z-index: 25;
+  background: var(--surface); border-top: 2px solid var(--amber); padding: 14px 24px 22px;
+  font: 400 16px/1.55 var(--sans); color: var(--ink); display: none; }
+.notes-panel.open { display: block; }
+.notes-panel .h { font: 600 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--amber);
+  margin-bottom: 8px; }
+aside.notes { display: none; }
+.help { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 40;
+  background: rgba(0,0,0,.35); }
+.help.open { display: flex; }
+.help .inner { background: var(--surface); color: var(--ink); border-radius: 6px; padding: 20px 28px;
+  font: 400 15px/1.8 var(--sans); min-width: 340px; }
+.help kbd { font: 500 13px/1 var(--mono); border: 1px solid var(--rule); border-radius: 3px; padding: 2px 6px;
+  background: var(--bench); }
+
+/* ------------------------------------------------------------- print ----- */
+@page { size: 1280px 720px; margin: 0; }
+@media print {
+  html, body { height: auto; overflow: visible; background: #fff; }
+  .viewport { position: static; }
+  .deckstage { position: static; transform: none !important; width: 1280px; height: auto; }
+  .slide { position: relative; display: flex !important; width: 1280px; height: 720px; box-shadow: none;
+    break-after: page; page-break-after: always; }
+  .step { opacity: 1 !important; }
+  .bar-ui, .progress, .menu, .notes-panel, .help { display: none !important; }
+}
+
+/* ==========================================================================
+   Theme of the lecture notes (2026-11): white page, Carlito, UC3M-like navy,
+   blues and grays for the page itself. The data colors of the figures
+   (--petrol, --amber, --plum, --rose) are unchanged, so the drawings match
+   the notes. Same values as the theme-uc3m layer of the chapter pages.
+   ========================================================================== */
+:root {
+  --paper: #FFFFFF; --surface: #FFFFFF; --bench: #F5F7FA;
+  --ink: #1B2230; --ink-2: #384152; --muted: #636B78;
+  --rule: #D6DBE3; --grid: #BCC4CF; --grid-faint: #E9ECF1;
+  --navy: #0B2A6F; --blue: #1F4FA0; --blue-2: #3A6CC0; --sky: #EAF0F9; --gray-t: #F2F4F7;
+  --red: #A8322D; --red-t: #FBEFEE;
+  --tint-key: #EEF3FB; --tint-deep: #F3F4F7; --tint-pitfall: #FBEFEE; --tint-example: #F2F4F7;
+  --tint-intuition: #EEF3FB; --tint-code: #FFFFFF;
+  --sans: "Carlito", "Calibri", "Segoe UI", system-ui, sans-serif;
+  --slide: #FFFFFF; --backdrop: #DDE2EA;
+  /* the blocks of the course: navy and blues first, then the data colors of the notes */
+  --b1: #0B2A6F; --b2: #3A6CC0; --b3: #2B8A94; --b4: #B8821F; --b5: #B0506A; --bp: #636B78; --be: #1B2230;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #11151C; --surface: #161B24; --bench: #1A202B;
+  --ink: #E6E9EF; --ink-2: #C5CBD6; --muted: #949CAA;
+  --rule: #2B3342; --grid: #3A4456; --grid-faint: #222A36;
+  --navy: #9DB8F0; --blue: #8AAAE8; --blue-2: #6F93DD; --sky: #18233A; --gray-t: #1C222D;
+  --red: #E58C86; --red-t: #2A1A1C;
+  --tint-key: #18233A; --tint-deep: #1C222D; --tint-pitfall: #2A1A1C; --tint-example: #1C222D;
+  --tint-intuition: #18233A; --tint-code: #141922;
+  --slide: #11151C; --backdrop: #080B10;
+  --b1: #9DB8F0; --b2: #6F93DD; --b3: #57B7C0; --b4: #DFAE55; --b5: #E08FA4; --bp: #949CAA; --be: #E6E9EF;
+} }
+:root[data-theme="dark"] {
+  --paper: #11151C; --surface: #161B24; --bench: #1A202B;
+  --ink: #E6E9EF; --ink-2: #C5CBD6; --muted: #949CAA;
+  --rule: #2B3342; --grid: #3A4456; --grid-faint: #222A36;
+  --navy: #9DB8F0; --blue: #8AAAE8; --blue-2: #6F93DD; --sky: #18233A; --gray-t: #1C222D;
+  --red: #E58C86; --red-t: #2A1A1C;
+  --tint-key: #18233A; --tint-deep: #1C222D; --tint-pitfall: #2A1A1C; --tint-example: #1C222D;
+  --tint-intuition: #18233A; --tint-code: #141922;
+  --slide: #11151C; --backdrop: #080B10;
+  --b1: #9DB8F0; --b2: #6F93DD; --b3: #57B7C0; --b4: #DFAE55; --b5: #E08FA4; --bp: #949CAA; --be: #E6E9EF;
+}
+
+body, .slide, .bench, .menu, .notes-panel, .help .inner, .bar-ui button { font-family: var(--sans); }
+
+/* titles: navy over a navy rule, as the old decks (blue title, blue rule) */
+.slide > h2 { font: 700 33px/1.15 var(--sans); color: var(--navy); letter-spacing: 0; }
+.slide > h2 + .rule, .slide .rule { height: 1.5px; background: var(--navy); margin: 8px 0 22px; }
+.slide .content { font-size: 27px; line-height: 1.4; }
+.slide ul li::marker { color: var(--blue); }
+.slide a { color: var(--blue); }
+.slide a:hover { text-decoration-color: var(--blue); }
+.hl, .hl-a { color: var(--blue); font-weight: 700; }
+.hl-r { color: var(--red); font-weight: 700; }
+.small { font-size: 22px; }
+.tiny { font-size: 17px; }
+.label { font: 700 20px/1.3 var(--sans); color: var(--navy); }
+.wnote { font-size: 17px; }
+
+.foot { font: 400 13px/1 var(--sans); }
+.foot .mark { color: var(--navy); font-weight: 700; letter-spacing: .1em; }
+
+.slide.title .kicker, .slide.section .kicker { font: 700 15px/1 var(--sans); letter-spacing: .16em; color: var(--blue); }
+.slide.title h1 { font: 700 62px/1.05 var(--sans); color: var(--navy); letter-spacing: 0; }
+.slide.title .subtitle { font: 400 34px/1.2 var(--sans); color: var(--blue); }
+.slide.title .who { font-size: 22px; }
+.slide.title .bar { background: var(--navy); width: 5px; }
+.slide.section h1 { font: 700 48px/1.15 var(--sans); color: var(--navy); }
+.slide.section .lead { font-size: 23px; }
+
+/* boxes as in the notes */
+.box { border-radius: 2px; }
+.box .bt { font: 700 13px/1.3 var(--sans); letter-spacing: .12em; }
+.box.key { background: var(--tint-key); border: 1px solid var(--blue); border-left: 3px solid var(--navy); }
+.box.key .bt { color: var(--navy); }
+.box.warn { background: var(--tint-pitfall); border: 0; border-left: 3px solid var(--red); }
+.box.warn .bt { color: var(--red); }
+.box.info { background: var(--gray-t); border-left: 3px solid var(--blue); }
+.box.info .bt { color: var(--navy); }
+.box.code { font-size: 18px; }
+
+.card { border-radius: 2px; border-top: 3px solid var(--c, var(--navy)); background: var(--bench); }
+.card h4 { font: 700 23px/1.2 var(--sans); }
+.card p { font-size: 19px; }
+.card .where { font: 700 16px/1.3 var(--sans); color: var(--c, var(--blue)); }
+table.plain { font-size: 24px; }
+table.plain th { font: 700 14px/1.3 var(--sans); }
+
+.blocks li { font-size: 22px; }
+.blocks .tag { font: 700 15px/1 var(--sans); }
+.sess .n { font: 700 19px/1 var(--sans); }
+.sess .t { font: 400 13.5px/1.2 var(--sans); }
+.sessinfo { font-size: 23px; }
+.tl-ev .yr { font: 700 17px/1 var(--sans); }
+.tl-ev .nm { font: 400 15.5px/1.15 var(--sans); }
+.tl-detail h4 { font: 700 27px/1.2 var(--sans); }
+.tl-detail .ref { font-size: 18px; }
+.tl-detail p { font-size: 24px; }
+.tl-detail .where { font: 700 18px/1.3 var(--sans); }
+.calc .row label { font-size: 22px; }
+.calc .out { font-size: 25px; }
+.calc .out .flag { font-size: 20px; }
+.weights div { font: 700 18px/1.2 var(--sans); }
+
+/* the frame of the figures, as in the notes */
+.bench { border-top: 2px solid var(--navy); border-radius: 2px; }
+.cv-cap { font: 700 12px/1.4 var(--sans); }
+.ctl-name, .seg-btn, .btn { font-family: var(--sans); font-size: 14.5px; }
+.ctl-value { color: var(--blue); }
+.ctl-track input[type=range], .calc .row input, .ctl-check input { accent-color: var(--navy); }
+.seg-btn.on, .btn-primary { background: var(--navy); border-color: var(--navy); color: #FFFFFF; }
+:root[data-theme="dark"] .seg-btn.on, :root[data-theme="dark"] .btn-primary { color: var(--paper); }
+.btn:hover { border-color: var(--blue); }
+.controls { background: var(--surface); }
+.bench-legend { font: 400 14.5px/1.6 var(--sans); }
+.readout { background: var(--surface); }
+.ctl-mark { color: var(--blue); font-family: var(--sans); }
+.ctl-mark::before { background: var(--blue); }
+
+/* interface */
+.progress { background: var(--navy); }
+.menu a.cur { color: var(--navy); font-weight: 700; }
+.menu .sec { color: var(--blue); font-family: var(--sans); }
+.notes-panel { border-top: 2px solid var(--navy); font: 400 18px/1.5 var(--sans); }
+.notes-panel .h { color: var(--navy); }
+.bar-ui button:hover { border-color: var(--blue); }
+
+/* slides with little text: the content sits in the middle of the free space */
+.slide .content.vc { justify-content: center; padding-bottom: 40px; }
+.cards .card { padding: 16px 20px; min-height: 118px; }
+.cards.k4 .card { min-height: 92px; }
+.cols.c3 .card { min-height: 130px; }
+
+/* text on the left, a short aside on the right: the aside takes only the width it needs */
+.cols.side { grid-template-columns: minmax(0, 1fr) max-content; gap: 56px; }
+.cols.side > div:last-child { max-width: 360px; }
+
+/* photos of real systems and results, with a small citation */
+.card.has-photo { display: flex; flex-direction: column; padding-top: 10px; }
+.card .photo { display: block; width: 100%; height: 150px; border-radius: 2px; background: var(--gray-t); margin: 0 0 8px; }
+.card .cite { margin-top: auto; padding-top: 4px; font: 400 10.5px/1.3 var(--sans); color: var(--muted); }
+.cols.c3 .card .photo { height: 130px; }
+.slide .content.vc { justify-content: safe center; }
+.cards .card.has-photo { min-height: 0; padding: 10px 14px 8px; }
+.cards .card.has-photo h4 { font-size: 20px; margin-bottom: 2px; }
+.cards .card.has-photo p { font-size: 16.5px; line-height: 1.35; margin-bottom: 2px; }
+.cards .card .photo { height: 128px; }
+
+/* image cards: a picture (photo, figure of a paper, or drawing) above the title */
+.cards.photos .card { padding: 10px 12px 8px; min-height: 0; display: flex; flex-direction: column; }
+.cards.photos .card h4 { font-size: 20px; margin: 0 0 2px; }
+.cards.photos .card p { font-size: 16.5px; line-height: 1.3; margin: 0 0 4px; }
+.ph { height: 210px; border-radius: 2px; overflow: hidden; background: var(--surface); margin: 0 0 10px; }
+.ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ph.contain img { object-fit: contain; background: #FFFFFF; }
+.ph svg { width: 100%; height: 100%; display: block; }
+.cite { margin-top: auto; padding-top: 4px; font: 400 10.5px/1.3 var(--sans); color: var(--muted); }
+.cols.fig { grid-template-columns: minmax(0, 1fr) 270px; gap: 28px; align-items: center; }
+figure.fig-side { margin: 0; }
+figure.fig-side .ph { height: 200px; margin: 0 0 2px; }
+/* timeline: the detail box can hold a picture on the right */
+.tl-row { display: flex; gap: 22px; align-items: flex-start; }
+.tl-txt { flex: 1 1 auto; min-width: 0; }
+.tl-fig { flex: none; width: 260px; margin: 0; }
+.tl-fig .ph { height: 170px; margin: 0 0 2px; }
+.ph img.photo, .card .ph img.photo { height: 100%; width: 100%; margin: 0; border-radius: 0; background: none; }
+.ph.contain img.photo { background: #FFFFFF; padding: 4px; }
+
+/* citations link to their source */
+.cite a, .tl-detail .ref a { color: inherit; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 2px; }
+.cite a:hover, .tl-detail .ref a:hover { color: var(--blue); text-decoration-color: var(--blue); }
+/* button to the lecture notes, top right of a slide */
+.notes-link { position: absolute; top: 34px; right: 56px; display: inline-flex; align-items: baseline; gap: 7px;
+  font: 700 14px/1 var(--sans); color: var(--navy); text-decoration: none; padding: 7px 11px;
+  border-radius: 999px; background: var(--sky); }
+.notes-link .nl-k { font-weight: 400; color: var(--ink-2); }
+.notes-link::after { content: "\2197"; font-weight: 400; color: var(--blue); }
+.notes-link:hover { background: var(--navy); color: #FFFFFF; }
+.notes-link:hover .nl-k, .notes-link:hover::after { color: #FFFFFF; }
+.slide.section .notes-link { top: auto; bottom: 120px; right: 50%; transform: translateX(50%); }
+body.no-notelinks .notes-link { display: none; }
+@media print { .notes-link { display: none; } }
+
+/* ==========================================================================
+   Option D, chosen 2026-12-04: no boxes with a thick colored edge anywhere.
+   Cards are open (no frame, no fill): a thin gray rule under the title.
+   Result and caution boxes are only tinted, without borders.
+   ========================================================================== */
+.card, .cards .card, .cols.c3 .card, .cards.photos .card {
+  background: none; border: 0; border-radius: 0; padding: 2px 0 0; box-shadow: none; min-height: 0; }
+.card h4 { border-bottom: 1px solid var(--rule); padding-bottom: 6px; margin-bottom: 8px; }
+.cards.photos .card h4 { padding-bottom: 4px; margin: 0 0 6px; }
+.card .kick { font: 700 13px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--c, var(--blue)); margin-bottom: 6px; }
+.cards { gap: 18px 28px; }
+.cols.c3 { gap: 32px; }
+.cards.k4 .card { min-height: 0; }
+.ph { border-radius: 0; }
+.box, .box.key, .box.warn, .box.info, .box.code { border: 0; border-radius: 0; }
+.box.key, .box.info { background: var(--tint-key); }
+.box.warn { background: var(--tint-pitfall); }
+.box.code { background: var(--gray-t); }
+.box.code .bt { color: var(--navy); }
+.bench { border: 0; border-radius: 0; }
+.tl-detail { border: 0; border-radius: 0; background: var(--bench); }
+.tl-detail h4 { color: var(--c, var(--navy)); }
+.sess { border: 0; border-radius: 2px; }
+.slide.title .bar { display: none; }
+.slide.title { padding-left: 56px; }
+.notes-panel { border-top: 1px solid var(--rule); }
+.cards.photos + p { margin-top: 24px; }
+
+/* D + A (2026-12-04): open cards by default; a soft card (tinted fill, rounded, no border,
+   colored dot before the title) for small groups of two or three items that structure a slide.
+   Result and caution boxes take the same soft shape. */
+.card.soft, .cards .card.soft, .cols.c3 .card.soft {
+  background: var(--gray-t); border-radius: 8px; padding: 16px 20px; }
+.card.soft h4 { border-bottom: 0; padding-bottom: 0; margin-bottom: 6px; }
+.card.soft h4::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--c, var(--navy)); margin-right: 9px; vertical-align: 2px; }
+.box, .box.key, .box.warn, .box.info, .box.code, .tl-detail { border-radius: 8px; }
+.bench { border-radius: 8px; }
+/* soft cards: the bold title is enough, no dot */
+.card.soft h4::before { content: none; display: none; }
+
+.card .yr { display: inline-block; min-width: 52px; font-weight: 700; color: var(--blue); }
+.card.soft p + p { margin-top: 4px; }
+.cols.fig .box.key + .box.key { margin-top: 10px; }
+.card.soft p:has(> .yr) { display: grid; grid-template-columns: 58px 1fr; column-gap: 4px; }
+.card .yr { min-width: 0; }
+
+/* UC3M logo: official wordmark (from the department decks), drawn in currentColor */
+:root { --uc3m-logo: #2E2C6D; }
+:root[data-theme="dark"] { --uc3m-logo: #C5CBD6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --uc3m-logo: #C5CBD6; } }
+.uc3m-logo { display: block; height: 100%; width: auto; color: var(--uc3m-logo); }
+.foot .mark { height: 15px; display: inline-flex; align-items: center; }
+.foot .mark .uc3m-logo { height: 15px; }
+.title-logo { position: absolute; top: 46px; right: 56px; height: 52px; }
+.title-logo .uc3m-logo { height: 52px; }
+
+/* Session 5: chips for the concept lists and a compact table. */
+.chips { display: flex; flex-wrap: wrap; gap: 8px 10px; }
+.chip { font: 400 18px/1.2 var(--mono); padding: 6px 12px; border-radius: 6px; background: var(--gray-t); color: var(--ink); }
+.chip.lab { background: var(--tint-key); color: var(--navy); font-weight: 500; }
+.wbars { height: 330px; }
+.wbars.sm { height: 290px; }
+.eqbig { margin: 6px 0 10px; }
+
+</style>
+<script>window.MathJax = {"tex": {"inlineMath": [["\\(", "\\)"]], "displayMath": [["$$", "$$"]], "macros": {"xv": "\\mathbf{x}", "wv": "\\mathbf{w}", "Wm": "\\mathbf{W}", "gv": "\\mathbf{g}", "Hm": "\\mathbf{H}", "Xm": "\\mathbf{X}", "yv": "\\mathbf{y}", "zv": "\\mathbf{z}", "pv": "\\mathbf{p}", "uv": "\\mathbf{u}", "data": "\\mathcal{D}", "sig": "\\sigma", "Loss": "\\mathcal{L}", "R": "\\mathbb{R}", "E": "\\mathbb{E}", "given": "\\,|\\,", "argmin": "\\mathop{\\mathrm{arg\\,min}}", "ind": ["\\mathbb{1}\\!\\left[#1\\right]", 1], "cv": "\\mathbf{c}", "ch": "\\hat{\\mathbf{c}}", "yh": "\\hat{y}"}, "packages": {"[+]": ["boldsymbol"]}}, "svg": {"fontCache": "global", "scale": 1.0}, "options": {"skipHtmlTags": ["script", "noscript", "style", "textarea", "pre", "code"]}, "loader": {"load": ["[tex]/boldsymbol"]}};</script>
+<script id="MathJax-script" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
+<style>.notes-panel, [data-a=notes] { display: none !important; }</style>
+</head>
+<body>
+<div class="viewport"><div class="deckstage">
+<section class="slide title" data-title="Title" data-section="">
+  <div class="bar"></div>
+  <div class="kicker">Session 5</div>
+  <h1>Neural Networks</h1>
+  <div class="subtitle">Project I. Concept bottleneck models</div>
+  <div class="who">
+    <b>Alejandro Lancho</b> &middot; <b>Pablo M. Olmos</b><br>
+    Universidad Carlos III de Madrid
+  </div>
+  
+</section>
+
+<!-- ======================================================= Part 1 -->
+<section class="slide section" data-title="Explaining with concepts" data-section="Concepts">
+  <div class="kicker">Part 1</div>
+  <h1>Explaining with concepts</h1>
+  <div class="rule"></div>
+  <div class="lead">From input features to the concepts that experts use</div>
+</section>
+
+<section class="slide" data-title="What post-hoc methods give" data-notes="ch05.html#sec-question" data-notes-label="5.1" data-section="Concepts">
+  <h2>What post-hoc methods give us</h2><div class="rule"></div>
+  <div class="content vc">
+    <div class="cards k3">
+      <div class="card"><h4>Saliency, gradients</h4><p>Which input pixels or features matter</p></div>
+      <div class="card"><h4>LIME, SHAP</h4><p>A local, additive score per feature</p></div>
+      <div class="card"><h4>Activation maximization</h4><p>The input a unit likes most</p></div>
+    </div>
+    <ul class="mtl">
+      <li>All of them explain a model <span class="hl">after</span> training</li>
+      <li>The answer is in pixels or raw features</li>
+      <li class="step">None of them lets us <span class="hl">correct</span> the model's reasoning</li>
+    </ul>
+  </div>
+  
+</section>
+
+<section class="slide" data-title="Experts reason with concepts" data-section="Concepts">
+  <h2>Experts reason with concepts</h2><div class="rule"></div>
+  <div class="content vc">
+    <div class="cards k3">
+      <div class="card"><div class="glyph"><svg viewBox="0 0 120 64"><path d="M30,4 C26,20 30,24 44,26 L76,26 C90,24 94,20 90,4" fill="var(--blue-2)" fill-opacity=".15" stroke="var(--blue-2)" stroke-width="2"/><path d="M30,60 C26,46 30,40 44,38 L76,38 C90,40 94,46 90,60" fill="var(--blue-2)" fill-opacity=".15" stroke="var(--blue-2)" stroke-width="2"/><path d="M86,25 l8,-6" stroke="var(--red)" stroke-width="2.4"/><path d="M50,32 L70,32" stroke="var(--red)" stroke-width="1.6" stroke-dasharray="3 3"/></svg></div>
+        <h4>Knee x-ray</h4><p>Joint space narrowing, bone spurs &rarr; arthritis grade</p></div>
+      <div class="card"><div class="glyph"><svg viewBox="0 0 120 64"><path d="M20,40 C30,20 60,16 78,26 L98,20 L90,32 C86,46 62,54 40,50 L20,58 Z" fill="var(--b3)" fill-opacity=".18" stroke="var(--b3)" stroke-width="2"/><path d="M40,34 C52,26 66,28 74,36" fill="none" stroke="var(--b3)" stroke-width="2"/><circle cx="84" cy="27" r="2.5" fill="var(--ink)"/></svg></div>
+        <h4>Birds</h4><p>Wing color, beak shape &rarr; species</p></div>
+      <div class="card"><div class="glyph"><svg viewBox="0 0 120 64"><path d="M44,4 L52,8 L68,8 L76,4 L98,18 L90,28 L82,22 L82,60 L38,60 L38,22 L30,28 L22,18 Z" fill="var(--b5)" fill-opacity=".16" stroke="var(--b5)" stroke-width="2" stroke-linejoin="round"/></svg></div>
+        <h4>Clothing</h4><p>Has sleeves, is footwear &rarr; item</p></div>
+    </div>
+    <div class="box key mtl step"><div class="bt">Goal</div><p>Interpret and correct the model in the expert's own concepts</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-title="Concepts after training: probes" data-section="Concepts">
+  <h2>Concepts after training: linear probes</h2><div class="rule"></div>
+  <div class="content vc">
+    <ul>
+      <li>Train a standard model on \(\xv \to y\)</li>
+      <li>Fit a linear probe from its hidden layer to each concept</li>
+      <li class="step">Probes recover the concepts worse than a bottleneck</li>
+      <li class="step">And a probe gives no way to <span class="hl">change</span> a concept</li>
+    </ul>
+    <div class="box key step"><div class="bt">CUB, average concept error</div><p>Linear probe 9.3% &nbsp;&middot;&nbsp; concept bottleneck 3.4%</p></div>
+    <p class="cite"><a href="https://proceedings.mlr.press/v80/kim18d.html" target="_blank" rel="noopener">Kim et al., concept activation vectors (TCAV), ICML 2018</a> &middot; <a href="https://proceedings.mlr.press/v119/koh20a.html" target="_blank" rel="noopener">Koh et al., ICML 2020, Table 2</a></p>
+  </div>
+  
+</section>
+
+<!-- ======================================================= Part 2 -->
+<section class="slide section" data-title="Concept bottleneck models" data-section="CBMs">
+  <div class="kicker">Part 2</div>
+  <h1>Concept bottleneck models</h1>
+  <div class="rule"></div>
+  <div class="lead">Predict the concepts first, then the label from the concepts</div>
+</section>
+
+<section class="slide" data-title="The model" data-section="CBMs">
+  <h2>The model</h2><div class="rule"></div>
+  <div class="wnote"></div>
+  <div class="content"><div class="wmount" data-w="arch"></div></div>
+  
+</section>
+
+<section class="slide" data-title="The data" data-section="CBMs">
+  <h2>The data: triplets</h2><div class="rule"></div>
+  <div class="content vc">
+    <div class="eqbig">$$\data = \bigl\{(\xv^{(i)}, \cv^{(i)}, y^{(i)})\bigr\}_{i=1}^{N}, \qquad \cv \in \{0,1\}^K$$</div>
+    <ul>
+      <li>Concept labels are needed for <span class="hl">training</span> only</li>
+      <li><span class="hl">Class-level</span> concepts: the same \(\cv\) for every image of a class</li>
+      <li><span class="hl">Instance-level</span> concepts: one annotation per image</li>
+    </ul>
+  </div>
+  
+</section>
+
+<section class="slide" data-title="Any network becomes a CBM" data-section="CBMs">
+  <h2>Any network becomes a bottleneck model</h2><div class="rule"></div>
+  <div class="content vc">
+    <ul>
+      <li>Resize one layer to \(K\) units, one per concept</li>
+      <li>Add a loss that aligns each unit with its concept</li>
+    </ul>
+    <div class="box code mt"><span class="k">class</span> CBM(nn.Module):
+    <span class="k">def</span> forward(self, x):
+        h = self.backbone(x)                 <span class="c"># CNN features</span>
+        c_logits = self.concept_head(h)      <span class="c"># K logits</span>
+        c_hat = torch.sigmoid(c_logits)      <span class="c"># K probabilities</span>
+        y_logits = self.label_head(c_hat)    <span class="c"># f</span>
+        <span class="k">return</span> c_logits, y_logits</div>
+  </div>
+  
+</section>
+
+<section class="slide" data-title="Two losses" data-section="CBMs">
+  <h2>Two losses</h2><div class="rule"></div>
+  <div class="content vc">
+    <div class="eqbig">$$\Loss_C = \frac1K\sum_{j=1}^{K} \mathrm{BCE}\bigl(\hat c_j, c_j\bigr), \qquad \Loss_Y = \mathrm{CE}\bigl(\yh, y\bigr)$$</div>
+    <ul>
+      <li>One binary cross-entropy per concept</li>
+      <li class="step">Rare concepts: weight the positives</li>
+    </ul>
+    <div class="eqbig step">$$\mathrm{BCE}_w = -\bigl[\,w_j\, c_j \log \hat c_j + (1-c_j)\log(1-\hat c_j)\bigr], \qquad w_j = \frac{\#\text{neg}_j}{\#\text{pos}_j}$$</div>
+    <p class="cite"><a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.BCEWithLogitsLoss.html" target="_blank" rel="noopener">PyTorch: BCEWithLogitsLoss, argument pos_weight</a></p>
+  </div>
+  
+</section>
+
+<section class="slide" data-title="Three ways to train" data-section="CBMs">
+  <h2>Three ways to train</h2><div class="rule"></div>
+  <div class="wnote"></div>
+  <div class="content"><div class="wmount" data-w="train"></div></div>
+  
+</section>
+
+<section class="slide" data-title="Joint training: the weight" data-section="CBMs">
+  <h2>Joint training: the weight \(\lambda\)</h2><div class="rule"></div>
+  <div class="content vc">
+    <div class="eqbig">$$\min_{f,g}\; \sum_i \Loss_Y\bigl(f(g(\xv^{(i)})), y^{(i)}\bigr) + \lambda \sum_i\sum_j \Loss_{C_j}\bigl(g_j(\xv^{(i)}), c_j^{(i)}\bigr)$$</div>
+    <div class="cards k3 mt">
+      <div class="card soft"><h4>\(\lambda \to 0\)</h4><p>A standard model: the concepts are ignored</p></div>
+      <div class="card soft"><h4>\(\lambda \to \infty\)</h4><p>Sequential: concepts first, label after</p></div>
+      <div class="card soft"><h4>In between</h4><p>Concepts refined to help the label</p></div>
+    </div>
+    <p class="center mt step"><span class="hl-r">A small \(\lambda\) buys label accuracy with concept quality</span></p>
+  </div>
+  
+</section>
+
+<section class="slide" data-title="What does f read" data-section="CBMs">
+  <h2>What the label predictor reads</h2><div class="rule"></div>
+  <div class="content vc">
+    <div class="cards k3">
+      <div class="card"><div class="kick">hard</div><h4>\(\hat c_j \in \{0, 1\}\)</h4><p>Only presence or absence</p></div>
+      <div class="card"><div class="kick">soft</div><h4>\(\hat c_j = \sigma(\ell_j) \in [0,1]\)</h4><p>Probabilities, the usual choice</p></div>
+      <div class="card"><div class="kick">logits</div><h4>\(\ell_j \in \R\)</h4><p>Koh et al. for sequential and joint</p></div>
+    </div>
+    <ul class="mtl">
+      <li>More values carry more information to \(f\)</li>
+      <li class="step">Including information that is <span class="hl-r">not</span> about the concept</li>
+    </ul>
+  </div>
+  
+</section>
+
+<section class="slide" data-title="Accuracy close to the black box" data-section="CBMs">
+  <h2>Accuracy: close to the black box</h2><div class="rule"></div>
+  <div class="content vc">
+    <div class="wmount wbars" data-w="bars" data-set="koh"></div>
+    <p class="cite"><a href="https://proceedings.mlr.press/v119/koh20a.html" target="_blank" rel="noopener">Data: Koh et al., Concept bottleneck models, ICML 2020, Tables 1 and 2 (error bars as reported)</a></p>
+  </div>
+  
+</section>
+
+<!-- ======================================================= Part 3 -->
+<section class="slide section" data-title="Interpreting and intervening" data-section="Interventions">
+  <div class="kicker">Part 3</div>
+  <h1>Interpreting and intervening</h1>
+  <div class="rule"></div>
+  <div class="lead">Edit the concepts at test time and watch the prediction change</div>
+</section>
+
+<section class="slide" data-title="Test-time intervention" data-section="Interventions">
+  <h2>Test-time intervention</h2><div class="rule"></div>
+  <div class="content vc">
+    <ol>
+      <li>The model predicts \(\ch = g(\xv)\) and \(\yh = f(\ch)\)</li>
+      <li>An expert sees that concept \(j\) is wrong</li>
+      <li>Replace \(\hat c_j\) by the true \(c_j\)</li>
+      <li>Recompute \(\yh = f(\ch)\)</li>
+    </ol>
+    <div class="box info step"><div class="bt">Also an explanation</div><p>"Without this concept, the model would predict a different class"</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-title="Intervening on a toy model" data-section="Interventions">
+  <h2>Intervening on a toy model</h2><div class="rule"></div>
+  <div class="wnote"></div>
+  <div class="content"><div class="wmount" data-w="intervene"></div></div>
+  
+</section>
+
+<section class="slide" data-title="Interventions in the paper" data-section="Interventions">
+  <h2>Interventions in the paper</h2><div class="rule"></div>
+  <div class="content vc">
+    <ul>
+      <li>Knee x-rays: 2 corrected concepts cut the error from above 0.4 to about 0.3</li>
+      <li>Independent models gain the most</li>
+      <li class="step">Joint with a small \(\lambda\): intervening makes it <span class="hl-r">worse</span></li>
+      <li class="step">A linear \(f\) responds less than a small MLP</li>
+    </ul>
+    <p class="cite"><a href="https://proceedings.mlr.press/v119/koh20a.html" target="_blank" rel="noopener">Koh et al., ICML 2020, Section 6 and Figure 4</a></p>
+  </div>
+  
+</section>
+
+<section class="slide" data-title="Robustness to background shift" data-section="Interventions">
+  <h2>A side benefit: background shift</h2><div class="rule"></div>
+  <div class="content vc">
+    <div class="cols c46">
+      <div>
+        <ul>
+          <li>Birds on new backgrounds</li>
+          <li>Each species on its own scenery in training</li>
+          <li>Scenery shuffled at test time</li>
+          <li class="step">The concepts do not follow the background</li>
+        </ul>
+      </div>
+      <div class="wmount wbars sm" data-w="bars" data-set="travel"></div>
+    </div>
+    <p class="cite"><a href="https://proceedings.mlr.press/v119/koh20a.html" target="_blank" rel="noopener">Data: Koh et al., ICML 2020, Table 3 (TravelingBirds)</a></p>
+  </div>
+  
+</section>
+
+<!-- ======================================================= Part 4 -->
+<section class="slide section" data-title="Leakage" data-section="Leakage">
+  <div class="kicker">Part 4</div>
+  <h1>Leakage</h1>
+  <div class="rule"></div>
+  <div class="lead">When soft concepts carry more than the concept</div>
+</section>
+
+<section class="slide" data-title="Soft concepts can carry the label" data-section="Leakage">
+  <h2>Soft concepts can carry the label</h2><div class="rule"></div>
+  <div class="wnote"></div>
+  <div class="content"><div class="wmount" data-w="leak"></div></div>
+  
+</section>
+
+<section class="slide" data-title="Why leakage hurts" data-section="Leakage">
+  <h2>Why leakage hurts</h2><div class="rule"></div>
+  <div class="content vc">
+    <ul>
+      <li>\(\hat c_j = 0.9\) no longer just means "probably present"</li>
+      <li>Concept accuracy can look fine and hide it</li>
+      <li class="step">Interventions <span class="hl-r">remove</span> the leaked information</li>
+      <li class="step">Worse with joint training and a small \(\lambda\)</li>
+    </ul>
+    <div class="box warn step"><div class="bt">Consequence</div><p>Neither the explanation nor the intervention can be trusted</p></div>
+    <p class="cite"><a href="https://arxiv.org/abs/2106.13314" target="_blank" rel="noopener">Mahinpei et al., 2021</a> &middot; <a href="https://arxiv.org/abs/2105.04289" target="_blank" rel="noopener">Margeloiu et al., 2021</a> &middot; <a href="https://proceedings.neurips.cc/paper_files/paper/2022/hash/944ecf65a46feb578a43abfd5cddd960-Abstract-Conference.html" target="_blank" rel="noopener">Havasi et al., NeurIPS 2022</a></p>
+  </div>
+  
+</section>
+
+<section class="slide" data-title="Soft versus hard: evidence" data-section="Leakage">
+  <h2>Soft versus hard: the evidence</h2><div class="rule"></div>
+  <div class="wnote"></div>
+  <div class="content"><div class="wmount" data-w="havasi"></div></div>
+  
+</section>
+
+<section class="slide" data-title="Why hard models lag behind" data-section="Leakage">
+  <h2>Why hard models lag behind</h2><div class="rule"></div>
+  <div class="content vc">
+    <div class="cards k2">
+      <div class="card soft"><h4>Incomplete concepts</h4><p>The input has more label information than \(\cv\)</p>
+        <p>\(I(y;\xv \mid \cv) > 0\)</p></div>
+      <div class="card soft"><h4>Independent concepts</h4><p>Each \(\hat c_j\) predicted alone, correlations lost</p>
+        <p>Fur and scales together</p></div>
+    </div>
+    <p class="center mtl step">Soft models hide both problems <span class="hl-r">through leakage</span></p>
+  </div>
+  
+</section>
+
+<section class="slide" data-title="How complete is the concept set" data-section="Leakage">
+  <h2>How complete is the concept set</h2><div class="rule"></div>
+  <div class="content vc">
+    <div class="eqbig">$$C = \frac{I(y;\cv)}{I(y;\cv,\xv)}, \qquad 0 \le C \le 1$$</div>
+    <ul>
+      <li>\(C = 1\): the concepts hold all the label information in \(\xv\)</li>
+      <li>\(C = 0\): the concepts say nothing about \(y\)</li>
+      <li class="step">A simple check: two classes with the <span class="hl">same</span> concept vector</li>
+    </ul>
+  </div>
+  
+</section>
+
+<section class="slide" data-title="Two fixes" data-section="Leakage">
+  <h2>Two fixes for hard models</h2><div class="rule"></div>
+  <div class="content vc">
+    <div class="cards k2">
+      <div class="card"><div class="kick">incomplete concepts</div><h4>Side channel</h4><p>Learn extra latent concepts \(\zv\) next to \(\cv\)</p><p>\(p(y \mid \cv, \zv)\), \(\zv\) can be averaged out</p></div>
+      <div class="card"><div class="kick">correlated concepts</div><h4>Autoregressive predictor</h4><p>Predict each concept given the previous ones</p><p>\(p(c_k \mid \xv, c_1, \dots, c_{k-1})\)</p></div>
+    </div>
+    <div class="box key mt step"><div class="bt">Result</div><p>Label accuracy close to soft models, much better concept accuracy and interventions</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-title="A side channel, with care" data-section="Leakage">
+  <h2>A side channel, with care</h2><div class="rule"></div>
+  <div class="content vc">
+    <ul>
+      <li>A direct path \(\xv \to y\) recovers what the concepts miss</li>
+      <li class="step">It can also <span class="hl-r">reason about the concepts</span> behind our back</li>
+      <li class="step">Then intervening on \(\hat c_j\) changes little</li>
+    </ul>
+    <div class="box info step"><div class="bt">In the project</div><p>\(y = f(\cv) + s(\xv)\), with dropout on the side channel</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-title="Concept bottlenecks today" data-section="Leakage">
+  <h2>Concept bottlenecks today</h2><div class="rule"></div>
+  <div class="content vc">
+    <div class="cards k4">
+      <div class="card"><div class="glyph"><svg viewBox="0 0 120 64"><g fill="var(--blue-2)" fill-opacity=".25" stroke="var(--blue-2)" stroke-width="1.6"><rect x="10" y="8" width="30" height="12" rx="3"/><rect x="10" y="26" width="30" height="12" rx="3"/><rect x="10" y="44" width="30" height="12" rx="3"/></g><g fill="var(--b5)" fill-opacity=".25" stroke="var(--b5)" stroke-width="1.6"><rect x="46" y="8" width="30" height="12" rx="3"/><rect x="46" y="26" width="30" height="12" rx="3"/><rect x="46" y="44" width="30" height="12" rx="3"/></g><path d="M80,32 L100,32" stroke="var(--ink-2)" stroke-width="2"/><circle cx="106" cy="32" r="7" fill="var(--paper)" stroke="var(--ink-2)" stroke-width="2"/></svg></div>
+        <h4>Concept embeddings</h4><p>A vector per concept, not a number</p>
+        <div class="cite"><a href="https://proceedings.neurips.cc/paper_files/paper/2022/hash/867c06823281e506e8059f5c13a57f75-Abstract-Conference.html" target="_blank" rel="noopener">Espinosa Zarlenga et al., NeurIPS 2022</a></div></div>
+      <div class="card"><div class="glyph"><svg viewBox="0 0 120 64"><rect x="6" y="14" width="40" height="36" rx="4" fill="var(--bench)" stroke="var(--rule)"/><text x="26" y="38" font-family="Carlito" font-size="13" text-anchor="middle" fill="var(--ink-2)">text</text><path d="M48,32 L66,32" stroke="var(--ink-2)" stroke-width="2"/><g fill="var(--b3)" fill-opacity=".3" stroke="var(--b3)" stroke-width="1.6"><circle cx="78" cy="14" r="7"/><circle cx="78" cy="32" r="7"/><circle cx="78" cy="50" r="7"/><circle cx="98" cy="23" r="7"/><circle cx="98" cy="41" r="7"/></g></svg></div>
+        <h4>Label-free</h4><p>Concepts proposed by a language model, scored with CLIP</p>
+        <div class="cite"><a href="https://arxiv.org/abs/2304.06129" target="_blank" rel="noopener">Oikarinen et al., ICLR 2023</a></div></div>
+      <div class="card"><div class="glyph"><svg viewBox="0 0 120 64"><path d="M6,14 L30,24 L30,40 L6,50 Z" fill="var(--blue-2)" fill-opacity=".15" stroke="var(--blue-2)" stroke-width="1.6"/><g fill="var(--navy)" fill-opacity=".3" stroke="var(--navy)" stroke-width="1.6"><circle cx="46" cy="18" r="6"/><circle cx="46" cy="32" r="6"/><circle cx="46" cy="46" r="6"/></g><path d="M62,24 L86,14 L86,50 L62,40 Z" fill="var(--b5)" fill-opacity=".15" stroke="var(--b5)" stroke-width="1.6"/><rect x="92" y="18" width="24" height="28" rx="3" fill="var(--bench)" stroke="var(--rule)"/></svg></div>
+        <h4>Generative models</h4><p>A concept layer inside a GAN, VAE or diffusion model</p>
+        <div class="cite"><a href="https://proceedings.iclr.cc/paper_files/paper/2024/hash/9149fc44c95ce58e3ca529a1e34c2691-Abstract-Conference.html" target="_blank" rel="noopener">Ismail et al., ICLR 2024</a></div></div>
+      <div class="card"><div class="glyph"><svg viewBox="0 0 120 64"><g stroke="var(--navy)" stroke-width="1.6"><rect x="8" y="10" width="14" height="14" rx="2" fill="var(--navy)"/><rect x="8" y="26" width="14" height="14" rx="2" fill="none"/><rect x="8" y="42" width="14" height="14" rx="2" fill="var(--navy)"/></g><path d="M28,33 L46,33" stroke="var(--ink-2)" stroke-width="2"/><path d="M52,10 L76,22 L76,44 L52,56 Z" fill="var(--b5)" fill-opacity=".15" stroke="var(--b5)" stroke-width="1.6"/><rect x="84" y="16" width="30" height="34" rx="3" fill="var(--bench)" stroke="var(--rule)"/></svg></div>
+        <h4>Hard and steerable</h4><p>Binary concepts that steer a generator, less leakage</p>
+        <div class="cite"><a href="https://proceedings.iclr.cc/paper_files/paper/2026/hash/86fd51caf12c49a163ca3459edae9e1c-Abstract-Conference.html" target="_blank" rel="noopener">Martínez-García et al., ICLR 2026</a></div></div>
+    </div>
+    <p class="small mtl">Also: an information bottleneck for each concept, <a href="https://arxiv.org/abs/2506.04877" target="_blank" rel="noopener">Almudévar et al., ICLR 2026</a></p>
+  </div>
+  
+</section>
+
+<!-- ======================================================= Part 5 -->
+<section class="slide section" data-title="Project I" data-section="Project I">
+  <div class="kicker">Part 5</div>
+  <h1>Project I</h1>
+  <div class="rule"></div>
+  <div class="lead">Accuracy, interpretability and steerability of concept bottleneck models</div>
+</section>
+
+<section class="slide" data-title="The question" data-section="Project I">
+  <h2>The question</h2><div class="rule"></div>
+  <div class="content vc">
+    <div class="cards k3">
+      <div class="card soft"><h4>Accuracy</h4><p>How well \(y\) is predicted</p></div>
+      <div class="card soft"><h4>Interpretability</h4><p>How well the concepts are predicted, and used</p></div>
+      <div class="card soft"><h4>Steerability</h4><p>How much \(y\) follows an edit of the concepts</p></div>
+    </div>
+    <p class="center mtl">What each model gains and loses, and why</p>
+  </div>
+  
+</section>
+
+<section class="slide" data-title="Two versions" data-section="Project I">
+  <h2>Two versions</h2><div class="rule"></div>
+  <div class="content vc">
+    <div class="cards k2">
+      <div class="card soft"><h4>Light: Fashion-MNIST</h4><p>70,000 images, 28&times;28, 10 classes</p><p>8 concepts &middot; own small CNN</p></div>
+      <div class="card soft"><h4>Heavy: CelebA</h4><p>202,599 faces, 40 attributes &middot; label: Smiling</p><p>10 concepts &middot; pretrained ResNet-18</p></div>
+    </div>
+    <ul class="mtl">
+      <li>Groups of up to 4 students</li>
+      <li>Same models and analysis in both versions</li>
+    </ul>
+    <p class="cite"><a href="https://github.com/zalandoresearch/fashion-mnist" target="_blank" rel="noopener">Xiao, Rasul and Vollgraf, Fashion-MNIST, 2017 (MIT license)</a> &middot; <a href="https://mmlab.ie.cuhk.edu.hk/projects/CelebA.html" target="_blank" rel="noopener">Liu et al., CelebA, ICCV 2015 (non-commercial research use)</a></p>
+  </div>
+  
+</section>
+
+<section class="slide" data-title="Fashion-MNIST concepts" data-section="Project I">
+  <h2>Light version: eight concepts</h2><div class="rule"></div>
+  <div class="wnote"></div>
+  <div class="content"><div class="wmount" data-w="fm"></div></div>
+  
+</section>
+
+<section class="slide" data-title="What to expect in the light version" data-section="Project I">
+  <h2>What to expect in the light version</h2><div class="rule"></div>
+  <div class="content vc">
+    <div class="cards k2">
+      <div class="card soft"><h4>Sneaker</h4><div class="chips"><span class="chip">1 1 1 0 0 0 0 1</span></div></div>
+      <div class="card soft"><h4>Ankle boot</h4><div class="chips"><span class="chip">1 1 1 0 0 0 0 1</span></div></div>
+    </div>
+    <ul class="mtl">
+      <li>The eight concepts cannot tell these two classes apart</li>
+      <li class="step">A CBM that reads correct concepts: at most <span class="hl">90%</span></li>
+      <li class="step">The side channel can separate them</li>
+    </ul>
+    <div class="box warn step"><div class="bt">Above 90% with soft concepts</div><p>Suspect leakage: the probabilities carry more than the concepts</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-title="CelebA concepts" data-section="Project I">
+  <h2>Heavy version: ten concepts</h2><div class="rule"></div>
+  <div class="content vc">
+    <p class="label">Label</p>
+    <div class="chips"><span class="chip lab">Smiling</span></div>
+    <p class="label mtl">Concepts</p>
+    <div class="chips">
+      <span class="chip">Mouth_Slightly_Open</span><span class="chip">High_Cheekbones</span><span class="chip">Chubby</span>
+      <span class="chip">Narrow_Eyes</span><span class="chip">Bags_Under_Eyes</span><span class="chip">Big_Lips</span>
+      <span class="chip">Big_Nose</span><span class="chip">Pointy_Nose</span><span class="chip">Bushy_Eyebrows</span><span class="chip">Arched_Eyebrows</span>
+    </div>
+    <ul class="mtl">
+      <li><span class="hl">Instance-level</span> and noisy annotations</li>
+      <li class="step">Some concepts relate to a smile, others hardly</li>
+    </ul>
+    <p class="cite"><a href="https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.CelebA.html" target="_blank" rel="noopener">torchvision.datasets.CelebA</a></p>
+  </div>
+  
+</section>
+
+<section class="slide" data-title="The four models" data-section="Project I">
+  <h2>The four models</h2><div class="rule"></div>
+  <div class="content vc">
+    <div class="cards k4">
+      <div class="card"><div class="kick">baseline</div><h4>\(\xv \to y\)</h4><p>The black box to beat</p></div>
+      <div class="card"><div class="kick">concepts</div><h4>\(\xv \to \cv\)</h4><p>How well concepts are learned</p></div>
+      <div class="card"><div class="kick">CBM</div><h4>\(\xv \to \cv \to y\)</h4><p>Independent or joint</p></div>
+      <div class="card"><div class="kick">hybrid</div><h4>\(f(\cv) + s(\xv)\)</h4><p>Concepts plus a side channel</p></div>
+    </div>
+    <div class="box info mtl step"><div class="bt">Same backbone everywhere</div><p>Only the heads and the losses change, so the comparison is fair</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-title="Side-channel dropout" data-section="Project I">
+  <h2>Side-channel dropout</h2><div class="rule"></div>
+  <div class="wnote"></div>
+  <div class="content"><div class="wmount" data-w="scdrop"></div></div>
+  
+</section>
+
+<section class="slide" data-title="Interventions: what to measure" data-section="Project I">
+  <h2>Interventions: what to measure</h2><div class="rule"></div>
+  <div class="content vc">
+    <p>Flip each concept \(j\) on every test image, \(\hat c_j \to 1 - \hat c_j\)</p>
+    <div class="eqbig">$$\Delta_j = \frac1N\sum_{i=1}^{N} \Bigl|\, p\bigl(\yh_i \mid \ch_i\bigr) - p\bigl(\yh_i \mid \ch_i^{(j)}\bigr) \Bigr| \qquad \rho_j = \frac1N\sum_{i=1}^{N} \mathbb{1}\bigl[\yh_i^{(j)} \ne \yh_i\bigr]$$</div>
+    <ul>
+      <li>Average change in the label probability</li>
+      <li>Fraction of changed predictions</li>
+      <li class="step">Rank the concepts, compare across models and \(p\)</li>
+    </ul>
+  </div>
+  
+</section>
+
+<section class="slide" data-title="What to discuss" data-section="Project I">
+  <h2>What to discuss</h2><div class="rule"></div>
+  <div class="content vc">
+    <ul>
+      <li>Accuracy versus interpretability versus steerability</li>
+      <li>The effect of the side-channel dropout \(p\)</li>
+      <li class="step">Whether the label predictor uses the concepts at all</li>
+      <li class="step">Your results next to the two papers</li>
+    </ul>
+    <div class="box key step"><div class="bt">Design a check</div><p>Show evidence for each claim, not only accuracy tables</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-title="Deliverables" data-section="Project I">
+  <h2>Deliverables</h2><div class="rule"></div>
+  <div class="content vc">
+    <div class="cards k2">
+      <div class="card soft"><h4>Code</h4><p>PyTorch, runs from start to end</p></div>
+      <div class="card soft"><h4>Report</h4><p>2 to 3 pages: models, results, discussion</p></div>
+    </div>
+    <ul class="mtl">
+      <li>Fix the seeds, report the mean over several runs</li>
+      <li>Same splits and backbone for every model</li>
+      <li>Deadline and submission: Aula Global</li>
+    </ul>
+  </div>
+  
+</section>
+
+<section class="slide" data-title="Summary" data-section="Project I">
+  <h2>Summary</h2><div class="rule"></div>
+  <div class="content vc">
+    <div class="cards k4">
+      <div class="card"><h4>Bottleneck</h4><p>\(\yh = f(g(\xv))\), concepts in between</p></div>
+      <div class="card"><h4>Training</h4><p>Independent, sequential or joint with \(\lambda\)</p></div>
+      <div class="card"><h4>Intervention</h4><p>Edit \(\ch\), the label follows</p></div>
+      <div class="card"><h4>Leakage</h4><p>Soft values can hide the label</p></div>
+    </div>
+    <div class="cols mt">
+      <div class="box info"><div class="bt">Next session</div>
+        <p>Style transfer, 1D and graph convolutions, U-Net</p></div>
+      <div><p class="label">To read more</p>
+        <p class="small"><a href="https://proceedings.mlr.press/v119/koh20a.html" target="_blank" rel="noopener">Koh et al., ICML 2020</a> &middot; <a href="https://proceedings.neurips.cc/paper_files/paper/2022/hash/944ecf65a46feb578a43abfd5cddd960-Abstract-Conference.html" target="_blank" rel="noopener">Havasi et al., NeurIPS 2022</a> &middot; Dive into Deep Learning: <a href="https://d2l.ai/chapter_convolutional-modern/resnet.html" target="_blank" rel="noopener">7.4</a>, <a href="https://d2l.ai/chapter_computer-vision/fine-tuning.html" target="_blank" rel="noopener">20.2</a></p></div>
+    </div>
+  </div>
+  
+</section>
+
+</div></div>
+<div class="progress"></div>
+<nav class="menu" aria-label="Contents"></nav>
+<div class="notes-panel" aria-live="polite"></div>
+<div class="help"><div class="inner">
+  <b>Keys</b><br>
+  <kbd>&rarr;</kbd> <kbd>space</kbd> next &nbsp; <kbd>&larr;</kbd> previous &nbsp; <kbd>Home</kbd> <kbd>End</kbd><br>
+  <kbd>M</kbd> contents<br>
+  <kbd>T</kbd> light or dark &nbsp; <kbd>F</kbd> full screen &nbsp; <kbd>?</kbd> this help<br>
+  <kbd>L</kbd> show or hide the buttons to the lecture notes<br>
+  Printing to PDF gives one page per slide.
+</div></div>
+<div class="bar-ui">
+  <button data-a="prev" title="Previous">&larr;</button><button data-a="next" title="Next">&rarr;</button>
+  <button data-a="menu">Contents</button><button data-a="notes">Notes</button>
+  <button data-a="theme">Theme</button><button data-a="full">Full screen</button><button data-a="help">?</button>
+</div>
+<script>
+window.DECK_IMG = {};
+window.DECK_LOGO = "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" class=\"uc3m-logo\" role=\"img\" aria-label=\"uc3m\" viewBox=\"0 0 737 223\"> <defs> <clipPath id=\"uc3mclip0\"> <path clip-rule=\"nonzero\" d=\"M 302 0.429688 L 464 0.429688 L 464 223 L 302 223 Z M 302 0.429688 \"/> </clipPath> <clipPath id=\"uc3mclip1\"> <path clip-rule=\"nonzero\" d=\"M 494 61 L 736.214844 61 L 736.214844 223 L 494 223 Z M 494 61 \"/> </clipPath> </defs> <path fill-rule=\"nonzero\" fill=\"currentColor\" fill-opacity=\"1\" d=\"M 277.261719 116.015625 C 268.222656 107.285156 255.890625 101.910156 242.320312 101.910156 C 220.003906 101.910156 201.847656 120.027344 201.847656 142.347656 C 201.847656 164.664062 219.941406 182.777344 242.261719 182.777344 C 255.90625 182.777344 268.203125 177.347656 277.261719 168.523438 L 277.261719 215.074219 C 266.710938 220.140625 254.75 222.980469 242.261719 222.980469 C 197.730469 222.980469 161.628906 186.878906 161.628906 142.347656 C 161.628906 97.8125 197.730469 61.710938 242.261719 61.710938 C 254.765625 61.710938 266.699219 64.558594 277.261719 69.636719 L 277.261719 116.015625 \"/> <path fill-rule=\"evenodd\" fill=\"currentColor\" fill-opacity=\"1\" d=\"M 100.828125 61.164062 L 100.828125 152.414062 C 100.828125 169.105469 87.269531 182.632812 70.582031 182.632812 C 53.894531 182.632812 40.363281 169.105469 40.363281 152.414062 L 40.363281 61.164062 L 0 61.164062 L 0 152.390625 C 0 191.386719 31.613281 223 70.605469 223 C 109.601562 223 141.273438 191.386719 141.273438 152.390625 L 141.273438 61.164062 L 100.828125 61.164062 \"/> <g clip-path=\"url(#uc3mclip0)\"> <path fill-rule=\"evenodd\" fill=\"currentColor\" fill-opacity=\"1\" d=\"M 378.386719 41.203125 L 355.066406 101.863281 L 383.261719 101.882812 L 382.6875 101.949219 C 405.007812 101.949219 423.042969 120.046875 423.042969 142.363281 C 423.042969 164.6875 404.949219 182.777344 382.628906 182.777344 C 360.308594 182.777344 342.214844 164.6875 342.214844 142.363281 L 302.023438 142.441406 C 302.023438 186.976562 338.097656 223 382.628906 223 C 427.164062 223 463.261719 186.898438 463.261719 142.363281 C 463.261719 107.945312 441.757812 78.566406 411.402344 66.996094 L 437.144531 0.429688 L 312.429688 0.734375 L 312.429688 41.164062 L 378.386719 41.203125 \"/> </g> <g clip-path=\"url(#uc3mclip1)\"> <path fill-rule=\"evenodd\" fill=\"currentColor\" fill-opacity=\"1\" d=\"M 620.027344 84.730469 C 608.027344 70.417969 590.015625 61.3125 569.878906 61.3125 C 556.691406 61.3125 544.472656 65.21875 534.203125 71.929688 L 534.355469 61.355469 L 494.09375 61.355469 L 494.09375 222.878906 L 534.355469 222.878906 L 534.535156 131.898438 C 534.535156 115.210938 548.003906 101.679688 564.695312 101.679688 C 581.382812 101.679688 594.84375 115.304688 594.84375 131.996094 L 594.84375 222.878906 L 635.328125 222.878906 L 635.339844 131.898438 C 635.339844 115.210938 648.8125 101.679688 665.5 101.679688 C 682.1875 101.679688 695.71875 115.210938 695.71875 131.898438 L 695.648438 222.878906 L 736.097656 222.878906 L 736.214844 126.683594 C 736.214844 90.457031 706.714844 61.3125 670.484375 61.3125 C 650.203125 61.3125 632.058594 70.273438 620.027344 84.730469 \"/> </g> </svg> ";
+</script>
+<script>window.DECK_META = {"footer": "Neural Networks &middot; Session 5"};</script>
+<script>
+/* generated by tools/make_data.py: Fashion-MNIST test images (MIT license, Zalando SE) and the toy model */
+window.S05 = {"fm":{"classes":["T-shirt/top","Trouser","Pullover","Dress","Coat","Sandal","Shirt","Sneaker","Bag","Ankle boot"],"concepts":["is_footwear","is_closed_footwear","is_footwear_or_bag","has_sleeves","has_collar","is_long_garment","is_outerwear_layer","is_legwear_or_footwear"],"table":[[0,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,1],[0,0,0,1,0,0,1,0],[0,0,0,1,0,1,0,0],[0,0,0,1,1,1,1,0],[1,0,1,0,0,0,0,1],[0,0,0,1,1,0,0,0],[1,1,1,0,0,0,0,1],[0,0,1,0,0,0,0,0],[1,1,1,0,0,0,0,1]],"thumbs":[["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"],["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"],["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"],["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"],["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"],["AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEzU/XTGWOiARAAACAAAAAQAAAAAAAQEAAAMAQq7R29Wzylil6TgAAAAGAAAAAAAAAAEDAQEAMrGKWCUVX5e7r9LlxE4AAAAAAAAAAAAAAAAAAP4SAAAAAAAAACGby9HGb1ZoaWtub3QyHEI4Ly2OGTpKUldaj6eZdVgzF2eShICChoiYPxBKYHx6Ynx8gn1yWzoZAAAAAAAADgoODg8QEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==","AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABGgALfREGAAADAAAAAAAAAAAAAAAAAAAAAQAiskpM3DRbtmqDeRMAAQAAAAAAAAAAAAAAAAAAAAAAUphfZpmpoaEPAAEAAAAAAAAAAAAAAAAAAEJlR7KJr6SjwoapWwAEAQEAAQMAAAAECQYGAHmbk00Z5NqYhd+bgK8AAAAAAAADAQEAAAAAAGCZbnk6AACWrHCbjB40WwABAQEBAAAAAARrnIkpHnijfgAAAZChk1IAAGgAAAAAAAMAUGucqUqJACKMq2gAAACmqauyDABKHgABAQMAAICImDQDPykUvr/EAAAAq8qkfV0AGkcBBAQADjGfcrK8E00iAf/K4EIAAHvCTQC3AydPAAAAAA+AxafiDiFicAA/vuK/AA9mwmUARwNYKjmhrKmno7m80idfq7JwWMzi0snSjLG89dGfvi0LPVJja3V9hYOrrJ+YoZFaRS08t6mYmaSbkJYxAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==","AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABECAABAAAAAAMAAAAAAAAAAAAAAAAAAAAAXZqv6kkAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAMbeqVeleA4AAAAAHZWiAAABBAQBAgMAAAAANZ6XorleD8a/sW9isa+goUEAAAAAAAAAAAA6ev/Ib5ivy2eijXG91JiJfIeNAAAuNQATSl5134B6jYaWmKXFt7ikUn2ghpCkgAABrrOitqxVk5mMlZm5paOqo76PrN7TsbWudwAAObXLlKixma2F1YOvunHGfprb0uCRX8Sz5BgcE1KQqZadvohrq/+Mv50iq4qUjXVOKiVLbG9siTkIyLK1pJSaq4FQRVNXWn7HyLN8a3NngFZGZadsAABgytvU9/n427GEsPf//fvh//+Vyf/AttzZLwEAAAAAIYOJlZ6nXml8IxkhK0x1WIuEiqN2DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="],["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"],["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"],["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"],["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"]]},"toy":{"classes":["cat","dog","eagle","penguin","shark","snake"],"concepts":["fur","feathers","scales","legs","flies","swims"],"table":[[1,0,0,1,0,0],[1,0,0,1,0,0],[0,1,0,1,1,0],[0,1,0,1,0,1],[0,0,1,0,0,1],[0,0,1,0,0,0]],"W":[[2.1782,-1.1769,-1.0,1.0013,-0.601,-0.8357],[2.1782,-1.1769,-1.0,1.0013,-0.601,-0.8357],[-1.3027,1.8515,-0.5499,0.5488,3.3331,-1.5615],[-1.1564,2.4202,-1.2692,1.2637,-1.5973,2.8344],[-0.3121,-1.3757,1.6872,-1.6878,-0.0202,3.996],[-1.5851,-0.5422,2.1319,-2.1273,-0.5137,-3.5977]],"b":[0.2716,0.2716,-0.6336,-1.6146,-0.8165,2.5216]}};
+
+</script>
+<script>
+/* ==========================================================================
+   Figures of the session 5 deck (Project I, concept bottleneck models).
+   None of them is in the lecture notes, so the small framework of the
+   notes (el, Bench) is copied here from the chapter pages. Everything is
+   drawn in SVG with the colors of the theme, so both themes work.
+   Data: data_s05.js (window.S05).
+   ========================================================================== */
+'use strict';
+(function () {
+function el(tag, cls, html) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html != null) n.innerHTML = html;
+  return n;
+}
+
+function Bench(mount, { eyebrow, title, note }) {
+  const root = el('div', 'bench');
+  const head = el('div', 'bench-head');
+  /* the eyebrow is the figure number of the enclosing figure, as in print */
+  const fl = mount.closest('figure') && mount.closest('figure').querySelector('.figlab');
+  head.append(el('span', 'eyebrow', fl ? fl.textContent.replace(/\.\s*$/, '') : (eyebrow || '')));
+  head.append(el('h5', 'bench-title', title));
+  if (note) head.append(el('span', 'bench-note', note));
+  const body = el('div', 'bench-body');
+  const stage = el('div', 'stage');
+  const ctrl = el('div', 'controls');
+  const read = el('div', 'readout');
+  const code = el('div', 'codeline');
+  const leg = el('div', 'bench-legend');
+  leg.hidden = true;
+  body.append(stage, ctrl);
+  root.append(head, body, leg, read, code);
+  mount.append(root);
+
+  const api = {
+    root, stage, ctrl,
+    canvas(cls, opts) {
+      const wrap = el('div', 'cv-wrap ' + (cls || ''));
+      const cap = opts && opts.cap ? el('div', 'cv-cap', opts.cap) : null;
+      const cv = document.createElement('canvas');
+      if (cap) wrap.append(cap);
+      wrap.append(cv);
+      stage.append(wrap);
+      return cv;
+    },
+    slider({ label, min, max, value, step = 0.01, fmt = v => v.toFixed(2), marks = [], onInput }) {
+      const row = el('div', 'ctl ctl-slider');
+      const lab = el('label', 'ctl-label');
+      const name = el('span', 'ctl-name', label);
+      const val = el('span', 'ctl-value', fmt(value));
+      lab.append(name, val);
+      const input = el('input');
+      input.type = 'range';
+      input.min = min; input.max = max; input.step = step; input.value = value;
+      input.setAttribute('aria-label', label.replace(/<[^>]+>/g, ''));
+      const track = el('div', 'ctl-track');
+      track.append(input);
+      if (marks.length) {
+        const m = el('div', 'ctl-marks');
+        for (const mk of marks) {
+          const t = el('span', 'ctl-mark', mk.label);
+          t.style.left = ((mk.at - min) / (max - min) * 100) + '%';
+          m.append(t);
+        }
+        track.append(m);
+      }
+      row.append(lab, track);
+      ctrl.append(row);
+      input.addEventListener('input', () => {
+        val.textContent = fmt(+input.value);
+        onInput(+input.value);
+      });
+      return {
+        set(v) { input.value = v; val.textContent = fmt(+v); },
+        get() { return +input.value; },
+      };
+    },
+    toggle({ label, options, value, onChange }) {
+      const row = el('div', 'ctl ctl-toggle');
+      row.append(el('span', 'ctl-name', label));
+      const grp = el('div', 'seg');
+      const btns = options.map(o => {
+        const b = el('button', 'seg-btn' + (o.value === value ? ' on' : ''), o.label);
+        b.type = 'button';
+        b.addEventListener('click', () => {
+          grp.querySelectorAll('.seg-btn').forEach(x => x.classList.remove('on'));
+          b.classList.add('on');
+          onChange(o.value);
+        });
+        grp.append(b);
+        return b;
+      });
+      row.append(grp);
+      ctrl.append(row);
+      return { set(v) { btns.forEach((b, i) => b.classList.toggle('on', options[i].value === v)); } };
+    },
+    buttons(list) {
+      const row = el('div', 'ctl ctl-buttons');
+      const made = list.map(o => {
+        const b = el('button', 'btn' + (o.primary ? ' btn-primary' : ''), o.label);
+        b.type = 'button';
+        b.addEventListener('click', () => o.onClick(b));
+        row.append(b);
+        return b;
+      });
+      ctrl.append(row);
+      return made;
+    },
+    check({ label, value, onChange }) {
+      const row = el('div', 'ctl ctl-check');
+      const id = 'c' + Math.random().toString(36).slice(2, 8);
+      const input = el('input');
+      input.type = 'checkbox'; input.checked = value; input.id = id;
+      const lab = el('label', 'ctl-name', label);
+      lab.setAttribute('for', id);
+      row.append(input, lab);
+      ctrl.append(row);
+      input.addEventListener('change', () => onChange(input.checked));
+      return { set(v) { input.checked = v; } };
+    },
+    /* a figure legend under the drawing, where it covers no data */
+    legend(items) {
+      leg.hidden = !items || !items.length;
+      leg.innerHTML = (items || []).map(it => {
+        const k = it.kind || 'line';
+        const sw = k === 'dot' ? `<span class="lg-dot" style="background:${it.color}"></span>`
+          : k === 'ring' ? `<span class="lg-ring" style="border-color:${it.color}"></span>`
+          : k === 'dash' ? `<span class="lg-dash" style="border-top-color:${it.color}"></span>`
+          : k === 'band' ? `<span class="lg-band" style="background:${it.color}"></span>`
+          : `<span class="lg-line" style="background:${it.color}"></span>`;
+        return `<span class="lg">${sw}${it.label}</span>`;
+      }).join('');
+    },
+    setReadout(items) {
+      read.innerHTML = items
+        .map(([k, v, cls]) => `<span class="ro ${cls || ''}"><span class="ro-k">${k}</span><span class="ro-v">${v}</span></span>`)
+        .join('');
+    },
+    hint(text, tryIt) {
+      const h = el('p', 'ctl-hint', text);
+      ctrl.append(h);
+      /* an optional second paragraph: what to look for with the controls */
+      if (tryIt) ctrl.append(el('p', 'ctl-hint ctl-try', tryIt));
+      return h;
+    },
+    setCode(text, comment) {
+      code.innerHTML = `<span class="code-py">${text}</span>` + (comment ? `<span class="code-cmt"># ${comment}</span>` : '');
+    },
+  };
+  return api;
+}
+
+
+window.DECKW = window.DECKW || {};
+window.DECK_REDRAW = window.DECK_REDRAW || [];
+const D = window.S05;
+const FONT = 'Carlito, Calibri, sans-serif';
+const SUBS = '₀₁₂₃₄₅₆₇₈₉';
+const sub = n => String(n).split('').map(d => SUBS[+d]).join('');
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* text in SVG */
+function T(x, y, s, o = {}) {
+  return `<text x="${x}" y="${y}" font-family="${FONT}" font-size="${o.fs || 17}" fill="${o.fill || 'var(--ink)'}"`
+    + ` text-anchor="${o.a || 'start'}" font-weight="${o.w || 400}"${o.it ? ' font-style="italic"' : ''}${o.extra ? ' ' + o.extra : ''}>${s}</text>`;
+}
+/* a unit: an opaque disc under the tinted one, so no connection shows through */
+function unit(x, y, r, col, label, o = {}) {
+  let s = `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--paper)"/>`
+    + `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" fill-opacity="${o.op == null ? 0.2 : o.op}" stroke="${col}" stroke-width="${o.sw || 2}"/>`;
+  if (label) s += T(x, y + 6, label, { a: 'middle', fs: o.fs || 17, it: o.it !== false });
+  return s;
+}
+const line = (x1, y1, x2, y2, col = 'var(--blue)', w = 1.4, op = 0.5, dash = '') =>
+  `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w}" stroke-opacity="${op}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+function arrow(x1, y1, x2, y2, col = 'var(--ink-2)', w = 2, dash = '') {
+  const a = Math.atan2(y2 - y1, x2 - x1), L = 10;
+  const p1 = [x2 - L * Math.cos(a - 0.4), y2 - L * Math.sin(a - 0.4)], p2 = [x2 - L * Math.cos(a + 0.4), y2 - L * Math.sin(a + 0.4)];
+  return line(x1, y1, x2, y2, col, w, 1, dash) + `<path d="M${x2},${y2} L${p1[0]},${p1[1]} L${p2[0]},${p2[1]} Z" fill="${col}"/>`;
+}
+function box(x, y, w, h, label, o = {}) {
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${o.fill || 'var(--surface)'}" fill-opacity="${o.fop == null ? 1 : o.fop}" stroke="${o.col || 'var(--ink-2)'}" stroke-width="${o.sw || 1.6}"${o.dash ? ` stroke-dasharray="${o.dash}"` : ''}/>`
+    + (label ? T(x + w / 2, y + h / 2 + 6, label, { a: 'middle', fs: o.fs || 18, it: o.it, w: o.w, fill: o.tcol }) : '');
+}
+/* a small garment drawing, the input image of the diagrams */
+function garment(x, y, s, col = 'var(--ink-2)') {
+  const P = [[.3, .05], [.42, .12], [.58, .12], [.7, .05], [.95, .28], [.84, .42], [.74, .34], [.74, .95], [.26, .95], [.26, .34], [.16, .42], [.05, .28]];
+  return `<path d="M${P.map(([u, v]) => `${x + u * s},${y + v * s}`).join(' L')} Z" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function svgHost(b) {
+  b.stage.classList.add('stage-1');
+  const h = el('div', 'cv-wrap');
+  h.style.cssText = 'display:flex;align-items:center;justify-content:center;min-height:0;height:100%';
+  b.stage.append(h);
+  return h;
+}
+function put(h, svg) {
+  h.innerHTML = svg;
+  h.querySelector('svg').style.cssText = 'width:100%;height:100%;max-height:100%;display:block';
+}
+const SVG = (W, H, inner) => `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img">${inner}</svg>`;
+function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function gauss(r) { const u = Math.max(r(), 1e-9), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+const pct = v => (100 * v).toFixed(0) + '%';
+function softmax(z) { const m = Math.max(...z), e = z.map(v => Math.exp(v - m)), s = e.reduce((a, b) => a + b, 0); return e.map(v => v / s); }
+function noControls(b) {
+  b.ctrl.style.display = 'none';
+  b.root.querySelector('.bench-body').style.gridTemplateColumns = 'minmax(0, 1fr)';
+}
+
+/* --------------------------------------------------------------------------
+   arch: standard network, concept bottleneck model, hybrid with a side channel
+   -------------------------------------------------------------------------- */
+function wArch(mount) {
+  const b = Bench(mount, { title: 'Concept bottleneck', note: 'The same backbone with three heads. In a concept bottleneck model the label sees the input only through the K concepts.' });
+  const h = svgHost(b);
+  let mode = 'cbm';
+  const K = 6, W = 920, H = 440;
+  function draw() {
+    let s = '';
+    const yc = 175, ys = Array.from({ length: K }, (_, j) => yc + (j - (K - 1) / 2) * 50);
+    const yo = [yc - 55, yc, yc + 55];
+    /* input and backbone */
+    s += `<rect x="18" y="${yc - 62}" width="124" height="124" rx="8" fill="var(--bench)" stroke="var(--rule)"/>` + garment(30, yc - 52, 100);
+    s += T(80, yc + 92, 'x', { a: 'middle', it: true, fs: 22 });
+    s += arrow(146, yc, 180, yc);
+    s += `<path d="M184,${yc - 95} L330,${yc - 45} L330,${yc + 45} L184,${yc + 95} Z" fill="var(--blue-2)" fill-opacity=".12" stroke="var(--blue-2)" stroke-width="2"/>`;
+    s += T(255, yc + 6, 'backbone', { a: 'middle', fs: 18, fill: 'var(--ink-2)' });
+    const xh = 450, xf = 610, xo = 800;
+    if (mode === 'std') {
+      for (const y of ys) s += line(332, yc, xh - 20, y);
+      for (const y of ys) for (const y2 of yo) s += line(xh, y, xo, y2);
+      for (const y of ys) s += unit(xh, y, 18, 'var(--b3)', '', {});
+      s += T(xh, ys[0] - 32, 'hidden layer', { a: 'middle', fs: 16, fill: 'var(--muted)' });
+    } else {
+      for (const y of ys) s += line(332, yc, xh - 20, y);
+      for (const y of ys) s += line(xh + 20, y, xf - 40, yc, 'var(--blue)', 1.4, .5);
+      s += box(xf - 40, yc - 30, 80, 60, 'f', { it: true, fs: 24, col: 'var(--navy)' });
+      for (const y2 of yo) s += line(xf + 40, yc, mode === 'hyb' ? 700 - 18 : xo - 20, mode === 'hyb' ? yc : y2, 'var(--blue)', 1.4, .5);
+      ys.forEach((y, j) => { s += unit(xh, y, 20, 'var(--blue-2)', 'c' + sub(j + 1), { op: 0.22 }); });
+      s += T(xh, ys[0] - 34, 'concepts ĉ = g(x)', { a: 'middle', fs: 17, fill: 'var(--navy)', w: 700 });
+      s += T(xh + 30, ys[K - 1] + 30, 'L', { fs: 17, fill: 'var(--navy)', it: true }) + T(xh + 39, ys[K - 1] + 35, 'C', { fs: 12, fill: 'var(--navy)', it: true });
+      const yb = yc + 158;
+      if (mode !== 'hyb') s += `<path d="M184,${yb - 12} Q184,${yb} 199,${yb} L${xh + 10},${yb} Q${xh + 25},${yb} ${xh + 25},${yb - 12}" fill="none" stroke="var(--muted)" stroke-width="1.4"/>`;
+      if (mode !== 'hyb') s += T((184 + xh + 25) / 2, yb + 22, 'g', { a: 'middle', it: true, fs: 20, fill: 'var(--muted)' });
+      if (mode === 'hyb') {
+        const ya = yc + 192;
+        s += `<path d="M330,${yc + 40} C360,${ya} 480,${ya} 560,${ya}" fill="none" stroke="var(--amber)" stroke-width="2.4"/>`;
+        s += box(560, ya - 22, 70, 44, 's', { it: true, fs: 22, col: 'var(--amber)' });
+        s += `<path d="M630,${ya} C700,${ya} 700,${yc + 40} 700,${yc + 20}" fill="none" stroke="var(--amber)" stroke-width="2.4"/>`;
+        s += T(714, ya + 6, 'side channel s(x)', { fs: 17, fill: 'var(--amber)', w: 700 });
+        s += `<circle cx="700" cy="${yc}" r="18" fill="var(--paper)" stroke="var(--ink-2)" stroke-width="2"/>` + T(700, yc + 7, '+', { a: 'middle', fs: 24 });
+        for (const y2 of yo) s += line(718, yc, xo - 20, y2, 'var(--blue)', 1.4, .5);
+      }
+    }
+    yo.forEach((y, j) => { s += unit(xo, y, 20, 'var(--b5)', '', {}); });
+    s += T(xo + 34, yc + 7, 'ŷ', { fs: 24, it: true });
+    s += T(xo, yo[0] - 34, 'label', { a: 'middle', fs: 17, fill: 'var(--muted)' });
+    const cap = { std: 'ŷ = h(x): trained on the label only',
+      cbm: 'ŷ = f(ĉ), ĉ = g(x): the label sees x only through the concepts',
+      hyb: 'ŷ = softmax( f(ĉ) + s(x) ): the concepts plus a direct path' }[mode];
+    s += T(W / 2, H - 6, cap, { a: 'middle', fs: 19, fill: 'var(--ink-2)' });
+    put(h, SVG(W, H, s));
+    b.setReadout({
+      std: [['trained on', 'y'], ['explained by', 'post-hoc methods'], ['intervention', 'no']],
+      cbm: [['trained on', 'c and y'], ['explained by', 'K named concepts'], ['intervention', 'yes']],
+      hyb: [['trained on', 'c and y'], ['explained by', 'concepts + s(x)'], ['intervention', 'partly']] }[mode]
+      .map(([k, v]) => [k, v, 'live']));
+    b.setCode({ std: 'logits = head(backbone(x))',
+      cbm: 'c_logits = concept_head(backbone(x)); logits = label_head(torch.sigmoid(c_logits))',
+      hyb: 'h = backbone(x); logits = label_head(torch.sigmoid(concept_head(h))) + side_head(h)' }[mode]);
+  }
+  b.toggle({ label: 'Model', value: mode, options: [{ label: 'Standard', value: 'std' }, { label: 'CBM', value: 'cbm' }, { label: 'Hybrid', value: 'hyb' }],
+    onChange: v => { mode = v; draw(); } });
+  draw();
+}
+
+/* --------------------------------------------------------------------------
+   train: independent, sequential and joint training
+   -------------------------------------------------------------------------- */
+function wTrain(mount) {
+  const b = Bench(mount, { title: 'Training a concept bottleneck model', note: 'What the label predictor f sees during training, and whether the label reaches g.' });
+  const h = svgHost(b);
+  let mode = 'ind';
+  const W = 920, H = 380;
+  function draw() {
+    let s = '';
+    const y = 150, X = { x: 60, g: 210, c: 400, f: 590, y: 780 };
+    s += `<rect x="${X.x - 42}" y="${y - 42}" width="84" height="84" rx="7" fill="var(--bench)" stroke="var(--rule)"/>` + garment(X.x - 34, y - 34, 68);
+    s += T(X.x, y + 68, 'x', { a: 'middle', it: true, fs: 21 });
+    const gcol = mode === 'seq' ? 'var(--muted)' : 'var(--blue-2)';
+    s += box(X.g - 50, y - 32, 100, 64, 'g', { it: true, fs: 24, col: 'var(--blue-2)', fill: 'var(--blue-2)', fop: .1 });
+    s += arrow(X.x + 46, y, X.g - 54, y);
+    s += unit(X.c, y, 30, 'var(--blue-2)', 'ĉ', { fs: 22 });
+    s += arrow(X.g + 54, y, X.c - 34, y);
+    s += box(X.f - 50, y - 32, 100, 64, 'f', { it: true, fs: 24, col: 'var(--navy)', fill: 'var(--navy)', fop: .08 });
+    s += unit(X.y, y, 30, 'var(--b5)', 'ŷ', { fs: 22 });
+    s += arrow(X.f + 54, y, X.y - 34, y);
+    /* the true concepts */
+    s += box(X.c - 40, 18, 80, 44, '', { col: 'var(--b3)', fill: 'var(--b3)', fop: .12 }) + T(X.c, 48, 'c (true)', { a: 'middle', fs: 17 });
+    s += line(X.c, 64, X.c, y - 34, 'var(--b3)', 2, .9, '5 4');
+    s += T(X.c + 10, 96, 'L', { it: true, fs: 17, fill: 'var(--b3)' }) + T(X.c + 19, 101, 'C', { it: true, fs: 12, fill: 'var(--b3)' });
+    s += box(X.y - 40, 18, 80, 44, '', { col: 'var(--b5)', fill: 'var(--b5)', fop: .12 }) + T(X.y, 48, 'y (true)', { a: 'middle', fs: 17 });
+    s += line(X.y, 64, X.y, y - 34, 'var(--b5)', 2, .9, '5 4');
+    s += T(X.y + 10, 96, 'L', { it: true, fs: 17, fill: 'var(--b5)' }) + T(X.y + 19, 101, 'Y', { it: true, fs: 12, fill: 'var(--b5)' });
+    if (mode === 'ind') {
+      /* f is trained on the true c; ĉ feeds f only at test time */
+      s += `<path d="M${X.c + 42},40 C${X.f - 20},40 ${X.f},60 ${X.f},${y - 36}" fill="none" stroke="var(--b3)" stroke-width="2.6"/>`;
+      s += `<path d="M${X.f - 7},${y - 46} L${X.f},${y - 34} L${X.f + 7},${y - 46} Z" fill="var(--b3)"/>`;
+      s += T(X.f + 60, 82, 'training: f(c)', { fs: 16, fill: 'var(--b3)', w: 700 });
+      s += arrow(X.c + 34, y, X.f - 54, y, 'var(--ink-2)', 2, '6 5') + T((X.c + X.f) / 2, y + 26, 'test only', { a: 'middle', fs: 15, fill: 'var(--muted)' });
+    } else {
+      s += arrow(X.c + 34, y, X.f - 54, y, 'var(--ink-2)', 2.4);
+    }
+    if (mode === 'joint') {
+      s += `<path d="M${X.y - 10},${y + 50} C${X.y - 60},${y + 110} ${X.g + 40},${y + 110} ${X.g},${y + 40}" fill="none" stroke="var(--b5)" stroke-width="2.2" stroke-dasharray="7 5"/>`;
+      s += `<path d="M${X.g - 6},${y + 52} L${X.g},${y + 38} L${X.g + 8},${y + 51} Z" fill="var(--b5)"/>`;
+      s += T((X.g + X.y) / 2, y + 112, 'the gradient of the label loss reaches g', { a: 'middle', fs: 16, fill: 'var(--b5)' });
+    }
+    if (mode === 'seq') s += T(X.g, y + 62, 'trained first, then fixed', { a: 'middle', fs: 15, fill: 'var(--muted)' });
+    const eq = {
+      ind: ['ĝ = argmin Σ L_C(g(x), c)', 'f̂ = argmin Σ L_Y(f(c), y), on the true concepts'],
+      seq: ['ĝ = argmin Σ L_C(g(x), c)', 'f̂ = argmin Σ L_Y(f(ĝ(x)), y), on the predicted concepts'],
+      joint: ['ĝ, f̂ = argmin Σ [ L_Y(f(g(x)), y) + λ Σⱼ L_Cⱼ(g<tspan font-size="13" dy="4">j</tspan><tspan dy="-4">(x), c</tspan><tspan font-size="13" dy="4">j</tspan><tspan dy="-4">)</tspan> ]', 'λ → 0: a standard model; λ → ∞: sequential'] }[mode];
+    const subs = t => t.replace(/L_C(ⱼ?)/g, (m, j) => `L<tspan font-size="13" dy="4">C${j ? 'j' : ''}</tspan><tspan dy="-4"></tspan>`)
+      .replace(/L_Y/g, 'L<tspan font-size="13" dy="4">Y</tspan><tspan dy="-4"></tspan>');
+    s += T(W / 2, H - 46, subs(eq[0]), { a: 'middle', fs: 20 }) + T(W / 2, H - 14, subs(eq[1]), { a: 'middle', fs: 18, fill: 'var(--ink-2)' });
+    put(h, SVG(W, H, s));
+    b.setReadout({
+      ind: [['f trained on', 'true c'], ['label reaches g', 'no'], ['f at test', 'ĉ (a shift)']],
+      seq: [['f trained on', 'ĉ = ĝ(x)'], ['label reaches g', 'no'], ['f at test', 'ĉ']],
+      joint: [['f trained on', 'ĉ = g(x), moving'], ['label reaches g', 'yes, weight 1/λ'], ['f at test', 'ĉ']] }[mode].map(([k, v]) => [k, v, 'live']));
+    b.setCode({ ind: 'loss_g = bce(c_logits, c);  loss_f = ce(label_head(c), y)',
+      seq: 'with torch.no_grad(): c_hat = torch.sigmoid(g(x))\nloss_f = ce(label_head(c_hat), y)',
+      joint: 'loss = ce(label_head(torch.sigmoid(c_logits)), y) + lam * bce(c_logits, c)' }[mode].split('\n')[0]);
+  }
+  b.toggle({ label: 'Training', value: mode, options: [{ label: 'Independent', value: 'ind' }, { label: 'Sequential', value: 'seq' }, { label: 'Joint', value: 'joint' }],
+    onChange: v => { mode = v; draw(); } });
+  draw();
+}
+
+/* --------------------------------------------------------------------------
+   intervene: a toy concept bottleneck model with a side channel
+   -------------------------------------------------------------------------- */
+const PRESETS = {
+  cat: { name: 'Cat photo', y: 0, c: [0.92, 0.05, 0.04, 0.88, 0.06, 0.07] },
+  dog: { name: 'Dog photo', y: 1, c: [0.90, 0.06, 0.05, 0.91, 0.04, 0.12] },
+  penguin: { name: 'Penguin photo', y: 3, c: [0.08, 0.81, 0.06, 0.86, 0.62, 0.38] },
+  shark: { name: 'Shark photo', y: 4, c: [0.05, 0.04, 0.55, 0.30, 0.05, 0.93] },
+};
+function wIntervene(mount) {
+  const b = Bench(mount, { title: 'Test-time intervention', note: 'A click on a concept sets it to 1, then to 0, then back to the prediction. The label predictor f was trained on the true concepts.' });
+  const h = svgHost(b);
+  const T0 = D.toy, K = 6;
+  let pre = 'penguin', hard = false, alpha = 0, setv = Array(K).fill(null), flips = null;
+  const sx = k => { const v = Array(K).fill(0); v[PRESETS[pre].y] = 2.5; return v; };
+  function inputs(over) {
+    const c = PRESETS[pre].c.map((v, j) => (over && over[j] != null) ? over[j] : setv[j] != null ? setv[j] : hard ? +(v > 0.5) : v);
+    return c;
+  }
+  function predict(c) {
+    const s = sx();
+    const z = T0.W.map((w, k) => w.reduce((a, wj, j) => a + wj * c[j], T0.b[k]) + alpha * s[k]);
+    return softmax(z);
+  }
+  function flipEach() {
+    const c = inputs(), p = predict(c), yh = p.indexOf(Math.max(...p));
+    let d = 0, n = 0;
+    for (let j = 0; j < K; j++) {
+      const o = Array(K).fill(null); o[j] = c[j] > 0.5 ? 0 : 1;
+      const q = predict(inputs(o));
+      d += Math.abs(q[yh] - p[yh]); n += (q.indexOf(Math.max(...q)) !== yh);
+    }
+    flips = { d: d / K, n };
+  }
+  function draw() {
+    const W = 920, H = 400;
+    const c = inputs(), p = predict(c), yh = p.indexOf(Math.max(...p));
+    let s = '';
+    s += T(40, 32, 'concepts ĉ', { fs: 18, w: 700, fill: 'var(--navy)' }) + T(370, 32, 'click to intervene', { fs: 15, a: 'end', fill: 'var(--muted)' });
+    T0.concepts.forEach((nm, j) => {
+      const y = 62 + j * 52, v = c[j], over = setv[j] != null;
+      const col = over ? 'var(--navy)' : 'var(--blue-2)';
+      s += `<g data-j="${j}" style="cursor:pointer"><rect x="30" y="${y - 6}" width="360" height="44" rx="6" fill="${over ? 'var(--tint-key)' : 'transparent'}"/>`;
+      s += T(40, y + 22, nm, { fs: 19 });
+      s += `<rect x="140" y="${y + 6}" width="170" height="20" rx="3" fill="var(--grid-faint)"/>`;
+      s += `<rect x="140" y="${y + 6}" width="${170 * v}" height="20" rx="3" fill="${col}" fill-opacity="${over ? .9 : .65}"/>`;
+      s += T(320, y + 22, over ? `set ${v}` : v.toFixed(2), { fs: 16, fill: over ? 'var(--navy)' : 'var(--ink-2)', w: over ? 700 : 400, extra: 'font-variant-numeric="tabular-nums"' });
+      s += '</g>';
+    });
+    s += arrow(410, 210, 500, 210, 'var(--ink-2)', 2.2) + T(455, 198, 'f', { a: 'middle', it: true, fs: 22 });
+    if (alpha > 0) s += T(455, 240, '+ α s(x)', { a: 'middle', fs: 16, fill: 'var(--amber)', w: 700 });
+    s += T(530, 32, 'p(y | ĉ)', { fs: 18, w: 700, fill: 'var(--navy)' });
+    T0.classes.forEach((nm, k) => {
+      const y = 62 + k * 52, top = k === yh, tru = k === PRESETS[pre].y;
+      s += T(530, y + 22, nm, { fs: 19, w: top ? 700 : 400 });
+      s += `<rect x="620" y="${y + 6}" width="200" height="20" rx="3" fill="var(--grid-faint)"/>`;
+      s += `<rect x="620" y="${y + 6}" width="${200 * p[k]}" height="20" rx="3" fill="${top ? 'var(--navy)' : 'var(--b5)'}" fill-opacity="${top ? .9 : .55}"/>`;
+      s += T(830, y + 22, p[k].toFixed(2), { fs: 16, fill: 'var(--ink-2)', extra: 'font-variant-numeric="tabular-nums"' });
+      if (tru) s += T(872, y + 22, 'true', { fs: 15, fill: 'var(--b3)', w: 700 });
+    });
+    put(h, SVG(W, H, s));
+    h.querySelectorAll('g[data-j]').forEach(g => g.addEventListener('click', () => {
+      const j = +g.dataset.j;
+      setv[j] = setv[j] == null ? 1 : setv[j] === 1 ? 0 : null; flips = null; draw();
+    }));
+    const ro = [['prediction', T0.classes[yh], 'live'], ['p', p[yh].toFixed(2), 'live'], ['concepts set', String(setv.filter(v => v != null).length)]];
+    if (flips) ro.push(['flip each concept: mean |Δp|', flips.d.toFixed(2), 'live'], ['flips that change ŷ', `${flips.n} of ${K}`, 'live']);
+    b.setReadout(ro);
+    b.setCode(hard ? 'c_in = (torch.sigmoid(c_logits) > 0.5).float(); c_in[:, j] = value' : 'c_in = torch.sigmoid(c_logits); c_in[:, j] = value',
+      'logits = label_head(c_in)' + (alpha > 0 ? ' + alpha * side' : ''));
+  }
+  b.toggle({ label: 'Input', value: pre, options: Object.keys(PRESETS).map(k => ({ label: PRESETS[k].name.split(' ')[0], value: k })),
+    onChange: v => { pre = v; setv = Array(K).fill(null); flips = null; draw(); } });
+  b.toggle({ label: 'Concepts passed to f', value: 'soft', options: [{ label: 'Soft', value: 'soft' }, { label: 'Hard', value: 'hard' }],
+    onChange: v => { hard = v === 'hard'; flips = null; draw(); } });
+  b.slider({ label: 'Side channel weight α', min: 0, max: 2, step: 0.1, value: alpha, fmt: v => v.toFixed(1),
+    onInput: v => { alpha = v; flips = null; draw(); } });
+  b.buttons([{ label: 'Flip each concept', primary: true, onClick: () => { flipEach(); draw(); } },
+    { label: 'Reset', onClick: () => { setv = Array(K).fill(null); flips = null; draw(); } }]);
+  draw();
+}
+
+/* --------------------------------------------------------------------------
+   leakage: two concepts present in every image, soft probabilities carry the class
+   -------------------------------------------------------------------------- */
+function wLeak(mount) {
+  const b = Bench(mount, { title: 'Leakage', note: 'Cats and dogs both have fur and a tail. Joint training with a small λ can still write the class into the soft probabilities.' });
+  const h = svgHost(b);
+  let eps = 0.04, view = 'soft';
+  const N = 40, r = rng(7), noise = Array.from({ length: 2 * N }, () => [gauss(r), gauss(r)]);
+  function pts() {
+    return noise.map(([a, c], i) => {
+      const cat = i < N, m = 0.86;
+      const fur = Math.min(0.995, m + (cat ? eps : -eps) + 0.025 * a), tail = Math.min(0.995, m + (cat ? -eps : eps) + 0.025 * c);
+      return { cat, fur, tail };
+    });
+  }
+  function draw() {
+    const W = 920, H = 420, x0 = 90, y0 = 370, S = 300 / 0.6; /* axes from 0.4 to 1.0 */
+    const X = v => x0 + (v - 0.4) * S, Y = v => y0 - (v - 0.4) * S;
+    const P = pts();
+    let s = '';
+    s += `<rect x="${X(0.4)}" y="${Y(1)}" width="${300}" height="${300}" fill="var(--bench)" stroke="var(--rule)"/>`;
+    for (const v of [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]) {
+      s += line(X(v), y0, X(v), y0 + 6, 'var(--ink-2)', 1, 1) + T(X(v), y0 + 24, v.toFixed(1), { a: 'middle', fs: 15, fill: 'var(--muted)' });
+      s += line(x0 - 6, Y(v), x0, Y(v), 'var(--ink-2)', 1, 1) + T(x0 - 10, Y(v) + 5, v.toFixed(1), { a: 'end', fs: 15, fill: 'var(--muted)' });
+    }
+    s += line(X(0.5), Y(0.4), X(0.5), Y(1), 'var(--red)', 1.4, .8, '5 4') + line(X(0.4), Y(0.5), X(1), Y(0.5), 'var(--red)', 1.4, .8, '5 4');
+    s += T(X(0.51), Y(0.42), 'threshold 0.5', { fs: 14, fill: 'var(--red)' });
+    s += T(x0 + 150, y0 + 48, 'ĉ<tspan font-size="12" dy="4">fur</tspan><tspan dy="-4"> = p(fur | x)</tspan>', { a: 'middle', fs: 17 });
+    s += T(30, Y(0.7), 'ĉ<tspan font-size="12" dy="4">tail</tspan>', { a: 'middle', fs: 17, extra: `transform="rotate(-90 30 ${Y(0.7)})"` });
+    if (view === 'soft') {
+      s += line(X(0.4), Y(0.4), X(1), Y(1), 'var(--ink-2)', 1.6, .7, '8 5');
+      s += T(X(0.98), Y(0.995) - 6, 'f: fur > tail → cat', { a: 'end', fs: 14, fill: 'var(--ink-2)' });
+      for (const q of P) s += `<circle cx="${X(q.fur)}" cy="${Y(q.tail)}" r="5" fill="${q.cat ? 'var(--petrol)' : 'var(--amber)'}" fill-opacity=".75"/>`;
+    } else {
+      s += `<circle cx="${X(1)}" cy="${Y(1)}" r="13" fill="var(--petrol)" fill-opacity=".6"/><circle cx="${X(1)}" cy="${Y(1)}" r="7" fill="var(--amber)" fill-opacity=".85"/>`;
+      s += T(X(0.97), Y(0.95), 'all 80 images at (1, 1)', { a: 'end', fs: 16, fill: 'var(--ink-2)' });
+    }
+    /* right: what the accuracies are */
+    const catOK = P.filter(q => q.cat && q.fur > q.tail).length + P.filter(q => !q.cat && q.fur <= q.tail).length;
+    const conc = P.filter(q => q.fur > 0.5 && q.tail > 0.5).length / P.length;
+    const lab = view === 'soft' ? catOK / P.length : 0.5;
+    const R = (y, k, v, col) => T(520, y, k, { fs: 19, fill: 'var(--ink-2)' }) + T(860, y, v, { a: 'end', fs: 22, w: 700, fill: col });
+    s += T(520, 70, { soft: 'f reads the soft probabilities', hard: 'f reads hard concepts (0 or 1)', int: 'after intervening: c set to the true (1, 1)' }[view], { fs: 18, w: 700, fill: 'var(--navy)' });
+    s += R(130, 'concept accuracy (both correct)', pct(conc), 'var(--navy)');
+    s += R(175, 'label accuracy, cat versus dog', pct(lab), lab > 0.75 ? 'var(--red)' : 'var(--navy)');
+    s += `<circle cx="530" cy="232" r="6" fill="var(--petrol)"/>` + T(545, 238, 'cat', { fs: 17 }) + `<circle cx="610" cy="232" r="6" fill="var(--amber)"/>` + T(625, 238, 'dog', { fs: 17 });
+    const msg = view === 'soft'
+      ? (eps > 0.015 ? ['Every concept is still correct,', 'and the label leaks through the values'] : ['No encoding: the concepts cannot', 'separate cats from dogs'])
+      : view === 'hard' ? ['Hard concepts remove the leak:', 'cat and dog look the same'] : ['Intervening erases what leaked:', 'the prediction drops to chance'];
+    s += T(520, 300, msg[0], { fs: 18, fill: 'var(--ink-2)' }) + T(520, 326, msg[1], { fs: 18, fill: 'var(--ink-2)' });
+    put(h, SVG(W, H, s));
+    b.setReadout([['ε (encoding)', eps.toFixed(3), 'live'], ['concept accuracy', pct(conc), 'live'], ['label accuracy', pct(lab), 'live']]);
+    b.setCode(view === 'soft' ? 'logits = label_head(torch.sigmoid(c_logits))' : view === 'hard' ? 'logits = label_head((torch.sigmoid(c_logits) > 0.5).float())' : 'c_in[:, fur] = 1; c_in[:, tail] = 1',
+      view === 'soft' ? 'joint training, small lambda' : '');
+  }
+  b.slider({ label: 'Label pressure ε (small λ)', min: 0, max: 0.08, step: 0.005, value: eps, fmt: v => v.toFixed(3),
+    onInput: v => { eps = v; draw(); } });
+  b.toggle({ label: 'What f reads', value: view, options: [{ label: 'Soft', value: 'soft' }, { label: 'Hard', value: 'hard' }, { label: 'Intervened', value: 'int' }],
+    onChange: v => { view = v; draw(); } });
+  draw();
+}
+
+/* --------------------------------------------------------------------------
+   havasi: concept accuracy versus label accuracy, Havasi et al. (2022), Table 1
+   -------------------------------------------------------------------------- */
+const HAV = {
+  cub: { name: 'CUB-2011', x: [0, 100], y: [70, 85], pts: [
+    ['Soft independent', 48.1, 72.8, 's', [8, 16]], ['Soft sequential', 46.1, 73.9, 's', [-8, -10, 'end']], ['Soft joint λ = 1', 47.7, 75.4, 's', [8, -8]],
+    ['Soft joint λ = 0.1', 47.9, 82.7, 's', [8, -8]], ['Soft joint λ = 0.01', 0.1, 82.1, 's', [10, 20]],
+    ['Hard', 68.0, 79.5, 'h', [8, 18]], ['Hard autoregressive', 81.4, 81.7, 'h', [-6, 24, 'end']]] },
+  mimic: { name: 'MIMIC-III EWS', x: [30, 45], y: [45, 49], pts: [
+    ['Soft independent', 38.7, 45.9, 's', [8, 16]], ['Soft sequential', 38.7, 47.6, 's', [10, 5]], ['Soft joint λ = 1', 38.7, 48.0, 's', [10, -8]],
+    ['Soft joint λ = 0.1', 35.6, 48.0, 's', [-8, -8, 'end']], ['Soft joint λ = 0.01', 32.1, 47.9, 's', [8, 20]],
+    ['Hard', 38.7, 46.6, 'h', [8, 6]], ['Hard autoregressive', 41.0, 48.5, 'h', [8, -8]]] },
+};
+function wHavasi(mount) {
+  const b = Bench(mount, { title: 'Soft versus hard concepts', note: 'Concept accuracy: all concepts of an image correct at once. Data: Havasi, Parbhoo and Doshi-Velez (2022), Table 1.' });
+  const h = svgHost(b);
+  let ds = 'cub';
+  function draw() {
+    const d = HAV[ds], W = 900, H = 400, x0 = 90, x1 = 860, y0 = 340, y1 = 30;
+    const X = v => x0 + (v - d.x[0]) / (d.x[1] - d.x[0]) * (x1 - x0), Y = v => y0 - (v - d.y[0]) / (d.y[1] - d.y[0]) * (y0 - y1);
+    let s = `<rect x="${x0}" y="${y1}" width="${x1 - x0}" height="${y0 - y1}" fill="var(--bench)" stroke="var(--rule)"/>`;
+    const nx = 5, ny = d.y[1] - d.y[0] > 6 ? 3 : 4;
+    for (let i = 0; i <= nx; i++) { const v = d.x[0] + i * (d.x[1] - d.x[0]) / nx; s += line(X(v), y1, X(v), y0, 'var(--grid)', 1, .5) + T(X(v), y0 + 22, v.toFixed(0) + '%', { a: 'middle', fs: 15, fill: 'var(--muted)' }); }
+    for (let i = 0; i <= ny; i++) { const v = d.y[0] + i * (d.y[1] - d.y[0]) / ny; s += line(x0, Y(v), x1, Y(v), 'var(--grid)', 1, .5) + T(x0 - 8, Y(v) + 5, v.toFixed(0) + '%', { a: 'end', fs: 15, fill: 'var(--muted)' }); }
+    s += T((x0 + x1) / 2, y0 + 50, 'concept accuracy', { a: 'middle', fs: 18 });
+    s += T(26, (y0 + y1) / 2, 'label accuracy', { a: 'middle', fs: 18, extra: `transform="rotate(-90 26 ${(y0 + y1) / 2})"` });
+    for (const [nm, cx, cy, k, [dx, dy, an]] of d.pts) {
+      const col = k === 's' ? 'var(--amber)' : 'var(--navy)';
+      s += `<circle cx="${X(cx)}" cy="${Y(cy)}" r="8" fill="${col}" fill-opacity="${k === 's' ? .75 : .9}"/>`;
+      s += T(X(cx) + dx, Y(cy) + dy, `${nm} (${cx.toFixed(1)}, ${cy.toFixed(1)})`, { fs: 15, a: an || 'start', fill: 'var(--ink-2)' });
+    }
+    put(h, SVG(W, H, s));
+    b.legend([{ kind: 'dot', color: css('--amber'), label: 'soft concepts' }, { kind: 'dot', color: css('--navy'), label: 'hard concepts' }]);
+    const P = d.pts;
+    b.setReadout([['dataset', d.name, 'live'], ['best label accuracy', Math.max(...P.map(p => p[2])) + '%', 'live'], ['best concept accuracy', Math.max(...P.map(p => p[1])) + '% (hard autoregressive)', 'live']]);
+    b.setCode('concept_acc = ((c_hat > 0.5) == c).all(dim=1).float().mean()', 'every concept right at once');
+  }
+  b.toggle({ label: 'Dataset', value: ds, options: [{ label: 'CUB-2011', value: 'cub' }, { label: 'MIMIC-III', value: 'mimic' }], onChange: v => { ds = v; draw(); } });
+  draw();
+  window.DECK_REDRAW.push(() => { if (mount.isConnected) draw(); });
+}
+
+/* --------------------------------------------------------------------------
+   bars: published numbers as horizontal bars (data-set="koh" or "travel")
+   -------------------------------------------------------------------------- */
+const BARS = {
+  koh: { W: 900, H: 330, panels: [
+    { title: 'CUB, label error', max: 30, rows: [['Independent', 24.0, 1.2], ['Sequential', 24.3, 0.6], ['Joint', 19.9, 0.6], ['Standard (no concepts)', 17.5, 0.8]] },
+    { title: 'CUB, concept error', max: 10, rows: [['Independent', 3.4, 0.2], ['Sequential', 3.4, 0.2], ['Joint', 3.1, 0.0], ['Standard + linear probe', 9.3, 0.4]] }] },
+  travel: { W: 520, H: 300, panels: [
+    { title: 'TravelingBirds, label error', max: 70, rows: [['Standard', 62.7, 1.3], ['Joint', 48.2, 1.8], ['Sequential', 49.6, 0.9], ['Independent', 48.2, 0.8]] }] },
+};
+function wBars(mount) {
+  const d = BARS[mount.dataset.set];
+  function draw() {
+    const pw = d.W / d.panels.length;
+    let s = '';
+    d.panels.forEach((P, i) => {
+      const ox = i * pw, lx = ox + 200, bw = pw - 280;
+      s += T(ox + 10, 28, P.title, { fs: 19, w: 700, fill: 'var(--navy)' });
+      P.rows.forEach(([nm, v, e], k) => {
+        const y = 58 + k * 62, last = /Standard/.test(nm);
+        s += T(lx - 12, y + 24, nm, { a: 'end', fs: 17, fill: 'var(--ink-2)' });
+        s += `<rect x="${lx}" y="${y + 6}" width="${bw * v / P.max}" height="28" rx="3" fill="${last ? 'var(--muted)' : 'var(--blue-2)'}" fill-opacity=".8"/>`;
+        if (e) s += line(lx + bw * (v - e) / P.max, y + 20, lx + bw * (v + e) / P.max, y + 20, 'var(--ink)', 1.6, .8);
+        s += T(lx + bw * v / P.max + 10 + (e ? bw * e / P.max : 0), y + 26, v.toFixed(1) + '%', { fs: 17, fill: 'var(--ink)', extra: 'font-variant-numeric="tabular-nums"' });
+      });
+    });
+    mount.innerHTML = SVG(d.W, d.H, s);
+    mount.querySelector('svg').style.cssText = 'width:100%;height:100%;display:block';
+  }
+  draw();
+}
+
+/* --------------------------------------------------------------------------
+   fmtable: the eight concepts of the light version, with test images
+   -------------------------------------------------------------------------- */
+function thumbURL(b64, rgb) {
+  const raw = atob(b64), cv = document.createElement('canvas');
+  cv.width = cv.height = 28;
+  const g = cv.getContext('2d'), im = g.createImageData(28, 28);
+  for (let i = 0; i < 784; i++) { im.data[4 * i] = rgb[0]; im.data[4 * i + 1] = rgb[1]; im.data[4 * i + 2] = rgb[2]; im.data[4 * i + 3] = raw.charCodeAt(i); }
+  g.putImageData(im, 0, 0);
+  return cv.toDataURL();
+}
+function hexRGB(c) { const m = c.replace('#', ''); return [0, 2, 4].map(i => parseInt(m.slice(i, i + 2), 16)); }
+function wFM(mount) {
+  const b = Bench(mount, { title: 'Fashion-MNIST concepts', note: 'Class-level concepts: every image of a class has the same concept vector. A click on a concept or a class selects it.' });
+  noControls(b);
+  const h = svgHost(b);
+  const F = D.fm;
+  let selC = 3, selR = null;
+  function draw() {
+    const W = 920, H = 470, x0 = 300, cw = 76, y0 = 118, rh = 34.5;
+    const ink = hexRGB(css('--ink') || '#1B2230');
+    let s = '';
+    F.concepts.forEach((nm, j) => {
+      const x = x0 + j * cw + cw / 2, on = j === selC;
+      if (on) s += `<rect x="${x - cw / 2 + 3}" y="${y0 - 6}" width="${cw - 6}" height="${10 * rh + 8}" rx="6" fill="var(--tint-key)"/>`;
+      s += `<g data-c="${j}" style="cursor:pointer"><rect x="${x - 12}" y="4" width="70" height="${y0 - 12}" fill="transparent"/>`
+        + T(x, y0 - 14, nm.replace(/_/g, ' '), { fs: 15, w: on ? 700 : 400, fill: on ? 'var(--navy)' : 'var(--ink-2)', extra: `transform="rotate(-38 ${x} ${y0 - 14})"` }) + '</g>';
+    });
+    F.classes.forEach((nm, k) => {
+      const y = y0 + k * rh, on = k === selR;
+      s += `<g data-r="${k}" style="cursor:pointer"><rect x="4" y="${y - 2}" width="${x0 + 8 * cw - 4}" height="${rh - 2}" rx="5" fill="${on ? 'var(--gray-t)' : 'transparent'}"/>`;
+      s += T(14, y + 22, `${k}`, { fs: 16, fill: 'var(--muted)', extra: 'font-variant-numeric="tabular-nums"' }) + T(34, y + 22, nm, { fs: 18, w: on ? 700 : 400 });
+      F.thumbs[k].forEach((t, i) => { s += `<image href="${thumbURL(t, ink)}" x="${168 + i * 40}" y="${y - 1}" width="31" height="31" style="image-rendering:pixelated"/>`; });
+      F.table[k].forEach((v, j) => {
+        const x = x0 + j * cw + cw / 2;
+        s += v ? `<circle cx="${x}" cy="${y + 15}" r="9" fill="var(--navy)"/>` : `<circle cx="${x}" cy="${y + 15}" r="4" fill="none" stroke="var(--grid)" stroke-width="1.5"/>`;
+      });
+      s += '</g>';
+    });
+    put(h, SVG(W, H, s));
+    h.querySelectorAll('g[data-c]').forEach(g => g.addEventListener('click', () => { selC = +g.dataset.c; draw(); }));
+    h.querySelectorAll('g[data-r]').forEach(g => g.addEventListener('click', () => { selR = selR === +g.dataset.r ? null : +g.dataset.r; draw(); }));
+    const pos = F.table.filter(r => r[selC]).length;
+    const ro = [['concept', F.concepts[selC], 'live'], ['positive', `${pos} of 10 classes, ${pos * 10}% of images`, 'live'], ['pos_weight = neg/pos', (10 - pos) + '/' + pos + ' = ' + ((10 - pos) / pos).toFixed(2), 'live']];
+    if (selR != null) ro.push([F.classes[selR], F.table[selR].join(' '), 'live']);
+    b.setReadout(ro);
+    b.setCode('nn.BCEWithLogitsLoss(pos_weight=neg / pos)', 'one weight per concept, from the training set');
+  }
+  draw();
+  window.DECK_REDRAW.push(() => { if (mount.isConnected) draw(); });
+}
+
+/* --------------------------------------------------------------------------
+   scdrop: side-channel dropout on a mini-batch
+   -------------------------------------------------------------------------- */
+function wSCDrop(mount) {
+  const b = Bench(mount, { title: 'Side-channel dropout', note: 'For each sample the whole side channel is dropped with probability p. Those samples must be classified by f(ĉ) alone.' });
+  const h = svgHost(b);
+  const PS = [0, 0.1, 0.3, 0.5, 0.7, 0.9];
+  let pi = 3, phase = 'train', batch = 1, u = null;
+  const B = 16;
+  function sample() { u = Array.from({ length: B }, () => Math.random()); }
+  function draw() {
+    const p = PS[pi], W = 920, H = 400;
+    const keep = u.map(v => phase === 'test' ? true : v >= p);
+    let s = T(W / 2, 26, phase === 'train' ? 'logits = f(ĉ) + m · s(x),   m ~ Bernoulli(1 − p), one draw per sample' : 'test: logits = f(ĉ) + s(x), or f(ĉ) alone to check the concept path', { a: 'middle', fs: 19, fill: 'var(--ink-2)' });
+    for (let i = 0; i < B; i++) {
+      const col = i < 8 ? 0 : 1, row = i % 8, x = 40 + col * 450, y = 50 + row * 43;
+      s += T(x, y + 26, '#' + (i + 1), { fs: 15, fill: 'var(--muted)', extra: 'font-variant-numeric="tabular-nums"' });
+      s += box(x + 40, y + 6, 120, 30, 'f(ĉ)', { col: 'var(--navy)', fill: 'var(--navy)', fop: .12, fs: 17, it: true });
+      s += T(x + 178, y + 28, '+', { a: 'middle', fs: 20 });
+      s += keep[i] ? box(x + 196, y + 6, 120, 30, 's(x)', { col: 'var(--amber)', fill: 'var(--amber)', fop: .18, fs: 17, it: true })
+        : box(x + 196, y + 6, 120, 30, 'dropped', { col: 'var(--grid)', dash: '5 4', fs: 15, tcol: 'var(--muted)' });
+      s += arrow(x + 326, y + 21, x + 364, y + 21, 'var(--ink-2)', 1.6) + T(x + 372, y + 27, 'ŷ', { fs: 19, it: true });
+    }
+    put(h, SVG(W, H, s));
+    const k = keep.filter(v => !v).length;
+    b.setReadout(phase === 'train'
+      ? [['mini-batch', String(batch)], ['p', p.toFixed(1), 'live'], ['s(x) dropped', `${k} of ${B}`, 'live'], ['expected', `${(p * B).toFixed(1)} of ${B}`]]
+      : [['test', 'no dropout'], ['report both', 'with and without s(x)', 'live']]);
+    b.setCode('m = (torch.rand(x.size(0), 1, device=x.device) >= p).float()', 'training only; logits = f(c_hat) + m * s(h)');
+  }
+  b.slider({ label: 'Dropout probability <i>p</i>', min: 0, max: 5, step: 1, value: pi, fmt: v => PS[v].toFixed(1),
+    marks: PS.map((v, i) => ({ at: i, label: v.toFixed(1) })), onInput: v => { pi = v; draw(); } });
+  b.toggle({ label: 'Phase', value: phase, options: [{ label: 'Training', value: 'train' }, { label: 'Test', value: 'test' }], onChange: v => { phase = v; draw(); } });
+  b.buttons([{ label: 'Next mini-batch', primary: true, onClick: () => { batch++; phase = 'train'; sample(); draw(); } }]);
+  sample(); draw();
+}
+
+Object.assign(window.DECKW, { arch: wArch, train: wTrain, intervene: wIntervene, leak: wLeak, havasi: wHavasi, bars: wBars, fm: wFM, scdrop: wSCDrop });
+})();
+
+</script>
+<script>
+/* ==========================================================================
+   Deck engine: a 1280 x 720 stage scaled to the window, keyboard navigation,
+   fragments, contents menu, presenter notes, light and dark themes, print.
+   The figures of the lecture notes (WIDGETS) are built the first time their
+   slide is shown.
+   ========================================================================== */
+'use strict';
+/* Figures of hidden slides can be redrawn at the minimum canvas size (10 px), where some widgets of
+   the notes compute a negative radius; clamp it instead of throwing. */
+(function () {
+  const arc = CanvasRenderingContext2D.prototype.arc;
+  CanvasRenderingContext2D.prototype.arc = function (x, y, r, a0, a1, ccw) { return arc.call(this, x, y, Math.max(0, r), a0, a1, ccw); };
+})();
+(function () {
+  const stage = document.querySelector('.deckstage');
+  const slides = [...document.querySelectorAll('.slide')];
+  const N = slides.length;
+  let cur = 0;
+
+  /* images: one embedded copy each, in DECK_IMG (built from img/manifest.json) */
+  const IM = window.DECK_IMG || {};
+  document.querySelectorAll('img[data-img]').forEach(im => {
+    const d = IM[im.dataset.img];
+    if (d) im.src = d.src; else im.closest('.ph') ? im.closest('.ph').remove() : im.remove();
+  });
+  const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  window.DECK_CITE = d => d ? (d.source ? `<a href="${d.source}" target="_blank" rel="noopener">${esc(d.cite)}</a>` : esc(d.cite)) : '';
+  document.querySelectorAll('[data-cite]').forEach(c => { c.innerHTML = DECK_CITE(IM[c.dataset.cite]); });
+
+  /* a button on a slide that opens the matching part of the lecture notes. The base is the
+     folder of the notes site relative to this file (the Drive layout), or ?notes=<url> */
+  const qs = new URLSearchParams(location.search);
+  const NOTES_BASE = qs.get('notes') || window.DECK_NOTES_BASE || '../../../live_notes_site/';
+  document.querySelectorAll('.slide[data-notes]').forEach(sl => {
+    const a = document.createElement('a');
+    a.className = 'notes-link'; a.target = '_blank'; a.rel = 'noopener';
+    a.href = NOTES_BASE.replace(/\/?$/, '/') + sl.dataset.notes;
+    a.innerHTML = '<span class="nl-k">Notes</span>' + (sl.dataset.notesLabel || '');
+    a.title = 'Open this part of the lecture notes';
+    sl.append(a);
+  });
+  let showNotesLinks = true;
+  try { showNotesLinks = localStorage.getItem('nn-deck-notelinks') !== 'off'; } catch (e) {}
+  document.body.classList.toggle('no-notelinks', !showNotesLinks);
+
+  /* footer and section names */
+  let section = '';
+  slides.forEach((s, i) => {
+    if (s.dataset.section) section = s.dataset.section;
+    s.dataset.sec = section;
+    if (s.classList.contains('title')) return;
+    const f = document.createElement('div');
+    f.className = 'foot';
+    const META = window.DECK_META || {};
+    f.innerHTML = `<span class="mark">${window.DECK_LOGO || 'UC3M'}</span><span>${META.footer || ''}${section ? ' &middot; ' + section : ''}</span><span class="num">${i + 1}</span>`;
+    s.append(f);
+  });
+
+  /* the UC3M logo, top right of the title slide (the footer of the other slides carries a small one) */
+  if (window.DECK_LOGO) document.querySelectorAll('.slide.title').forEach(s => {
+    const l = document.createElement('div'); l.className = 'title-logo'; l.innerHTML = window.DECK_LOGO; s.append(l);
+  });
+
+  /* scale the stage to the window */
+  function fit() {
+    const W = window.innerWidth, H = window.innerHeight;
+    const s = Math.min(W / 1280, H / 720);
+    window.DECK_SCALE = s;
+    stage.style.transform = `translate(${-640 * s}px, ${-360 * s}px) scale(${s})`;
+  }
+  let rt = null;
+  window.addEventListener('resize', () => {
+    fit();
+    clearTimeout(rt);
+    rt = setTimeout(() => { if (typeof REDRAW !== 'undefined') REDRAW.forEach(f => f()); (window.DECK_REDRAW || []).forEach(f => f()); }, 150);
+  });
+  fit();
+
+  /* figures */
+  function build(s) {
+    s.querySelectorAll('.wmount').forEach(m => {
+      if (m.dataset.built) return;
+      m.dataset.built = '1';
+      const f = (typeof WIDGETS !== 'undefined' ? WIDGETS : {})[m.dataset.w] || (window.DECKW || {})[m.dataset.w];
+      if (!f) return;
+      try { f(m); } catch (e) { console.error('widget', m.dataset.w, e); }
+      const note = m.querySelector('.bench-note');
+      const host = s.querySelector('.wnote');
+      if (note && host && !host.textContent.trim()) host.textContent = note.textContent;
+    });
+  }
+
+  /* fragments */
+  const steps = s => [...s.querySelectorAll('.step')];
+  function shownCount(s) { return steps(s).filter(x => x.classList.contains('shown')).length; }
+
+  function go(i, { atEnd = false } = {}) {
+    i = Math.max(0, Math.min(N - 1, i));
+    slides[cur].classList.remove('on');
+    cur = i;
+    const s = slides[cur];
+    s.classList.add('on');
+    steps(s).forEach(x => x.classList.toggle('shown', atEnd));
+    build(s);
+    history.replaceState(null, '', '#' + (cur + 1));
+    document.querySelector('.progress').style.width = ((cur + 1) / N * 100) + '%';
+    updateNotes(); updateMenu();
+  }
+  function next() {
+    const st = steps(slides[cur]), k = shownCount(slides[cur]);
+    if (k < st.length) { st[k].classList.add('shown'); return; }
+    go(cur + 1);
+  }
+  function prev() {
+    const st = steps(slides[cur]), k = shownCount(slides[cur]);
+    if (k > 0) { st[k - 1].classList.remove('shown'); return; }
+    go(cur - 1, { atEnd: true });
+  }
+
+  /* contents menu */
+  const menu = document.querySelector('.menu');
+  (function makeMenu() {
+    let last = null, html = '';
+    slides.forEach((s, i) => {
+      if (s.dataset.sec !== last) { last = s.dataset.sec; if (last) html += `<div class="sec">${last}</div>`; }
+      const t = s.dataset.title || (s.querySelector('h2, h1') || {}).textContent || '';
+      html += `<a data-i="${i}"><span class="i">${i + 1}</span><span>${t}</span></a>`;
+    });
+    menu.innerHTML = html;
+    menu.addEventListener('click', e => {
+      const a = e.target.closest('a'); if (!a) return;
+      go(+a.dataset.i); menu.classList.remove('open');
+    });
+  })();
+  function updateMenu() {
+    menu.querySelectorAll('a').forEach(a => a.classList.toggle('cur', +a.dataset.i === cur));
+  }
+
+  /* presenter notes */
+  const notes = document.querySelector('.notes-panel');
+  function updateNotes() {
+    const a = slides[cur].querySelector('aside.notes');
+    notes.innerHTML = '<div class="h">Notes for the instructor &middot; slide ' + (cur + 1) + '</div>' +
+      (a ? a.innerHTML : '<p class="tiny">No notes for this slide.</p>');
+    if (window.MathJax && MathJax.typesetPromise && a) MathJax.typesetPromise([notes]).catch(() => {});
+  }
+
+  /* theme */
+  function toggleTheme() {
+    const r = document.documentElement, curT = r.getAttribute('data-theme');
+    const dark = curT ? curT === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    r.setAttribute('data-theme', dark ? 'light' : 'dark');
+    try { localStorage.setItem('nn-deck-theme', dark ? 'light' : 'dark'); } catch (e) {}
+    if (typeof REDRAW !== 'undefined') REDRAW.forEach(f => f());
+    (window.DECK_REDRAW || []).forEach(f => f());
+  }
+  try { const t = localStorage.getItem('nn-deck-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+
+  function fullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    else document.exitFullscreen && document.exitFullscreen();
+  }
+
+  /* keys: ignore them while a control has the focus */
+  document.addEventListener('keydown', e => {
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) {
+      if (t.type === 'range' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
+      if (t.type !== 'range' && t.type !== 'checkbox') return;
+    }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'ArrowDown') { e.preventDefault(); next(); }
+    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'ArrowUp') { e.preventDefault(); prev(); }
+    else if (k === 'Home') go(0);
+    else if (k === 'End') go(N - 1);
+    else if (k === 'n' || k === 'N') notes.classList.toggle('open');
+    else if (k === 'm' || k === 'M') menu.classList.toggle('open');
+    else if (k === 't' || k === 'T') toggleTheme();
+    else if (k === 'f' || k === 'F') fullscreen();
+    else if (k === '?') document.querySelector('.help').classList.toggle('open');
+    else if (k === 'l' || k === 'L') {
+      const off = document.body.classList.toggle('no-notelinks');
+      try { localStorage.setItem('nn-deck-notelinks', off ? 'off' : 'on'); } catch (e) {}
+    }
+    else if (k === 'Escape') { menu.classList.remove('open'); document.querySelector('.help').classList.remove('open'); }
+  });
+  document.querySelector('.help').addEventListener('click', e => e.currentTarget.classList.remove('open'));
+
+  /* toolbar */
+  const ui = document.querySelector('.bar-ui');
+  ui.querySelector('[data-a=prev]').onclick = prev;
+  ui.querySelector('[data-a=next]').onclick = next;
+  ui.querySelector('[data-a=menu]').onclick = () => menu.classList.toggle('open');
+  ui.querySelector('[data-a=notes]').onclick = () => notes.classList.toggle('open');
+  ui.querySelector('[data-a=theme]').onclick = toggleTheme;
+  ui.querySelector('[data-a=full]').onclick = fullscreen;
+  ui.querySelector('[data-a=help]').onclick = () => document.querySelector('.help').classList.toggle('open');
+  let ht = null;
+  document.addEventListener('mousemove', e => {
+    if (e.clientY > window.innerHeight - 80 && e.clientX > window.innerWidth - 520) {
+      document.body.classList.add('ui'); clearTimeout(ht);
+      ht = setTimeout(() => document.body.classList.remove('ui'), 2500);
+    }
+  });
+
+  /* touch: swipe */
+  let tx = null;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (tx == null) return;
+    const dx = e.changedTouches[0].clientX - tx; tx = null;
+    if (e.target.closest('canvas, input, button')) return;
+    if (dx < -60) next(); else if (dx > 60) prev();
+  });
+
+  /* print: every slide shown and every figure built */
+  window.addEventListener('beforeprint', () => {
+    slides.forEach(s => { s.classList.add('on'); build(s); });
+    if (typeof REDRAW !== 'undefined') REDRAW.forEach(f => f());
+    (window.DECK_REDRAW || []).forEach(f => f());
+  });
+  window.addEventListener('afterprint', () => { slides.forEach((s, i) => s.classList.toggle('on', i === cur)); });
+
+  const h = parseInt((location.hash || '').slice(1), 10);
+  slides.forEach(s => s.classList.remove('on'));
+  go(Number.isFinite(h) ? h - 1 : 0);
+  window.DECK = { go, next, prev, get cur() { return cur; }, N };
+})();
+
+</script>
+</body>
+</html>

@@ -906,6 +906,8 @@ document.addEventListener('DOMContentLoaded', () => {
 <li><a href="#sec-repr"><span class="n">9</span><span>Inspecting the hidden activations</span></a></li>
 <li><a href="#sec-sanity"><span class="n">10</span><span>Sanity checks by weight randomization</span></a></li>
 <li><a href="#sec-pytorch"><span class="n">11</span><span>Implementation in PyTorch</span></a></li>
+<li><a href="#sec-invase"><span class="n">12</span><span>Instance-wise feature selection</span></a></li>
+<li><a href="#sec-cbm"><span class="n">13</span><span>Concept bottleneck models</span></a></li>
   </ol>
   <button class="themebtn" type="button">Invert</button>
 </aside>
@@ -927,7 +929,9 @@ methods are saliency maps, integrated gradients, occlusion, local linear fits, S
 activation maximization. Most of them are computed from the gradient of the output with respect to
 the input, which is obtained with the backpropagation algorithm of Chapter 3. They are illustrated
 on two examples, the two-dimensional ellipse problem used since Chapter 2 and a breast-cancer
-dataset with ten named features.</p>
+dataset with ten named features. The chapter ends with two models that are interpretable by
+construction, instance-wise feature selection and concept bottleneck models, which predict from a
+subset of the features chosen for each input or from concepts named by experts.</p>
   </div>
 
   <details class="toc-mobile">
@@ -942,7 +946,9 @@ dataset with ten named features.</p>
 <li><a href="#sec-actmax"><span class="n">8</span><span>Activation maximization</span></a></li>
 <li><a href="#sec-repr"><span class="n">9</span><span>Inspecting the hidden activations</span></a></li>
 <li><a href="#sec-sanity"><span class="n">10</span><span>Sanity checks by weight randomization</span></a></li>
-<li><a href="#sec-pytorch"><span class="n">11</span><span>Implementation in PyTorch</span></a></li></ol>
+<li><a href="#sec-pytorch"><span class="n">11</span><span>Implementation in PyTorch</span></a></li>
+<li><a href="#sec-invase"><span class="n">12</span><span>Instance-wise feature selection</span></a></li>
+<li><a href="#sec-cbm"><span class="n">13</span><span>Concept bottleneck models</span></a></li></ol>
   </details>
 
   <article class="prose">
@@ -964,7 +970,8 @@ compares the derivative of the output in the two models.</p>
   number $a_j$ that measures its contribution to $f(\xv)$. The result is a vector of $d$ numbers
   attached to one input.</li><li><em>Feature visualization.</em> Given a unit inside the network, find the inputs that make it
   respond strongly. The result is an input, and no particular input is given in advance.</li></ul>
-Most of this chapter deals with attribution. For both questions the main tool is the gradient of a
+Most of this chapter deals with attribution. The last two sections present models that are
+interpretable by construction and give their explanation as part of the prediction. For both questions the main tool is the gradient of a
 network output with respect to the input, which is obtained by continuing the backward pass of
 Chapter 3 one layer further. The attribution methods use this gradient at the input, average it
 along a path, or replace it by the effect of perturbing the input.</p>
@@ -1480,10 +1487,267 @@ layout of the image. Grad-CAM usually produces clearer maps than pixel-level sal
 explains the prediction in terms of features computed by the network. The methods of Sections <a class="xref" href="#sec-saliency">2</a> to <a class="xref" href="#sec-shapley">6</a> also
 apply without change to convolutional networks, since they only require the network to be
 differentiable.</p>
-<p>An interpretable model builds the explanation into the model, for example with an architecture that
-selects a small set of features for each input and predicts from those features only. The explanation
-is then part of the computation, whereas all the methods of this chapter explain a fixed function
-after training. The cost is a more constrained model and a more difficult optimization problem.</p>
+<p>An interpretable model builds the explanation into the model. The explanation is then part of the
+computation, whereas the methods of the previous sections explain a fixed function after training.
+The cost is a more constrained model and a more difficult optimization problem.
+The next two sections present two models of this kind.</p>
+<h2 id="sec-invase" class="sec-h"><span class="secnum">12</span>Instance-wise feature selection</h2>
+<p>This section presents instance-wise feature selection, a model that chooses a subset of the
+features for each input and predicts from that subset only. Compared with occlusion, LIME and the
+Shapley value, which explain a network after it is trained, the selection is computed by a trained
+network and is part of the prediction. The features that are not selected do not enter the
+prediction at all, so the selected subset is a faithful description of what the prediction used.
+We follow the method of Yoon, Jordon and van der Schaar (2019), called INVASE (instance-wise variable
+selection using neural networks). For the breast-cancer data of this chapter, such a model would
+return for each patient the measurements on which the diagnosis of that patient is based.</p>
+<p>The model consists of three networks, shown in Figure <a class="xref" href="#fig-invase">12</a>.
+<ul class="boxlist"><li>The <em>selector</em> $\pi_\theta(\xv) \in [0,1]^d$ gives for each feature $j$ the probability
+  $\pi_{\theta,j}(\xv)$ of keeping it. A selection vector $\mathbf{s} \in \{0,1\}^d$ is drawn with
+  independent components, $s_j \sim \mathrm{Bernoulli}(\pi_{\theta,j}(\xv))$.</li><li>The <em>predictor</em> $f_\phi$ receives the masked input $\xv \odot \mathbf{s}$, in which the
+  features that are not selected are set to zero, and predicts the label. Some implementations
+  also give it the vector $\mathbf{s}$, so that a measured value of zero is not confused with a
+  feature that was not selected.</li><li>The <em>baseline</em> $f_\gamma$ predicts the label from all the features.</li></ul></p>
+<figure class="panel" id="fig-invase"><div class="panel-mount" data-widget="invase"></div><figcaption><span class="figlab">Figure 12.</span> The three networks of instance-wise feature selection. The selector gives the probability of keeping each feature, and a selection vector $\mathbf{s}$ is sampled from these probabilities. The predictor sees only the selected features. The baseline sees all of them, and the difference between the two losses tells the selector how much the discarded features were needed. The probabilities of the two inputs are illustrative values.</figcaption></figure>
+<p>The predictor and the baseline are trained with the cross-entropy loss of Chapter 2. We write
+$\ell_\phi(\xv, \mathbf{s})$ for the loss of the predictor on the label $y$ of $\xv$ and
+$\ell_\gamma(\xv)$ for that of the baseline. The selector is trained to keep few features while the
+predictor remains as accurate as the baseline, so it minimizes
+\begin{equation}
+  \Loss_\theta \;=\; \E_{\mathbf{s} \sim \pi_\theta(\xv)}\Bigl[\,
+  \ell_\phi(\xv, \mathbf{s}) - \ell_\gamma(\xv) + \lambda \,\lVert \mathbf{s} \rVert_0 \Bigr],
+  \label{eq:invase}
+\end{equation}
+averaged over the training inputs. Here $\lVert \mathbf{s} \rVert_0$ is the number of selected
+features and $\lambda > 0$ sets the price of each feature. A large $\lambda$ gives small subsets
+and a less accurate predictor. The difference $\ell_\phi - \ell_\gamma$ is close to zero when the
+selected features carry the information that the full input carries about the label.</p>
+<p>The selection vector is sampled, so the loss is not a differentiable function of $\theta$ through
+$\mathbf{s}$, and backpropagation cannot be applied directly. The gradient is computed instead with
+the identity
+\begin{equation}
+  \nabla_{\!\theta}\, \E_{\mathbf{s} \sim \pi_\theta}\bigl[L(\mathbf{s})\bigr]
+  \;=\; \E_{\mathbf{s} \sim \pi_\theta}\bigl[L(\mathbf{s})\, \nabla_{\!\theta} \log \pi_\theta(\mathbf{s})\bigr],
+  \label{eq:reinforce}
+\end{equation}
+which holds for any function $L$ of $\mathbf{s}$ that does not depend on $\theta$. Here
+$\pi_\theta(\mathbf{s})$ is the probability of drawing the selection vector $\mathbf{s}$, and its
+logarithm is a sum over the features,
+\begin{equation*}
+  \log \pi_\theta(\mathbf{s}) = \sum_{j=1}^{d} \bigl[s_j \log \pi_{\theta,j}(\xv) + (1 - s_j)\log\bigl(1 - \pi_{\theta,j}(\xv)\bigr)\bigr],
+\end{equation*}
+whose gradient is computed by backpropagation through the selector. The expectation on
+the right is estimated with the selection vectors sampled in a mini-batch, so the gradient is a Monte
+Carlo estimate. This estimator is known as REINFORCE, or the score-function estimator. Its variance
+is large when $L$ is large on average. Subtracting $\ell_\gamma(\xv)$, which does not depend on
+$\mathbf{s}$, leaves the expected gradient unchanged and reduces this variance, which is the role of
+the baseline network.</p>
+<p>The size of the selected subset is not fixed and varies from one input to another. An earlier
+method, L2X (Chen and colleagues, 2018), selects a fixed number $k$ of features for every input and
+replaces the sampling by a continuous relaxation. Yoon and colleagues evaluate INVASE on synthetic
+data in which the relevant features are known and depend on the input, by the fraction of relevant
+features that are selected and the fraction of selected features that are not relevant, and report
+better values than the methods they compare with.</p>
+<p>Training the three networks is harder than training a single classifier. The value of $\lambda$
+must be tuned, since a small value keeps all the features and a large value keeps too few, and the
+gradient estimate of Eq. \eqref{eq:reinforce} is noisy. The selector and the predictor are also
+trained together, which allows the predictor to read the label from which features were selected,
+and not from their values. Jethani and colleagues (2021) show that this happens and propose to train
+the predictor first, on random subsets, and to keep it fixed while the selector is trained. The same
+problem appears in concept bottleneck models, as Section <a class="xref" href="#sec-leakage">13.5</a> shows.</p>
+<h2 id="sec-cbm" class="sec-h"><span class="secnum">13</span>Concept bottleneck models</h2>
+<p>This section presents the concept bottleneck model (CBM), which first predicts a set of concepts
+named by experts and then predicts the label from these concepts only (Koh and colleagues, 2020).
+Compared with the attributions of the previous sections, which are given for the input features or
+pixels, the explanation is given in the terms that experts use to describe the input. It can also be
+corrected at test time, by changing a predicted concept and recomputing the label.</p>
+<p>Two datasets of Koh and colleagues illustrate the idea. In knee x-rays from the Osteoarthritis
+Initiative (OAI, $36{,}369$ observations of one knee), the target is the Kellgren--Lawrence grade of
+osteoarthritis, assessed by radiologists on an ordinal scale. The concepts are $10$ clinical
+variables such as joint space narrowing and bone spurs. In the Caltech-UCSD Birds dataset
+(CUB-200-2011, $11{,}788$ photographs of $200$ species), the target is the species and the concepts
+are $112$ binary attributes such as wing color and beak shape. A radiologist who reads the model may
+want to know whether it saw a bone spur, and what it would predict if she told it that there is
+none.</p>
+<h3 class="sub-h">Concepts in a standard network</h3>
+<p>A linear probe tests whether a standard network represents a concept. The probe is a logistic
+regression from the activations of one hidden layer of the trained network to the concept, fitted
+after training, as in the concept activation vectors of Kim and colleagues (2018). On CUB, the best
+linear probes of Koh and colleagues have an average concept error of $0.09$, against $0.03$ for the
+concept layer of a bottleneck model. On OAI the
+concept root mean squared error (RMSE) is $0.68$, against $0.53$. A probe also gives no way to change
+the belief of the network about one concept, because the concept is spread over many units that
+also encode other things. The bottleneck model addresses both points by making the concepts a layer
+of the network.</p>
+<h3 class="sub-h">The model and its training data</h3>
+<p>A concept bottleneck model is a composition $\pred = f(g(\xv))$. The <em>concept predictor</em>
+$g: \R^d \to \R^K$ maps the input to $K$ concepts $\hat{\mathbf{c}} = g(\xv)$, and the <em>label
+predictor</em> $f$ maps the concepts to the label. The prediction depends on $\xv$ only through
+$\hat{\mathbf{c}}$. Figure <a class="xref" href="#fig-cbm">13</a> compares the model with a standard network and with a hybrid
+model that adds a direct path from the input to the label, discussed in Section <a class="xref" href="#sec-cbmcomplete">13.6</a>.</p>
+<figure class="panel" id="fig-cbm"><div class="panel-mount" data-widget="cbm"></div><figcaption><span class="figlab">Figure 13.</span> Three models with the same backbone. A standard network predicts the label from features that have no names. A concept bottleneck model predicts $K$ concepts $\hat{\mathbf{c}} = g(\xv)$, trained with a concept loss $\Loss_C$, and the label predictor $f$ sees the input only through them. A hybrid model adds the logits $f(\hat{\mathbf{c}})$ and the logits $s(\xv)$ of a side channel from the backbone.</figcaption></figure>
+<p>Training requires a triplet for each example,
+\begin{equation}
+  \data = \bigl\{(\xv^{(i)}, \mathbf{c}^{(i)}, y^{(i)})\bigr\}_{i=1}^{N},
+  \qquad \mathbf{c}^{(i)} \in \{0,1\}^K,
+\end{equation}
+where $\mathbf{c}^{(i)}$ holds the true concepts of example $i$. The concepts are needed for training
+only. At test time the model predicts them, so test inputs need no annotation. Concepts are
+<em>class-level</em> when every example of a class has the same concept vector, and
+<em>instance-level</em> when they are annotated for each example. The CUB annotations are noisy, so Koh
+and colleagues replace the concepts of each image by those of the majority of its species, which makes
+them class-level, and keep the $112$ attributes that are present in at least $10$ species. The OAI
+concepts are instance-level, and two knees with the same grade can have different concepts.</p>
+<p>Any network becomes a concept bottleneck model in two steps. One hidden layer is resized to $K$
+units, one per concept, and a loss is added that aligns each unit with its concept. The layers
+before it form $g$ and the layers after it form $f$. Koh and colleagues fine-tune a ResNet-18 as $g$
+for OAI, with a multilayer perceptron of three layers as $f$, and an Inception-v3 network as $g$ for
+CUB, with a single linear layer as $f$. For binary concepts the concept loss is the average of $K$
+binary cross-entropies, and the label loss is the cross-entropy of Chapter 2,
+\begin{equation}
+  \Loss_C = \frac{1}{K}\sum_{j=1}^{K} \mathrm{BCE}\bigl(\hat c_j, c_j\bigr), \qquad
+  \Loss_Y = \mathrm{CE}\bigl(\pred, y\bigr).
+  \label{eq:cbmloss}
+\end{equation}
+The concept loss treats the $K$ concepts as $K$ logistic regressions on shared features. A rare
+concept is predicted absent almost always at little cost, so its positive examples are often given a
+weight $w_j$ equal to the number of negative examples divided by the number of positive examples. In
+PyTorch, <code>nn.BCEWithLogitsLoss</code> takes these weights in its argument <code>pos_weight</code> and
+is applied to the concept logits, which is more stable numerically than a sigmoid followed by
+<code>nn.BCELoss</code>.</p>
+<h3 class="sub-h">Three ways to train the model</h3>
+<p>The two parts of the model can be trained separately or together. Koh and colleagues compare three
+schemes.
+<ul class="boxlist"><li><em>Independent.</em> $g$ is trained on $\Loss_C$, and $f$ is trained on $\Loss_Y$ with the
+  true concepts $\mathbf{c}$ as input. At test time $f$ receives the predicted concepts
+  $\hat{\mathbf{c}}$, which differ from the inputs it was trained on.</li><li><em>Sequential.</em> $g$ is trained first on $\Loss_C$, then $f$ is trained on $\Loss_Y$ with the
+  predicted concepts $\hat{\mathbf{c}} = g(\xv)$ as input.</li><li><em>Joint.</em> $f$ and $g$ are trained together on the weighted sum
+  \begin{equation}
+    \min_{f,g}\; \sum_{i} \Loss_Y\bigl(f(g(\xv^{(i)})), y^{(i)}\bigr)
+    + \lambda \sum_{i} \sum_{j=1}^{K} \Loss_{C_j}\bigl(g_j(\xv^{(i)}), c_j^{(i)}\bigr).
+    \label{eq:joint}
+  \end{equation}</li></ul>
+The weight $\lambda$ of the joint scheme sets how much the concept layer may deviate from the true
+concepts to help the label. As $\lambda \to 0$ the concepts are ignored and the model becomes a
+standard network with a layer of $K$ units. As $\lambda \to \infty$ the concept layer is fitted
+first, and the model behaves like the sequential one. Koh and colleagues choose $\lambda$ on the
+validation set as the most accurate model that keeps a high concept accuracy, which gives
+$\lambda = 1$ for OAI and $\lambda = 0.01$ for CUB.</p>
+<p>The label predictor can receive the concepts in three forms. <em>Hard</em> concepts are binary,
+$\hat c_j \in \{0,1\}$, and say only whether the concept is present. <em>Soft</em> concepts are
+probabilities, $\hat c_j = \sig(\hat\ell_j) \in [0,1]$, where $\hat\ell_j$ is the logit of concept
+$j$. The logits $\hat\ell_j \in \R$ can also be passed directly, as Koh and colleagues do for the
+sequential and joint models. The three forms carry an increasing amount of information to $f$,
+which improves the label accuracy but, as Section <a class="xref" href="#sec-leakage">13.5</a> shows, can include information
+that is not about the concept. On CUB, the joint model that reads probabilities instead of logits has
+a label error of $0.224$ instead of $0.199$.</p>
+<p>The table below gives the test errors of Koh and colleagues (their Tables 1 and 2). The standard
+model is the same network without the concept layer, and the probe row is the linear probe of the
+standard model. The OAI label error is the RMSE of the predicted grade.</p>
+<div class="tablewrap"><table class="numtab"><thead><tr><th><strong>Model</strong></th><th><strong>CUB label error</strong></th><th><strong>CUB concept error</strong></th><th><strong>OAI label RMSE</strong></th></tr></thead><tbody><tr><td>independent</td><td>$0.240$</td><td>$0.034$</td><td>$0.435$</td></tr><tr><td>sequential</td><td>$0.243$</td><td>$0.034$</td><td>$0.418$</td></tr><tr><td>joint</td><td>$0.199$</td><td>$0.031$</td><td>$0.418$</td></tr><tr><td>standard</td><td>$0.175$</td><td>$0.093$ (probe)</td><td>$0.441$</td></tr></tbody></table></div>
+<p>On CUB the bottleneck costs a few points of label accuracy, and the joint model loses the least. On
+OAI the bottleneck models are as accurate as the standard model or more. The concepts are predicted
+much better than by a probe of the standard model.</p>
+<h3 class="sub-h">Test-time intervention</h3>
+<p>A test-time intervention replaces a predicted concept by its true value and recomputes the label.
+The model predicts $\hat{\mathbf{c}} = g(\xv)$ and $\pred = f(\hat{\mathbf{c}})$. An expert sees that
+concept $j$ is wrong, sets $\hat c_j$ to the true $c_j$, and obtains the new prediction
+$f(\hat{\mathbf{c}})$. When $f$ reads logits, the logit is set to its 5th or 95th percentile over the
+training set, depending on whether the concept is absent or present. The same operation gives an
+explanation of the form “with this concept changed, the model would predict another class”. The
+explanation concerns the belief of the model, not the patient or the bird. It is not a causal
+statement about the world.</p>
+<p>On OAI, Koh and colleagues report that correcting $2$ of the $10$ concepts reduces the label RMSE from
+above $0.4$ to about $0.3$. The independent model gains the most from interventions, because its
+label predictor was trained on true concepts. A joint model with $\lambda = 0.01$ becomes worse when
+the true concepts are given, because its concept layer no longer has the meaning of the concepts.
+Replacing the three-layer perceptron $f$ by a linear one also makes interventions less effective.</p>
+<p>Concept bottleneck models are also less sensitive to some changes of the data. Koh and colleagues
+build TravelingBirds from CUB, in which each species appears on its own type of background during
+training and the backgrounds are shuffled at test time. The label error is $0.627$ for the standard
+model and $0.482$ for the joint and independent models. A concept such as wing color is shared by
+many species, so in training it appears on many backgrounds and is less associated with any of them.
+The authors note that this result depends on the concept set and on the kind of change, and that an
+arbitrary set of concepts need not make a model less sensitive to such changes.</p>
+<h3 class="sub-h" id="sec-leakage">Leakage</h3>
+<p>Leakage is the transmission, through soft concepts, of information about the label that is not part
+of the concepts (Mahinpei and colleagues, 2021, Margeloiu and colleagues, 2021, Havasi and
+colleagues, 2022). It occurs in soft models trained sequentially or jointly, and a small $\lambda$
+makes it stronger.</p>
+<p>Havasi and colleagues give the following example. An animal classifier uses the two concepts fur and
+tail, which are true for every cat and every dog. From the true concepts the two classes cannot be
+separated, and the best label accuracy is that of chance. In joint training, the concept predictor
+can give fur a slightly higher probability than tail for cats, and the reverse for dogs, with both
+probabilities above $0.5$. The concept loss increases only a little, because both probabilities stay
+close to $1$. The label loss decreases a lot, because a flexible $f$ reads the sign of
+$\hat c_{\mathrm{fur}} - \hat c_{\mathrm{tail}}$ and separates the classes. The total loss of
+Eq. \eqref{eq:joint} therefore decreases. A concept accuracy computed with a threshold of $0.5$
+remains at $100\%$ and does not detect the encoding.</p>
+<p>Leakage has two consequences. The value $\hat c_j = 0.9$ no longer means only that the concept is
+probably present, since its exact value carries the label, so the explanation in terms of concepts
+is incomplete. An intervention that sets $\hat c_{\mathrm{fur}}$ and $\hat c_{\mathrm{tail}}$ to their
+true value $1$ erases the encoded information, and the accuracy falls back to chance. A model with
+hard concepts cannot leak in this way, since $f$ receives the same vector $(1,1)$ for every animal.</p>
+<p>The table below gives results of Havasi and colleagues on CUB (their Table 1). The concept accuracy
+counts an image as correct only if all $112$ concepts are correct, which is why the values are low.
+The last row is one of the two modifications described in Section <a class="xref" href="#sec-cbmcomplete">13.6</a>.</p>
+<div class="tablewrap"><table class="numtab"><thead><tr><th><strong>Model</strong></th><th><strong>Concept accuracy</strong></th><th><strong>Label accuracy</strong></th></tr></thead><tbody><tr><td>soft, independent</td><td>$48.1\%$</td><td>$72.8\%$</td></tr><tr><td>soft, sequential</td><td>$46.1\%$</td><td>$73.9\%$</td></tr><tr><td>soft, joint, $\lambda = 1$</td><td>$47.7\%$</td><td>$75.4\%$</td></tr><tr><td>soft, joint, $\lambda = 0.1$</td><td>$47.9\%$</td><td>$82.7\%$</td></tr><tr><td>soft, joint, $\lambda = 0.01$</td><td>$0.1\%$</td><td>$82.1\%$</td></tr><tr><td>hard</td><td>$68.0\%$</td><td>$79.5\%$</td></tr><tr><td>hard, autoregressive</td><td>$81.4\%$</td><td>$81.7\%$</td></tr></tbody></table></div>
+<p>The soft joint model with $\lambda = 0.01$ predicts the species almost as well as any model while
+almost no image has all its concepts correct. Havasi and colleagues also show that, when the true
+concepts are given, the soft sequential and joint models lose accuracy, while the soft independent
+and the hard models improve.</p>
+<h3 class="sub-h" id="sec-cbmcomplete">Completeness of the concept set</h3>
+<p>A hard concept bottleneck model is less accurate than a soft one for two reasons, analyzed by Havasi
+and colleagues. The first is an incomplete concept set. The model assumes that the concepts carry
+all the information about the label that the input carries. This is stated with the mutual
+information $I(a; b)$ of two random variables, the average reduction of the entropy of $a$ when $b$
+is observed, which is zero when $a$ and $b$ are independent. The conditional mutual information
+$I(y; \xv \given \mathbf{c})$ is the reduction of the entropy of $y$ obtained from $\xv$ when
+$\mathbf{c}$ is already known, and the assumption is $I(y; \xv \given \mathbf{c}) = 0$. When it
+does not hold, a hard model is limited by what the concepts contain. The second reason is that the concept predictor outputs $K$
+independent probabilities, so it cannot express that two concepts exclude each other, such as fur and
+scales. Soft models compensate for both through the extra information in the probabilities, at the
+cost of the interpretation and of the interventions.</p>
+<p>Havasi and colleagues measure the completeness of a concept set by
+\begin{equation}
+  C \;=\; \frac{I(y; \mathbf{c})}{I(y; \mathbf{c}, \xv)}, \qquad 0 \le C \le 1 .
+  \label{eq:cscore}
+\end{equation}
+The chain rule of mutual information gives $I(y; \mathbf{c}, \xv) - I(y; \mathbf{c}) = I(y; \xv
+\given \mathbf{c}) \ge 0$, so $C = 1$ exactly when the concepts carry all the information about the
+label that is in the input, and $C = 0$ when they carry none. For class-level concepts a direct check
+is available. If two classes have the same concept vector, no function of the concepts separates
+them, and a model that reads correct hard concepts cannot exceed a fixed accuracy. For two classes of
+equal size with the same vector, the model confuses them and gives at most half of their examples the
+correct label.</p>
+<p>They propose two modifications of the hard model. A <em>side channel</em> learns $L$ additional binary
+latent concepts $\mathbf{z}$ next to the known concepts $\mathbf{c}$, and the label predictor becomes
+$p(y \given \mathbf{c}, \mathbf{z})$. The latent concepts recover the information that the known
+concepts lack. They are sampled, so their gradient is estimated with the REINFORCE estimator of
+Eq. \eqref{eq:reinforce}, and Havasi and colleagues use $L = 100$ for CUB. An <em>autoregressive</em>
+concept predictor computes each concept given the previous ones, $p(c_k \given \xv, c_1, \dots,
+c_{k-1})$, which represents correlated and exclusive concepts. Both modifications bring the label
+accuracy close to that of soft models, with a much higher concept accuracy and interventions that
+improve the prediction.</p>
+<p>A simpler side channel is a direct path from the backbone to the label, used by the hybrid model of
+Figure <a class="xref" href="#fig-cbm">13</a>(c), whose logits are $f(\hat{\mathbf{c}}) + s(\xv)$. Koh and colleagues note its
+drawback. The direct path can also encode the concepts, so an intervention on $\hat c_j$ changes the
+prediction less than in a pure bottleneck model. A common way to limit this is to regularize the
+side channel, for example with dropout applied to the whole branch, so that the label predictor must
+often work from the concepts alone.</p>
+<h3 class="sub-h">Recent developments</h3>
+<p>Concept bottleneck models are an active research area, and several extensions address the
+limitations above. Concept embedding models (Espinosa Zarlenga and colleagues, 2022) represent each
+concept by a vector instead of a single number, which improves the label accuracy while keeping
+interventions possible. Label-free concept bottleneck models (Oikarinen and colleagues, 2023) obtain
+the concepts from a language model and score them on the images with the CLIP image--text model, so
+no concept annotations are needed. Concept bottleneck generative models (Ismail and colleagues, 2024)
+place a concept layer inside a generative adversarial network, a variational autoencoder or a
+diffusion model, so that the concepts steer what is generated. Martínez-García and colleagues (2026)
+replace the deterministic concept layer of these generative models by a probabilistic layer of hard
+concepts, which reduces leakage and allows generating directly from a chosen set of concepts.
+Almudévar and colleagues (2026) observe that a concept unit that predicts its concept may still encode
+other information, and add an information bottleneck term to the loss so that each unit keeps only
+the information about its own concept.</p>
   </article>
 
   <div class="endnote" id="endnote">
@@ -3388,6 +3652,179 @@ function widgetSanity(mount) {
   draw();
 }
 
+
+/* =========================================================== FIGURE 12 ==== */
+/* Instance-wise feature selection: selector, predictor and baseline. The
+   geometry is that of make_schematic.py, in its units, scaled to pixels. */
+const SCH = {
+  T(x, y, t, { size = 14, color = 'var(--ink)', anchor = 'middle', italic = false, weight = 400 } = {}) {
+    return `<text x="${x}" y="${y}" text-anchor="${anchor}" dominant-baseline="central" style="fill:${color};` +
+      `font:${italic ? 'italic ' : ''}${weight} ${size}px ${italic ? '"Source Serif 4", Georgia, serif' : 'var(--sans)'}">${t}</text>`;
+  },
+  line(pts, color = 'var(--slate)', w = 1.6, dash = '') {
+    return `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" style="stroke:${color};stroke-width:${w}${dash ? ';stroke-dasharray:' + dash : ''}"/>`;
+  },
+  arrow(x1, y1, x2, y2, color = 'var(--slate)', w = 1.6, dash = '') {
+    const a = Math.atan2(y2 - y1, x2 - x1), L = 9, bx = x2 - L * Math.cos(a), by = y2 - L * Math.sin(a);
+    const p1 = [x2 - L * Math.cos(a - 0.38), y2 - L * Math.sin(a - 0.38)], p2 = [x2 - L * Math.cos(a + 0.38), y2 - L * Math.sin(a + 0.38)];
+    return SCH.line([[x1, y1], [bx, by]], color, w, dash) + `<path d="M${x2},${y2} L${p1} L${p2} Z" style="fill:${color}"/>`;
+  },
+  box(x0, y0, x1, y1, color = 'var(--slate)', fill = 'var(--paper)') {
+    return `<rect x="${Math.min(x0, x1)}" y="${Math.min(y0, y1)}" width="${Math.abs(x1 - x0)}" height="${Math.abs(y1 - y0)}" rx="8" style="fill:${fill};stroke:${color};stroke-width:1.5"/>`;
+  },
+};
+
+function widgetInvase(mount) {
+  const b = Bench(mount, {
+    title: 'Instance-wise feature selection',
+    note: 'The selection probabilities are illustrative values, not a trained selector.',
+  });
+  b.stage.classList.add('stage-1');
+  const host = el('div', 'cv-wrap');
+  b.stage.append(host);
+  const S = 52, X = u => (u + 0.6) * S, Y = v => (5.45 - v) * S;
+  const PI = { A: [0.92, 0.12, 0.85, 0.30, 0.08], B: [0.10, 0.88, 0.20, 0.75, 0.65] };
+  const XV = { A: [0.75, 0.35, 0.9, 0.55, 0.2], B: [0.3, 0.85, 0.25, 0.7, 0.6] };
+  const st = { inp: 'A', s: [1, 0, 1, 0, 0], seed: 11 };
+  const rand = () => { st.seed = (st.seed * 1664525 + 1013904223) >>> 0; return st.seed / 4294967296; };
+  const sample = () => { st.s = PI[st.inp].map(p => (rand() < p ? 1 : 0)); };
+
+  b.toggle({
+    label: 'input', value: 'A',
+    options: [{ label: 'input A', value: 'A' }, { label: 'input B', value: 'B' }],
+    onChange: v => { st.inp = v; sample(); draw(); },
+  });
+  b.buttons([{ label: 'Sample s again', onClick: () => { sample(); draw(); } }]);
+  b.hint('The selector gives one probability per feature, and the selection vector is drawn from these probabilities. ' +
+         'The two inputs have different likely subsets, and the number of selected features can differ.');
+
+  function draw() {
+    const { T, line, arrow, box } = SCH;
+    const pi = PI[st.inp], xv = XV[st.inp], s = st.s;
+    let g = '';
+    for (let k = 0; k < 5; k++) {
+      const y = 3.6 - 0.5 * k;
+      g += `<rect x="${X(0.25)}" y="${Y(y + 0.21)}" width="${0.42 * S}" height="${0.42 * S}" style="fill:var(--petrol);fill-opacity:${0.15 + 0.7 * xv[k]};stroke:var(--slate);stroke-width:1"/>`;
+      g += T(X(-0.02), Y(y), 'x' + '₁₂₃₄₅'[k], { size: 13, anchor: 'end', italic: true, color: 'var(--muted)' });
+    }
+    g += box(X(2.0), Y(3.95), X(3.9), Y(4.75)) + T(X(2.95), Y(4.35), 'selector π<tspan font-size="10" dy="4">θ</tspan>', { size: 15 });
+    g += arrow(X(0.75), Y(3.55), X(2.0), Y(4.3));
+    for (let k = 0; k < 5; k++) {
+      const x = 4.85 + 0.5 * k;
+      g += `<rect x="${X(x - 0.21)}" y="${Y(4.56)}" width="${0.42 * S}" height="${0.42 * S}" style="fill:${s[k] ? 'var(--petrold)' : 'var(--paper)'};stroke:var(--slate);stroke-width:1"/>`;
+      g += T(X(x), Y(4.35), String(s[k]), { size: 13, color: s[k] ? '#fff' : 'var(--muted)' });
+      g += T(X(x), Y(3.82), pi[k].toFixed(2), { size: 11.5, color: 'var(--muted)' });
+    }
+    g += T(X(7.3), Y(4.35), 's', { size: 16, italic: true, anchor: 'start', weight: 700 });
+    g += T(X(7.3), Y(3.82), 'π(x)', { size: 12, anchor: 'start', color: 'var(--muted)' });
+    g += arrow(X(3.9), Y(4.35), X(4.6), Y(4.35));
+    g += `<circle cx="${X(5.85)}" cy="${Y(2.6)}" r="${0.24 * S}" style="fill:var(--paper);stroke:var(--slate);stroke-width:1.4"/>` + T(X(5.85), Y(2.6), '⊙', { size: 17 });
+    g += arrow(X(5.85), Y(3.62), X(5.85), Y(2.86));
+    g += arrow(X(0.75), Y(2.6), X(5.59), Y(2.6));
+    g += box(X(7.0), Y(2.2), X(8.9), Y(3.0), 'var(--petrold)') + T(X(7.95), Y(2.6), 'predictor f<tspan font-size="10" dy="4">φ</tspan>', { size: 15 });
+    g += arrow(X(6.11), Y(2.6), X(7.0), Y(2.6));
+    g += T(X(6.55), Y(2.88), 'x ⊙ s', { size: 13, italic: true });
+    g += line([[X(0.75), Y(1.6)], [X(1.5), Y(1.6)], [X(1.5), Y(0.9)]]) + arrow(X(1.5), Y(0.9), X(7.0), Y(0.9));
+    g += box(X(7.0), Y(0.5), X(8.9), Y(1.3)) + T(X(7.95), Y(0.9), 'baseline f<tspan font-size="10" dy="4">γ</tspan>', { size: 15 });
+    g += T(X(9.4), Y(2.6), 'ℓ<tspan font-size="10" dy="4">φ</tspan>', { size: 16, italic: true });
+    g += T(X(9.4), Y(0.9), 'ℓ<tspan font-size="10" dy="4">γ</tspan>', { size: 16, italic: true });
+    g += arrow(X(9.65), Y(2.5), X(10.15), Y(1.95)) + arrow(X(9.65), Y(1.0), X(10.15), Y(1.55));
+    g += box(X(10.15), Y(1.35), X(13.55), Y(2.15), 'var(--amber)') + T(X(11.85), Y(1.75), 'ℓ<tspan font-size="10" dy="4">φ</tspan><tspan dy="-4"> − ℓ</tspan><tspan font-size="10" dy="4">γ</tspan><tspan dy="-4"> + λ‖s‖</tspan><tspan font-size="10" dy="4">0</tspan>', { size: 15, italic: true });
+    g += line([[X(11.85), Y(2.15)], [X(11.85), Y(5.05)], [X(2.95), Y(5.05)], [X(2.95), Y(4.97)]], 'var(--amber)', 1.6, '6 4');
+    g += arrow(X(2.95), Y(4.97), X(2.95), Y(4.75), 'var(--amber)', 1.6);
+    g += T(X(7.4), Y(5.25), 'gradient for the selector, estimated by sampling', { size: 13, color: 'var(--amber)' });
+    host.innerHTML = `<svg viewBox="0 0 ${X(13.65)} ${Y(0.2)}" class="tm-svg" style="max-height:none" role="img">${g}</svg>`;
+    const kept = s.map((v, k) => (v ? 'x' + (k + 1) : null)).filter(Boolean);
+    b.setReadout([
+      ['selected features', kept.length ? kept.join(', ') : 'none', 'live'],
+      ['‖s‖₀', String(kept.length)],
+      ['expected number', pi.reduce((a, p) => a + p, 0).toFixed(2)],
+    ]);
+    b.setCode('s = torch.bernoulli(selector(x)); y_hat = predictor(x * s)',
+              'the predictor sees only the selected features');
+  }
+  sample();
+  draw();
+}
+
+/* =========================================================== FIGURE 13 ==== */
+/* A standard network, a concept bottleneck model and a hybrid model: one
+   panel of make_schematic.py at a time, chosen with the control. */
+function widgetCbm(mount) {
+  const b = Bench(mount, {
+    title: 'Concept bottleneck',
+    note: 'The same backbone with three heads.',
+  });
+  b.stage.classList.add('stage-1');
+  const host = el('div', 'cv-wrap');
+  b.stage.append(host);
+  let mode = 'cbm';
+  b.toggle({
+    label: 'model', value: mode,
+    options: [{ label: 'standard', value: 'std' }, { label: 'bottleneck', value: 'cbm' }, { label: 'hybrid', value: 'hyb' }],
+    onChange: v => { mode = v; draw(); },
+  });
+  b.hint('In the bottleneck model the label predictor sees the input only through the K concepts. ' +
+         'The hybrid model adds the logits of a side channel from the backbone.');
+  const S = 66, X = u => (u + 0.1) * S, Y = v => (4.85 - v) * S;
+  const YK = [3.9, 3.1, 2.3, 1.5], YO = [3.4, 2.7, 2.0];
+  function draw() {
+    const { T, line, arrow, box } = SCH;
+    let g = '';
+    g += `<rect x="${X(0)}" y="${Y(3.4)}" width="${1.4 * S}" height="${1.4 * S}" style="fill:var(--petrol);fill-opacity:.15;stroke:var(--slate)"/>`;
+    g += T(X(0.7), Y(2.7), 'x', { size: 20, italic: true, weight: 700 });
+    g += `<path d="M${X(1.9)},${Y(1.3)} L${X(3.9)},${Y(2.0)} L${X(3.9)},${Y(3.4)} L${X(1.9)},${Y(4.1)} Z" style="fill:var(--blue);fill-opacity:.12;stroke:var(--blue);stroke-width:1.4"/>`;
+    g += T(X(2.9), Y(2.7), 'backbone', { size: 14, color: 'var(--muted)' }).replace('<text', `<text transform="rotate(-90 ${X(2.9)} ${Y(2.7)})"`);
+    g += arrow(X(1.4), Y(2.7), X(1.9), Y(2.7));
+    const xo = mode === 'hyb' ? 9.25 : 9.0;
+    if (mode === 'std') {
+      for (const y of YK) {
+        g += line([[X(3.9), Y(2.7)], [X(5.4), Y(y)]], 'var(--rule)', 1.2);
+        for (const yo of YO) g += line([[X(5.7), Y(y)], [X(8.73), Y(yo)]], 'var(--rule)', 1.2);
+      }
+      for (const y of YK) g += `<circle cx="${X(5.7)}" cy="${Y(y)}" r="${0.27 * S}" style="fill:var(--bench);stroke:var(--slate);stroke-width:1.4"/>`;
+      g += T(X(5.7), Y(4.4), 'hidden units', { size: 14, color: 'var(--muted)' });
+    } else {
+      for (let j = 0; j < 4; j++) {
+        const y = YK[j];
+        g += line([[X(3.9), Y(2.7)], [X(5.4), Y(y)]], 'var(--rule)', 1.2);
+        g += line([[X(6.0), Y(y)], [X(6.75), Y(2.7)]], 'var(--petrold)', 1.3);
+        g += `<circle cx="${X(5.7)}" cy="${Y(y)}" r="${0.3 * S}" style="fill:var(--petrol);fill-opacity:.25;stroke:var(--petrold);stroke-width:1.4"/>`;
+        g += T(X(5.7), Y(y), 'ĉ<tspan font-size="10" dy="4">' + (j + 1) + '</tspan>', { size: 15, italic: true });
+      }
+      g += T(X(5.7), Y(4.4), 'concepts g(x)', { size: 14, color: 'var(--petrold)' });
+      g += T(X(5.7), Y(0.62), 'L<tspan font-size="10" dy="4">C</tspan>', { size: 16, italic: true, color: 'var(--petrold)' });
+      g += box(X(6.75), Y(2.3), X(7.75), Y(3.1), 'var(--ink)') + T(X(7.25), Y(2.7), 'f', { size: 18, italic: true });
+      if (mode === 'cbm') {
+        for (const yo of YO) g += line([[X(7.75), Y(2.7)], [X(8.73), Y(yo)]], 'var(--rule)', 1.2);
+      } else {
+        g += line([[X(7.75), Y(2.7)], [X(7.98), Y(2.7)]], 'var(--ink)', 1.4);
+        g += line([[X(3.6), Y(2.1)], [X(3.6), Y(0.05)], [X(5.2), Y(0.05)]], 'var(--amber)', 2);
+        g += box(X(5.2), Y(-0.27), X(6.2), Y(0.37), 'var(--amber)') + T(X(5.7), Y(0.05), 's', { size: 17, italic: true });
+        g += line([[X(6.2), Y(0.05)], [X(8.2), Y(0.05)], [X(8.2), Y(2.48)]], 'var(--amber)', 2);
+        g += T(X(7.2), Y(-0.45), 'side channel s(x)', { size: 13, color: 'var(--amber)' });
+        g += `<circle cx="${X(8.2)}" cy="${Y(2.7)}" r="${0.22 * S}" style="fill:var(--paper);stroke:var(--ink);stroke-width:1.4"/>` + T(X(8.2), Y(2.7), '+', { size: 17 });
+        for (const yo of YO) g += line([[X(8.42), Y(2.7)], [X(xo - 0.27), Y(yo)]], 'var(--rule)', 1.2);
+      }
+    }
+    for (const yo of YO) g += `<circle cx="${X(xo)}" cy="${Y(yo)}" r="${0.27 * S}" style="fill:var(--paper);stroke:var(--slate);stroke-width:1.4"/>`;
+    g += T(X(xo), Y(3.95), 'label', { size: 14, color: 'var(--muted)' });
+    g += T(X(xo + 0.5), Y(2.7), 'ŷ', { size: 18, italic: true, anchor: 'start' });
+    host.innerHTML = `<svg viewBox="0 0 ${X(10.3)} ${Y(-0.75)}" class="tm-svg" style="max-height:none" role="img">${g}</svg>`;
+    b.setReadout({
+      std: [['trained on', 'y'], ['explained by', 'post-hoc methods'], ['intervention', 'not possible']],
+      cbm: [['trained on', 'c and y'], ['explained by', 'K named concepts'], ['intervention', 'edit ĉ, recompute f(ĉ)']],
+      hyb: [['trained on', 'c and y'], ['explained by', 'concepts and s(x)'], ['intervention', 'partly, s(x) is unchanged']],
+    }[mode].map(([k, v]) => [k, v, 'live']));
+    b.setCode({
+      std: 'logits = head(backbone(x))',
+      cbm: 'c_logits = concept_head(backbone(x)); logits = label_head(torch.sigmoid(c_logits))',
+      hyb: 'h = backbone(x); logits = label_head(torch.sigmoid(concept_head(h))) + side_head(h)',
+    }[mode]);
+  }
+  draw();
+}
+
 /* ------------------------------------------------------------------------ */
 const WIDGETS = {
   twomodels: widgetTwoModels,
@@ -3401,6 +3838,8 @@ const WIDGETS = {
   actmax: widgetActmax,
   repr: widgetRepr,
   sanity: widgetSanity,
+  invase: widgetInvase,
+  cbm: widgetCbm,
 };
 
 /* ==========================================================================

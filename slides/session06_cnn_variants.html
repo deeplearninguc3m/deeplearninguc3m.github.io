@@ -565,6 +565,32 @@ body.no-notelinks .notes-link { display: none; }
 .title-logo { position: absolute; top: 46px; right: 56px; height: 52px; }
 .title-logo .uc3m-logo { height: 52px; }
 
+/* ------------------------------------------------- readability in class (2026-12-14) ----------
+   On the 1280 x 720 stage no text of the content area is smaller than 16 px, so that the back
+   rows can read figures, controls and readouts.
+   Citations, the footer and the navigation are the only exceptions. Canvas text of the figures
+   gets the same floor in deck.js; fontcheck.js measures all of it. */
+.slide.title .kicker, .slide.section .kicker { font-size: 16px; }
+.box .bt, .card .kick { font-size: 16px; }
+.cv-cap { font-size: 16px; }
+.ctl-name, .seg-btn, .btn, .ctl-value { font-size: 16px; }
+.ctl-marks { height: 19px; }
+.ctl-mark { font-size: 16px; }
+.bench-body { grid-template-columns: minmax(0, 1fr) 270px; }
+.bench-legend { font-size: 16px; }
+.readout, .codeline { font-size: 16px; }
+.slide .sub { font-size: 17px; }
+.tiny { font-size: 17px; }
+table.plain th { font-size: 16px; }
+.blocks .tag { font-size: 16px; }
+.sess .t { font-size: 16px; }
+.sessinfo .k { font-size: 16px; }
+.tl-ev .nm { font-size: 16px; }
+.controls { gap: 9px; }
+.ctl { gap: 3px; }
+.sess { height: auto; min-height: 96px; }
+.sess .t { -webkit-line-clamp: 3; }
+
 /* Session 4: layout of figures of Chapter 6 that the notes page arranges with its own classes. */
 .bench .stage.stage-shift { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
 .bench .stage.stage-shift > .cv-wrap > .cv-wrap { flex: 1 1 0; min-height: 0; }
@@ -740,7 +766,7 @@ body.no-notelinks .notes-link { display: none; }
 <section class="slide" data-title="From the pixel grid to a graph" data-section="Graph CNNs">
   <h2>From the pixel grid to a graph</h2><div class="rule"></div>
   <div class="wnote"></div>
-  <div class="content"><div class="wmount" data-w="ch07_grid"></div></div>
+  <div class="content"><div class="wmount" data-w="ch07_grid" data-fontmin="12"></div></div>
   
 </section>
 
@@ -868,7 +894,7 @@ body.no-notelinks .notes-link { display: none; }
 <section class="slide" data-title="A small detector" data-section="Detection">
   <h2>A small center-based detector</h2><div class="rule"></div>
   <div class="wnote"></div>
-  <div class="content"><div class="wmount" data-w="ch07_det"></div></div>
+  <div class="content"><div class="wmount" data-w="ch07_det" data-fontmin="12"></div></div>
   
 </section>
 
@@ -921,14 +947,14 @@ body.no-notelinks .notes-link { display: none; }
 <section class="slide" data-title="Transposed convolution and the U-Net" data-section="U-Net">
   <h2>Upsampling, and the U-Net</h2><div class="rule"></div>
   <div class="wnote"></div>
-  <div class="content"><div class="wmount" data-w="ch07_unet"></div></div>
+  <div class="content"><div class="wmount" data-w="ch07_unet" data-fontmin="13"></div></div>
   
 </section>
 
 <section class="slide" data-title="Skip connections at work" data-section="U-Net">
   <h2>Skip connections at work</h2><div class="rule"></div>
   <div class="wnote"></div>
-  <div class="content"><div class="wmount" data-w="ch07_seg"></div></div>
+  <div class="content"><div class="wmount" data-w="ch07_seg" data-fontmin="14"></div></div>
   <p class="cite"><a href="https://arxiv.org/abs/1505.04597" target="_blank" rel="noopener">Ronneberger, Fischer and Brox, U-Net, MICCAI 2015</a> &middot; <a href="https://d2l.ai/chapter_computer-vision/transposed-conv.html" target="_blank" rel="noopener">Dive into Deep Learning 20.10</a></p>
   
 </section>
@@ -1019,7 +1045,7 @@ class Plot {
     this.ylim = ylim.slice();
     this.base = { xlim: xlim.slice(), ylim: ylim.slice() };
     this.equal = equal;                   // one unit of x = one unit of y on screen
-    this.pad = pad;                       // left, right, bottom, top
+    this.pad = pad[0] >= 24 ? [pad[0] + 20, pad[1], pad[2] >= 20 ? Math.max(pad[2] + 12, 42) : pad[2], pad[3]] : pad;  /* deck: room for 16 px axis text */                       // left, right, bottom, top
     this.resize();
   }
   setLimits(xlim, ylim) {
@@ -1093,7 +1119,7 @@ class Plot {
     c.fillStyle = muted;
     if (xlabel) { c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(xlabel, (B.x0 + B.x1) / 2, this.h - 1); }
     if (ylabel) {
-      c.save(); c.translate(10, (B.y0 + B.y1) / 2); c.rotate(-Math.PI / 2);
+      c.save(); c.translate(3, (B.y0 + B.y1) / 2); c.rotate(-Math.PI / 2);
       c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(ylabel, 0, 0); c.restore();
     }
     c.restore();
@@ -2389,7 +2415,7 @@ function wB_dilated(mount) {
 
   function drawR() {
     const P = R.p;
-    P.pad = [46, 14, 32, 10];
+    P.pad = [66, 14, 44, 10]; /* deck: room for 16 px axis text */
     P.setLimits([0.5, 10.5], [1.3, 11.6]);
     P.resize(); P.clear();
     P.frame({ xticks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], yticks: [2, 4, 6, 8, 10], yfmt: v => '2' + wB_sup(v),
@@ -2479,7 +2505,7 @@ function wB_order(mount) {
     const P = A.p;
     A.p.resize();
     const H = P.h, ySig = 132;
-    P.pad = [40, 12, H - ySig, 10];
+    P.pad = [60, 12, H - ySig, 10]; /* deck: room for 16 px axis text */
     P.setLimits([0, T - 1], [-2.25, 2.25]);
     P.clear();
     const c = P.ctx;
@@ -2540,7 +2566,7 @@ function wB_order(mount) {
 
   function drawQ() {
     const P = Q.p;
-    P.pad = [42, 12, 32, 10];
+    P.pad = [62, 12, 44, 10]; /* deck: room for 16 px axis text */
     P.setLimits([0, 104], [40, 104]);
     P.resize(); P.clear();
     P.frame({ xticks: [0, 20, 40, 60, 80, 100], yticks: [40, 50, 60, 70, 80, 90, 100], yfmt: v => v + '%',
@@ -3661,7 +3687,7 @@ function wC_det(mount) {
   const nearest = (s, v) => { let bi = 0; for (let i = 1; i < s.length; i++) if (Math.abs(s[i] - v) < Math.abs(s[bi] - v)) bi = i; return bi; };
   function drawPR() {
     const P = PR.p;
-    P.pad = [52, 10, 34, 10];
+    P.pad = [72, 10, 46, 10]; /* deck: room for 16 px axis text */
     P.setLimits([0, 1.02], [0, 1.05]);
     P.resize(); P.clear();
     P.frame({ xticks: [0, 0.2, 0.4, 0.6, 0.8, 1], yticks: [0, 0.2, 0.4, 0.6, 0.8, 1], xlabel: 'recall', ylabel: 'precision',
@@ -3678,7 +3704,7 @@ function wC_det(mount) {
   }
   function drawAP() {
     const P = AP.p;
-    P.pad = [52, 12, 34, 10];
+    P.pad = [72, 12, 46, 10]; /* deck: room for 16 px axis text */
     P.setLimits([0.48, 0.97], [0, 105]);
     P.resize(); P.clear();
     P.frame({ xticks: [0.5, 0.6, 0.7, 0.8, 0.9], yticks: [0, 20, 40, 60, 80, 100], xlabel: 'IoU threshold', ylabel: 'mean AP (%)',
@@ -3739,7 +3765,7 @@ function wC_detarch(mount) {
     A.wrap.querySelector('.cv-cap').textContent = gf
       ? 'COCO AP against GFLOPs per image (log scale), marker area: parameters'
       : 'COCO AP against parameters (log scale), marker area: GFLOPs per image';
-    P.pad = [44, 12, 34, 10];
+    P.pad = [64, 12, 46, 10]; /* deck: room for 16 px axis text */
     P.setLimits(gf ? [Math.log10(0.3), Math.log10(2000)] : [Math.log10(1.5), Math.log10(300)], [15, 52]);
     P.resize(); P.clear();
     P.frame({ xticks: gf ? [0, 1, 2, 3] : [Math.log10(3), 1, Math.log10(30), 2],
@@ -4500,7 +4526,7 @@ function wD_sbm(mount) {
     const c = P.ctx;
     if (st.mode !== 'spread') {
       // one row per graph: MLP (ring) and GCN (dot) accuracy on the unlabeled nodes
-      P.pad = [34, 12, 34, 42];
+      P.pad = [54, 12, 46, 42]; /* deck: room for 16 px axis text */
       P.setLimits([0.4, 1.0], [20.7, 0.3]);
       P.frame({ xticks: [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1], yticks: [], xfmt: v => (100 * v).toFixed(0),
                 xlabel: 'accuracy on the 51 unlabeled nodes (%)', grid: true });
@@ -4536,7 +4562,7 @@ function wD_sbm(mount) {
       c.beginPath(); c.moveTo(kx, ky); c.lineTo(kx + 14, ky); c.stroke(); c.setLineDash([]);
       txt(c, 'mean of the 20', kx + 19, ky, { font: fontSans(10.5), color: C('--ink-2'), align: 'left' });
     } else {
-      P.pad = [46, 14, 36, 26];
+      P.pad = [66, 14, 48, 26]; /* deck: room for 16 px axis text */
       P.setLimits([-0.4, wD_KMAX + 0.4], [0, 1.06]);
       P.frame({ xticks: [0, 2, 4, 6, 8, 10], yticks: [0, 0.25, 0.5, 0.75, 1], yfmt: v => (100 * v).toFixed(0) + '%',
                 xlabel: 'propagation steps K', grid: true });
@@ -4751,7 +4777,7 @@ function wD_depth(mount) {
 
   function drawA() {
     const P = A.p;
-    P.pad = [50, 12, 34, 36];
+    P.pad = [70, 12, 46, 36]; /* deck: room for 16 px axis text */
     P.setLimits([0.4, 16.6], [20, 100]);
     P.resize(); P.clear();
     txt(P.ctx, '(a) accuracy, average over 20 graphs', 4, 10, { font: fontSans(12.5, 500), align: 'left' });
@@ -4782,7 +4808,7 @@ function wD_depth(mount) {
   }
   function drawB() {
     const P = B.p;
-    P.pad = [50, 12, 34, 26];
+    P.pad = [70, 12, 46, 26]; /* deck: room for 16 px axis text */
     P.setLimits([-0.12, wD_sym(64) + 0.12], [-0.04, 1.5]);
     P.resize(); P.clear();
     wD_title(P.ctx, [['(b) distance between rows of ', 't'], ...wD_AKX, [' (unit length)', 't']], 4, 10);
@@ -4801,7 +4827,7 @@ function wD_depth(mount) {
   }
   function drawC() {
     const P = Sc.p;
-    P.pad = [26, 10, 24, 28];
+    P.pad = [46, 10, 42, 28]; /* deck: room for 16 px axis text */
     P.equal = true;
     P.setLimits([-Dd.lim, Dd.lim], [-Dd.lim, Dd.lim]);
     P.resize(); P.clear();
@@ -5118,6 +5144,35 @@ window.DECKFW = { Plot, el, Bench, watch, onDrag };
    slide is shown.
    ========================================================================== */
 'use strict';
+/* Readability in class (2026-12-14): the figures of the notes were drawn for a page read at arm's
+   length, with canvas labels of 9 to 13 px. On the stage every canvas font below 20 px grows by
+   2 px, with a floor of 16 px. A figure whose text must fit in small cells sets its own floor
+   with data-fontmin="N" on its mount, or turns it off with data-fontmin="off" (e.g. the entries of
+   a large matrix, which must fit in their cells). */
+(function () {
+  const d = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'font');
+  if (!d || !d.set) return;
+  const floorOf = new WeakMap();
+  function floor(cv) {
+    let f = floorOf.get(cv);
+    if (f !== undefined) return f;
+    const m = cv && cv.closest ? cv.closest('[data-fontmin]') : null;
+    f = m ? (m.dataset.fontmin === 'off' ? 0 : +m.dataset.fontmin) : 16;
+    if (cv && cv.isConnected) floorOf.set(cv, f);
+    return f;
+  }
+  Object.defineProperty(CanvasRenderingContext2D.prototype, 'font', {
+    configurable: true,
+    get() { return d.get.call(this); },
+    set(v) {
+      const F = floor(this.canvas);
+      if (!F) { d.set.call(this, v); return; }
+      d.set.call(this, String(v).replace(/(\d+(?:\.\d+)?)px/, (m, s) => {
+        s = +s; return (s < 20 ? Math.max(F, s + 2) : s) + 'px'; }));
+    },
+  });
+})();
+
 /* Figures of hidden slides can be redrawn at the minimum canvas size (10 px), where some widgets of
    the notes compute a negative radius; clamp it instead of throwing. */
 (function () {

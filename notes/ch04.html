@@ -1337,6 +1337,12 @@ $(u-u_w)/(1-u_w)$. The first steps are taken at a random point, where the gradie
 carries little information, and a full-size step there can move the network to a region from which
 it does not recover. Warmup matters most for large mini-batches and large values of
 $\alpha_0$. It is standard for transformers and usually unnecessary for small networks.</p>
+<p>PyTorch implements these schedules as classes of the module <code>torch.optim.lr_scheduler</code>,
+which change the step size of an optimizer after each call to their method <code>step</code>. Step decay is
+<code>StepLR</code>, the exponential schedule is <code>ExponentialLR</code>, cosine annealing is
+<code>CosineAnnealingLR</code>, and a linear warmup is <code>LinearLR</code>, which <code>SequentialLR</code>
+chains with the schedule that follows it. <code>CyclicLR</code> implements a cyclical schedule, in which
+the step size goes up and down periodically between two bounds instead of decreasing.</p>
 <p>Figure <a class="xref" href="#fig-schedule">6</a> shows the schedules (a) and the training loss on the running example
 with the constant schedule and with cosine annealing (b).</p>
 <div class="codelab-mount" data-codelab="sched"></div>
@@ -1364,8 +1370,10 @@ halving it until the loss no longer diverges is the same procedure performed by 
 <p>The step size must be chosen together with the mini-batch size. The variance of the mini-batch gradient
 is proportional to $1/B$, so by the noise-floor analysis of Chapter 2 the size of the fluctuations is
 governed approximately by $\alpha/B$. Doubling both the mini-batch size and the step size therefore
-leaves the fluctuations approximately unchanged. This is the basis of the result published under the
-title “Don't decay the learning rate, increase the batch size”. It also explains why a model that
+leaves the fluctuations approximately unchanged. This is the <em>linear scaling rule</em>, which Goyal and colleagues (2017) used
+together with warmup to train a large image classifier with mini-batches of $8192$ images, with
+the accuracy obtained with small mini-batches. It is also the basis of
+the result published under the title “Don't decay the learning rate, increase the batch size”. It also explains why a model that
 trains well on one graphics processing unit (GPU) can behave differently on several GPUs with the
 same code, since the effective mini-batch size changes.</p>
 <h2 id="sec-capacity" class="sec-h"><span class="secnum">7</span>Capacity and the generalization gap</h2>

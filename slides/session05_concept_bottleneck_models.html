@@ -565,6 +565,32 @@ body.no-notelinks .notes-link { display: none; }
 .title-logo { position: absolute; top: 46px; right: 56px; height: 52px; }
 .title-logo .uc3m-logo { height: 52px; }
 
+/* ------------------------------------------------- readability in class (2026-12-14) ----------
+   On the 1280 x 720 stage no text of the content area is smaller than 16 px, so that the back
+   rows can read figures, controls and readouts.
+   Citations, the footer and the navigation are the only exceptions. Canvas text of the figures
+   gets the same floor in deck.js; fontcheck.js measures all of it. */
+.slide.title .kicker, .slide.section .kicker { font-size: 16px; }
+.box .bt, .card .kick { font-size: 16px; }
+.cv-cap { font-size: 16px; }
+.ctl-name, .seg-btn, .btn, .ctl-value { font-size: 16px; }
+.ctl-marks { height: 19px; }
+.ctl-mark { font-size: 16px; }
+.bench-body { grid-template-columns: minmax(0, 1fr) 270px; }
+.bench-legend { font-size: 16px; }
+.readout, .codeline { font-size: 16px; }
+.slide .sub { font-size: 17px; }
+.tiny { font-size: 17px; }
+table.plain th { font-size: 16px; }
+.blocks .tag { font-size: 16px; }
+.sess .t { font-size: 16px; }
+.sessinfo .k { font-size: 16px; }
+.tl-ev .nm { font-size: 16px; }
+.controls { gap: 9px; }
+.ctl { gap: 3px; }
+.sess { height: auto; min-height: 96px; }
+.sess .t { -webkit-line-clamp: 3; }
+
 /* Session 5: chips for the concept lists and a compact table. */
 .chips { display: flex; flex-wrap: wrap; gap: 8px 10px; }
 .chip { font: 400 18px/1.2 var(--mono); padding: 6px 12px; border-radius: 6px; background: var(--gray-t); color: var(--ink); }
@@ -633,7 +659,7 @@ body.no-notelinks .notes-link { display: none; }
   
 </section>
 
-<section class="slide" data-title="Concepts after training: probes" data-section="Concepts">
+<section class="slide" data-title="Concepts after training: probes" data-notes="ch05.html#sec-cbm" data-notes-label="5.13" data-section="Concepts">
   <h2>Concepts after training: linear probes</h2><div class="rule"></div>
   <div class="content vc">
     <ul>
@@ -824,7 +850,7 @@ body.no-notelinks .notes-link { display: none; }
   <div class="lead">When soft concepts carry more than the concept</div>
 </section>
 
-<section class="slide" data-title="Soft concepts can carry the label" data-section="Leakage">
+<section class="slide" data-title="Soft concepts can carry the label" data-notes="ch05.html#sec-leakage" data-notes-label="5.13.5" data-section="Leakage">
   <h2>Soft concepts can carry the label</h2><div class="rule"></div>
   <div class="wnote"></div>
   <div class="content"><div class="wmount" data-w="leak"></div></div>
@@ -867,7 +893,7 @@ body.no-notelinks .notes-link { display: none; }
   
 </section>
 
-<section class="slide" data-title="How complete is the concept set" data-section="Leakage">
+<section class="slide" data-title="How complete is the concept set" data-notes="ch05.html#sec-cbmcomplete" data-notes-label="5.13.6" data-section="Leakage">
   <h2>How complete is the concept set</h2><div class="rule"></div>
   <div class="content vc">
     <div class="eqbig">$$C = \frac{I(y;\cv)}{I(y;\cv,\xv)}, \qquad 0 \le C \le 1$$</div>
@@ -912,7 +938,7 @@ body.no-notelinks .notes-link { display: none; }
       <div class="card"><div class="glyph"><svg viewBox="0 0 120 64"><g fill="var(--blue-2)" fill-opacity=".25" stroke="var(--blue-2)" stroke-width="1.6"><rect x="10" y="8" width="30" height="12" rx="3"/><rect x="10" y="26" width="30" height="12" rx="3"/><rect x="10" y="44" width="30" height="12" rx="3"/></g><g fill="var(--b5)" fill-opacity=".25" stroke="var(--b5)" stroke-width="1.6"><rect x="46" y="8" width="30" height="12" rx="3"/><rect x="46" y="26" width="30" height="12" rx="3"/><rect x="46" y="44" width="30" height="12" rx="3"/></g><path d="M80,32 L100,32" stroke="var(--ink-2)" stroke-width="2"/><circle cx="106" cy="32" r="7" fill="var(--paper)" stroke="var(--ink-2)" stroke-width="2"/></svg></div>
         <h4>Concept embeddings</h4><p>A vector per concept, not a number</p>
         <div class="cite"><a href="https://proceedings.neurips.cc/paper_files/paper/2022/hash/867c06823281e506e8059f5c13a57f75-Abstract-Conference.html" target="_blank" rel="noopener">Espinosa Zarlenga et al., NeurIPS 2022</a></div></div>
-      <div class="card"><div class="glyph"><svg viewBox="0 0 120 64"><rect x="6" y="14" width="40" height="36" rx="4" fill="var(--bench)" stroke="var(--rule)"/><text x="26" y="38" font-family="Carlito" font-size="13" text-anchor="middle" fill="var(--ink-2)">text</text><path d="M48,32 L66,32" stroke="var(--ink-2)" stroke-width="2"/><g fill="var(--b3)" fill-opacity=".3" stroke="var(--b3)" stroke-width="1.6"><circle cx="78" cy="14" r="7"/><circle cx="78" cy="32" r="7"/><circle cx="78" cy="50" r="7"/><circle cx="98" cy="23" r="7"/><circle cx="98" cy="41" r="7"/></g></svg></div>
+      <div class="card"><div class="glyph"><svg viewBox="0 0 120 64"><rect x="6" y="14" width="40" height="36" rx="4" fill="var(--bench)" stroke="var(--rule)"/><text x="26" y="38" font-family="Carlito" font-size="16" text-anchor="middle" fill="var(--ink-2)">text</text><path d="M48,32 L66,32" stroke="var(--ink-2)" stroke-width="2"/><g fill="var(--b3)" fill-opacity=".3" stroke="var(--b3)" stroke-width="1.6"><circle cx="78" cy="14" r="7"/><circle cx="78" cy="32" r="7"/><circle cx="78" cy="50" r="7"/><circle cx="98" cy="23" r="7"/><circle cx="98" cy="41" r="7"/></g></svg></div>
         <h4>Label-free</h4><p>Concepts proposed by a language model, scored with CLIP</p>
         <div class="cite"><a href="https://arxiv.org/abs/2304.06129" target="_blank" rel="noopener">Oikarinen et al., ICLR 2023</a></div></div>
       <div class="card"><div class="glyph"><svg viewBox="0 0 120 64"><path d="M6,14 L30,24 L30,40 L6,50 Z" fill="var(--blue-2)" fill-opacity=".15" stroke="var(--blue-2)" stroke-width="1.6"/><g fill="var(--navy)" fill-opacity=".3" stroke="var(--navy)" stroke-width="1.6"><circle cx="46" cy="18" r="6"/><circle cx="46" cy="32" r="6"/><circle cx="46" cy="46" r="6"/></g><path d="M62,24 L86,14 L86,50 L62,40 Z" fill="var(--b5)" fill-opacity=".15" stroke="var(--b5)" stroke-width="1.6"/><rect x="92" y="18" width="24" height="28" rx="3" fill="var(--bench)" stroke="var(--rule)"/></svg></div>
@@ -1284,7 +1310,7 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 
 /* text in SVG */
 function T(x, y, s, o = {}) {
-  return `<text x="${x}" y="${y}" font-family="${FONT}" font-size="${o.fs || 17}" fill="${o.fill || 'var(--ink)'}"`
+  return `<text x="${x}" y="${y}" font-family="${FONT}" font-size="${o.raw ? o.fs : Math.max(o.fs || 18, 18)}" fill="${o.fill || 'var(--ink)'}"`
     + ` text-anchor="${o.a || 'start'}" font-weight="${o.w || 400}"${o.it ? ' font-style="italic"' : ''}${o.extra ? ' ' + o.extra : ''}>${s}</text>`;
 }
 /* a unit: an opaque disc under the tinted one, so no connection shows through */
@@ -1444,9 +1470,9 @@ function wTrain(mount) {
     const eq = {
       ind: ['ĝ = argmin Σ L_C(g(x), c)', 'f̂ = argmin Σ L_Y(f(c), y), on the true concepts'],
       seq: ['ĝ = argmin Σ L_C(g(x), c)', 'f̂ = argmin Σ L_Y(f(ĝ(x)), y), on the predicted concepts'],
-      joint: ['ĝ, f̂ = argmin Σ [ L_Y(f(g(x)), y) + λ Σⱼ L_Cⱼ(g<tspan font-size="13" dy="4">j</tspan><tspan dy="-4">(x), c</tspan><tspan font-size="13" dy="4">j</tspan><tspan dy="-4">)</tspan> ]', 'λ → 0: a standard model; λ → ∞: sequential'] }[mode];
-    const subs = t => t.replace(/L_C(ⱼ?)/g, (m, j) => `L<tspan font-size="13" dy="4">C${j ? 'j' : ''}</tspan><tspan dy="-4"></tspan>`)
-      .replace(/L_Y/g, 'L<tspan font-size="13" dy="4">Y</tspan><tspan dy="-4"></tspan>');
+      joint: ['ĝ, f̂ = argmin Σ [ L_Y(f(g(x)), y) + λ Σⱼ L_Cⱼ(g<tspan font-size="15" dy="4">j</tspan><tspan dy="-4">(x), c</tspan><tspan font-size="15" dy="4">j</tspan><tspan dy="-4">)</tspan> ]', 'λ → 0: a standard model; λ → ∞: sequential'] }[mode];
+    const subs = t => t.replace(/L_C(ⱼ?)/g, (m, j) => `L<tspan font-size="15" dy="4">C${j ? 'j' : ''}</tspan><tspan dy="-4"></tspan>`)
+      .replace(/L_Y/g, 'L<tspan font-size="15" dy="4">Y</tspan><tspan dy="-4"></tspan>');
     s += T(W / 2, H - 46, subs(eq[0]), { a: 'middle', fs: 20 }) + T(W / 2, H - 14, subs(eq[1]), { a: 'middle', fs: 18, fill: 'var(--ink-2)' });
     put(h, SVG(W, H, s));
     b.setReadout({
@@ -1571,8 +1597,8 @@ function wLeak(mount) {
     }
     s += line(X(0.5), Y(0.4), X(0.5), Y(1), 'var(--red)', 1.4, .8, '5 4') + line(X(0.4), Y(0.5), X(1), Y(0.5), 'var(--red)', 1.4, .8, '5 4');
     s += T(X(0.51), Y(0.42), 'threshold 0.5', { fs: 14, fill: 'var(--red)' });
-    s += T(x0 + 150, y0 + 48, 'ĉ<tspan font-size="12" dy="4">fur</tspan><tspan dy="-4"> = p(fur | x)</tspan>', { a: 'middle', fs: 17 });
-    s += T(30, Y(0.7), 'ĉ<tspan font-size="12" dy="4">tail</tspan>', { a: 'middle', fs: 17, extra: `transform="rotate(-90 30 ${Y(0.7)})"` });
+    s += T(x0 + 150, y0 + 48, 'ĉ<tspan font-size="15" dy="4">fur</tspan><tspan dy="-4"> = p(fur | x)</tspan>', { a: 'middle', fs: 17 });
+    s += T(30, Y(0.7), 'ĉ<tspan font-size="15" dy="4">tail</tspan>', { a: 'middle', fs: 17, extra: `transform="rotate(-90 30 ${Y(0.7)})"` });
     if (view === 'soft') {
       s += line(X(0.4), Y(0.4), X(1), Y(1), 'var(--ink-2)', 1.6, .7, '8 5');
       s += T(X(0.98), Y(0.995) - 6, 'f: fur > tail → cat', { a: 'end', fs: 14, fill: 'var(--ink-2)' });
@@ -1706,7 +1732,7 @@ function wFM(mount) {
       const x = x0 + j * cw + cw / 2, on = j === selC;
       if (on) s += `<rect x="${x - cw / 2 + 3}" y="${y0 - 6}" width="${cw - 6}" height="${10 * rh + 8}" rx="6" fill="var(--tint-key)"/>`;
       s += `<g data-c="${j}" style="cursor:pointer"><rect x="${x - 12}" y="4" width="70" height="${y0 - 12}" fill="transparent"/>`
-        + T(x, y0 - 14, nm.replace(/_/g, ' '), { fs: 15, w: on ? 700 : 400, fill: on ? 'var(--navy)' : 'var(--ink-2)', extra: `transform="rotate(-38 ${x} ${y0 - 14})"` }) + '</g>';
+        + T(x, y0 - 14, nm.replace(/_/g, ' '), { fs: 17.5, raw: true, w: on ? 700 : 400, fill: on ? 'var(--navy)' : 'var(--ink-2)', extra: `transform="rotate(-38 ${x} ${y0 - 14})"` }) + '</g>';
     });
     F.classes.forEach((nm, k) => {
       const y = y0 + k * rh, on = k === selR;
@@ -1781,6 +1807,35 @@ Object.assign(window.DECKW, { arch: wArch, train: wTrain, intervene: wIntervene,
    slide is shown.
    ========================================================================== */
 'use strict';
+/* Readability in class (2026-12-14): the figures of the notes were drawn for a page read at arm's
+   length, with canvas labels of 9 to 13 px. On the stage every canvas font below 20 px grows by
+   2 px, with a floor of 16 px. A figure whose text must fit in small cells sets its own floor
+   with data-fontmin="N" on its mount, or turns it off with data-fontmin="off" (e.g. the entries of
+   a large matrix, which must fit in their cells). */
+(function () {
+  const d = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'font');
+  if (!d || !d.set) return;
+  const floorOf = new WeakMap();
+  function floor(cv) {
+    let f = floorOf.get(cv);
+    if (f !== undefined) return f;
+    const m = cv && cv.closest ? cv.closest('[data-fontmin]') : null;
+    f = m ? (m.dataset.fontmin === 'off' ? 0 : +m.dataset.fontmin) : 16;
+    if (cv && cv.isConnected) floorOf.set(cv, f);
+    return f;
+  }
+  Object.defineProperty(CanvasRenderingContext2D.prototype, 'font', {
+    configurable: true,
+    get() { return d.get.call(this); },
+    set(v) {
+      const F = floor(this.canvas);
+      if (!F) { d.set.call(this, v); return; }
+      d.set.call(this, String(v).replace(/(\d+(?:\.\d+)?)px/, (m, s) => {
+        s = +s; return (s < 20 ? Math.max(F, s + 2) : s) + 'px'; }));
+    },
+  });
+})();
+
 /* Figures of hidden slides can be redrawn at the minimum canvas size (10 px), where some widgets of
    the notes compute a negative radius; clamp it instead of throwing. */
 (function () {

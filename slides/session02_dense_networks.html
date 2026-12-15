@@ -185,8 +185,8 @@ mjx-container[display="true"] { margin: .45em 0 !important; }
 .ctl-check { flex-direction: row; align-items: center; gap: 7px; }
 .ctl-check input { accent-color: var(--petrold); }
 .ctl-hint { display: none; }
-.seg { display: flex; border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; }
-.seg-btn { flex: 1; padding: 6px 6px; border: 0; background: transparent; cursor: pointer;
+.seg { display: flex; flex-wrap: wrap; border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; }
+.seg-btn { flex: 1 1 auto; padding: 6px 6px; border: 0; background: transparent; cursor: pointer;
   font: 500 12.5px/1.3 var(--sans); color: var(--muted); }
 .seg-btn.on { background: var(--petrold); color: var(--paper); }
 .btn { font: 500 12.5px/1.3 var(--sans); padding: 6px 10px; border: 1px solid var(--rule); background: var(--surface);
@@ -564,6 +564,32 @@ body.no-notelinks .notes-link { display: none; }
 .foot .mark .uc3m-logo { height: 15px; }
 .title-logo { position: absolute; top: 46px; right: 56px; height: 52px; }
 .title-logo .uc3m-logo { height: 52px; }
+
+/* ------------------------------------------------- readability in class (2026-12-14) ----------
+   On the 1280 x 720 stage no text of the content area is smaller than 16 px, so that the back
+   rows can read figures, controls and readouts.
+   Citations, the footer and the navigation are the only exceptions. Canvas text of the figures
+   gets the same floor in deck.js; fontcheck.js measures all of it. */
+.slide.title .kicker, .slide.section .kicker { font-size: 16px; }
+.box .bt, .card .kick { font-size: 16px; }
+.cv-cap { font-size: 16px; }
+.ctl-name, .seg-btn, .btn, .ctl-value { font-size: 16px; }
+.ctl-marks { height: 19px; }
+.ctl-mark { font-size: 16px; }
+.bench-body { grid-template-columns: minmax(0, 1fr) 270px; }
+.bench-legend { font-size: 16px; }
+.readout, .codeline { font-size: 16px; }
+.slide .sub { font-size: 17px; }
+.tiny { font-size: 17px; }
+table.plain th { font-size: 16px; }
+.blocks .tag { font-size: 16px; }
+.sess .t { font-size: 16px; }
+.sessinfo .k { font-size: 16px; }
+.tl-ev .nm { font-size: 16px; }
+.controls { gap: 9px; }
+.ctl { gap: 3px; }
+.sess { height: auto; min-height: 96px; }
+.sess .t { -webkit-line-clamp: 3; }
 
 </style>
 <script>window.MathJax = {"tex": {"inlineMath": [["\\(", "\\)"]], "displayMath": [["$$", "$$"]], "macros": {"xv": "\\mathbf{x}", "wv": "\\mathbf{w}", "Wm": "\\mathbf{W}", "gv": "\\mathbf{g}", "Hm": "\\mathbf{H}", "Xm": "\\mathbf{X}", "yv": "\\mathbf{y}", "zv": "\\mathbf{z}", "pv": "\\mathbf{p}", "uv": "\\mathbf{u}", "data": "\\mathcal{D}", "sig": "\\sigma", "Loss": "\\mathcal{L}", "R": "\\mathbb{R}", "E": "\\mathbb{E}", "given": "\\,|\\,", "argmin": "\\mathop{\\mathrm{arg\\,min}}", "ind": ["\\mathbb{1}\\!\\left[#1\\right]", 1], "hv": "\\mathbf{h}", "bv": "\\mathbf{b}", "dv": "\\boldsymbol{\\delta}", "Lreg": "\\mathcal{L}_\\lambda", "pred": "\\hat{y}", "N": "\\mathcal{N}"}, "packages": {"[+]": ["boldsymbol"]}}, "svg": {"fontCache": "global", "scale": 1.0}, "options": {"skipHtmlTags": ["script", "noscript", "style", "textarea", "pre", "code"]}, "loader": {"load": ["[tex]/boldsymbol"]}};</script>
@@ -964,7 +990,7 @@ body.no-notelinks .notes-link { display: none; }
         </ul>
       </div>
       <div>
-        <svg viewBox="0 0 360 275" style="width:360px;display:block" role="img" aria-label="Test accuracy against training set size"><g font-family="Carlito" fill="var(--ink)"><text x="0" y="16" font-size="17" font-weight="700" fill="var(--navy)">Test accuracy, running example</text><line x1="44" y1="230.0" x2="350" y2="230.0" stroke="var(--grid-faint)" stroke-width="1"/><text x="38" y="235.0" text-anchor="end" font-size="15" fill="var(--muted)">75%</text><line x1="44" y1="150.8" x2="350" y2="150.8" stroke="var(--grid-faint)" stroke-width="1"/><text x="38" y="155.8" text-anchor="end" font-size="15" fill="var(--muted)">80%</text><line x1="44" y1="71.7" x2="350" y2="71.7" stroke="var(--grid-faint)" stroke-width="1"/><text x="38" y="76.7" text-anchor="end" font-size="15" fill="var(--muted)">85%</text><line x1="44" y1="47.9" x2="350" y2="47.9" stroke="var(--b5)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="48" y="41.9" text-anchor="start" font-size="15" fill="var(--b5)">Bayes ceiling 86.5%</text><line x1="98" y1="104.9" x2="195" y2="144.5" stroke="var(--b3)" stroke-width="2"/><line x1="195" y1="144.5" x2="292" y2="57.4" stroke="var(--b3)" stroke-width="2"/><circle cx="98" cy="104.9" r="7" fill="var(--b3)"/><text x="98" y="90.9" text-anchor="middle" font-size="19" font-weight="700">82.9%</text><text x="98" y="254" text-anchor="middle" font-size="17">150</text><circle cx="195" cy="144.5" r="7" fill="var(--b3)"/><text x="195" y="170.5" text-anchor="middle" font-size="19" font-weight="700">80.4%</text><text x="195" y="254" text-anchor="middle" font-size="17">600</text><circle cx="292" cy="57.4" r="7" fill="var(--b3)"/><text x="292" y="85.4" text-anchor="middle" font-size="19" font-weight="700">85.9%</text><text x="292" y="254" text-anchor="middle" font-size="17">5000</text><text x="195" y="273" text-anchor="middle" font-size="14" fill="var(--muted)">training points</text></g></svg>
+        <svg viewBox="0 0 360 275" style="width:360px;display:block" role="img" aria-label="Test accuracy against training set size"><g font-family="Carlito" fill="var(--ink)"><text x="0" y="16" font-size="17" font-weight="700" fill="var(--navy)">Test accuracy, running example</text><line x1="44" y1="230.0" x2="350" y2="230.0" stroke="var(--grid-faint)" stroke-width="1"/><text x="38" y="235.0" text-anchor="end" font-size="16" fill="var(--muted)">75%</text><line x1="44" y1="150.8" x2="350" y2="150.8" stroke="var(--grid-faint)" stroke-width="1"/><text x="38" y="155.8" text-anchor="end" font-size="16" fill="var(--muted)">80%</text><line x1="44" y1="71.7" x2="350" y2="71.7" stroke="var(--grid-faint)" stroke-width="1"/><text x="38" y="76.7" text-anchor="end" font-size="16" fill="var(--muted)">85%</text><line x1="44" y1="47.9" x2="350" y2="47.9" stroke="var(--b5)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="48" y="41.9" text-anchor="start" font-size="16" fill="var(--b5)">Bayes ceiling 86.5%</text><line x1="98" y1="104.9" x2="195" y2="144.5" stroke="var(--b3)" stroke-width="2"/><line x1="195" y1="144.5" x2="292" y2="57.4" stroke="var(--b3)" stroke-width="2"/><circle cx="98" cy="104.9" r="7" fill="var(--b3)"/><text x="98" y="90.9" text-anchor="middle" font-size="19" font-weight="700">82.9%</text><text x="98" y="254" text-anchor="middle" font-size="17">150</text><circle cx="195" cy="144.5" r="7" fill="var(--b3)"/><text x="195" y="170.5" text-anchor="middle" font-size="19" font-weight="700">80.4%</text><text x="195" y="254" text-anchor="middle" font-size="17">600</text><circle cx="292" cy="57.4" r="7" fill="var(--b3)"/><text x="292" y="85.4" text-anchor="middle" font-size="19" font-weight="700">85.9%</text><text x="292" y="254" text-anchor="middle" font-size="17">5000</text><text x="195" y="273" text-anchor="middle" font-size="16" fill="var(--muted)">training points</text></g></svg>
         
       </div>
     </div>
@@ -1333,7 +1359,7 @@ class Plot {
     this.ylim = ylim.slice();
     this.base = { xlim: xlim.slice(), ylim: ylim.slice() };
     this.equal = equal;                   // one unit of x = one unit of y on screen
-    this.pad = pad;                       // left, right, bottom, top
+    this.pad = pad[0] >= 24 ? [pad[0] + 20, pad[1], pad[2] >= 20 ? Math.max(pad[2] + 12, 42) : pad[2], pad[3]] : pad;  /* deck: room for 16 px axis text */                       // left, right, bottom, top
     this.resize();
   }
   setLimits(xlim, ylim) {
@@ -1407,7 +1433,7 @@ class Plot {
     c.fillStyle = muted;
     if (xlabel) { c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(xlabel, (B.x0 + B.x1) / 2, this.h - 1); }
     if (ylabel) {
-      c.save(); c.translate(10, (B.y0 + B.y1) / 2); c.rotate(-Math.PI / 2);
+      c.save(); c.translate(3, (B.y0 + B.y1) / 2); c.rotate(-Math.PI / 2);
       c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(ylabel, 0, 0); c.restore();
     }
     c.restore();
@@ -3721,7 +3747,7 @@ class Plot {
     this.ylim = ylim.slice();
     this.base = { xlim: xlim.slice(), ylim: ylim.slice() };
     this.equal = equal;                   // one unit of x = one unit of y on screen
-    this.pad = pad;                       // left, right, bottom, top
+    this.pad = pad[0] >= 24 ? [pad[0] + 20, pad[1], pad[2] >= 20 ? Math.max(pad[2] + 12, 42) : pad[2], pad[3]] : pad;  /* deck: room for 16 px axis text */                       // left, right, bottom, top
     this.resize();
   }
   setLimits(xlim, ylim) {
@@ -3795,7 +3821,7 @@ class Plot {
     c.fillStyle = muted;
     if (xlabel) { c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(xlabel, (B.x0 + B.x1) / 2, this.h - 1); }
     if (ylabel) {
-      c.save(); c.translate(10, (B.y0 + B.y1) / 2); c.rotate(-Math.PI / 2);
+      c.save(); c.translate(3, (B.y0 + B.y1) / 2); c.rotate(-Math.PI / 2);
       c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(ylabel, 0, 0); c.restore();
     }
     c.restore();
@@ -4869,7 +4895,8 @@ function widgetNetwork(mount) {
 
   function onMove(ev) {
     const r = cv.getBoundingClientRect();
-    const hit = pick(ev.clientX - r.left, ev.clientY - r.top);
+    const k = r.width / (cv.clientWidth || r.width);
+    const hit = pick((ev.clientX - r.left) / k, (ev.clientY - r.top) / k);
     cv.style.cursor = hit ? 'pointer' : 'default';
     if (hit && (hit.kind !== st.sel.kind || hit.m !== st.sel.m || hit.j !== st.sel.j || hit.i !== st.sel.i)) {
       st.sel = hit; draw();
@@ -5725,7 +5752,8 @@ function widgetPasses(mount) {
   }
   function onMove(ev) {
     const r = cv.getBoundingClientRect();
-    const hit = pickEdge(ev.clientX - r.left, ev.clientY - r.top);
+    const k = r.width / (cv.clientWidth || r.width);
+    const hit = pickEdge((ev.clientX - r.left) / k, (ev.clientY - r.top) / k);
     cv.style.cursor = hit ? 'pointer' : 'default';
     const same = hit && st.sel && hit.m === st.sel.m && hit.j === st.sel.j && hit.i === st.sel.i;
     if (!same && (hit || st.sel)) { st.sel = hit; draw(); }
@@ -6141,7 +6169,7 @@ class Plot {
     this.ylim = ylim.slice();
     this.base = { xlim: xlim.slice(), ylim: ylim.slice() };
     this.equal = equal;                   // one unit of x = one unit of y on screen
-    this.pad = pad;                       // left, right, bottom, top
+    this.pad = pad[0] >= 24 ? [pad[0] + 20, pad[1], pad[2] >= 20 ? Math.max(pad[2] + 12, 42) : pad[2], pad[3]] : pad;  /* deck: room for 16 px axis text */                       // left, right, bottom, top
     this.resize();
   }
   setLimits(xlim, ylim) {
@@ -6215,7 +6243,7 @@ class Plot {
     c.fillStyle = muted;
     if (xlabel) { c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(xlabel, (B.x0 + B.x1) / 2, this.h - 1); }
     if (ylabel) {
-      c.save(); c.translate(10, (B.y0 + B.y1) / 2); c.rotate(-Math.PI / 2);
+      c.save(); c.translate(3, (B.y0 + B.y1) / 2); c.rotate(-Math.PI / 2);
       c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(ylabel, 0, 0); c.restore();
     }
     c.restore();
@@ -8352,6 +8380,41 @@ Object.assign(window.DECKW = window.DECKW || {}, { net: wNet, dropout: wDropout,
    slide is shown.
    ========================================================================== */
 'use strict';
+/* Readability in class (2026-12-14): the figures of the notes were drawn for a page read at arm's
+   length, with canvas labels of 9 to 13 px. On the stage every canvas font below 20 px grows by
+   2 px, with a floor of 16 px. A figure whose text must fit in small cells sets its own floor
+   with data-fontmin="N" on its mount, or turns it off with data-fontmin="off" (e.g. the entries of
+   a large matrix, which must fit in their cells). */
+(function () {
+  const d = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'font');
+  if (!d || !d.set) return;
+  const floorOf = new WeakMap();
+  function floor(cv) {
+    let f = floorOf.get(cv);
+    if (f !== undefined) return f;
+    const m = cv && cv.closest ? cv.closest('[data-fontmin]') : null;
+    f = m ? (m.dataset.fontmin === 'off' ? 0 : +m.dataset.fontmin) : 16;
+    if (cv && cv.isConnected) floorOf.set(cv, f);
+    return f;
+  }
+  Object.defineProperty(CanvasRenderingContext2D.prototype, 'font', {
+    configurable: true,
+    get() { return d.get.call(this); },
+    set(v) {
+      const F = floor(this.canvas);
+      if (!F) { d.set.call(this, v); return; }
+      d.set.call(this, String(v).replace(/(\d+(?:\.\d+)?)px/, (m, s) => {
+        s = +s; return (s < 20 ? Math.max(F, s + 2) : s) + 'px'; }));
+    },
+  });
+})();
+
+/* Figures of hidden slides can be redrawn at the minimum canvas size (10 px), where some widgets of
+   the notes compute a negative radius; clamp it instead of throwing. */
+(function () {
+  const arc = CanvasRenderingContext2D.prototype.arc;
+  CanvasRenderingContext2D.prototype.arc = function (x, y, r, a0, a1, ccw) { return arc.call(this, x, y, Math.max(0, r), a0, a1, ccw); };
+})();
 (function () {
   const stage = document.querySelector('.deckstage');
   const slides = [...document.querySelectorAll('.slide')];

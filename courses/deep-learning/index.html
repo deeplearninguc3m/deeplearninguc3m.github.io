@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Deep Learning: sessions and slides of the course, Deep Learning @ uc3m.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<title>Deep Learning | Deep Learning @ uc3m</title>
+<style>*,*::before,*::after{box-sizing:border-box} img{max-width:100%} [hidden]{display:none!important}</style>
+<style>
+
+/* ==========================================================================
+   Deep Learning with Neural Networks: the shared look of every chapter.
+   Palette and box language are the course house style; the typography is its
+   screen equivalent (Source Serif for the argument, IBM Plex for the
+   instruments). Every color is a token so both themes come from one set.
+   ========================================================================== */
+
+:root {
+  /* ground + ink */
+  --paper:      #FBF9F5;
+  --surface:    #FFFFFF;
+  --bench:      #F3F1EC;
+  --ink:        #14323B;
+  --ink-2:      #33525C;
+  --muted:      #5C6B70;
+  --rule:       #D9E0DE;
+  --grid:       #B9C6C4;
+  --grid-faint: #E8EDEB;
+  /* accents (the course palette) */
+  --petrol:     #2B8A94;
+  --petrold:    #1E6E78;
+  --amber:      #B8821F;
+  --plum:       #6E4B6E;
+  --rose:       #B0506A;
+  --slate:      #5C6B70;
+  /* box tints */
+  --tint-intuition: #E6F1F1;
+  --tint-key:       #FBF1DC;
+  --tint-deep:      #F0EAF0;
+  --tint-example:   #EDEFEC;
+  --tint-pitfall:   #FAEAEE;
+  --tint-code:      #FFFFFF;
+  /* probability field: petrol → neutral → rose */
+  --field-lo:  #2B8A94;
+  --field-mid: #F3F1EC;
+  --field-hi:  #B0506A;
+  /* status */
+  --good: #1E6E78;
+  --warn: #B8821F;
+  --bad:  #B0506A;
+
+  --wide: min(1000px, calc(100vw - 3rem));
+  --col: 40rem;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:      #0D1A1E;
+    --surface:    #122327;
+    --bench:      #16292E;
+    --ink:        #E7EFEC;
+    --ink-2:      #C0D2D1;
+    --muted:      #93A7AB;
+    --rule:       #263C41;
+    --grid:       #355056;
+    --grid-faint: #1B3036;
+    --petrol:     #57B7C0;
+    --petrold:    #7FCDD3;
+    --amber:      #DFAE55;
+    --plum:       #B695B6;
+    --rose:       #E08FA4;
+    --slate:      #93A7AB;
+    --tint-intuition: #102E33;
+    --tint-key:       #2B2415;
+    --tint-deep:      #221C26;
+    --tint-example:   #17262A;
+    --tint-pitfall:   #2B1920;
+    --tint-code:      #0E1F23;
+    --field-lo:  #1E6E78;
+    --field-mid: #16292E;
+    --field-hi:  #A34A62;
+    --good: #7FCDD3;
+    --warn: #DFAE55;
+    --bad:  #E08FA4;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper:      #0D1A1E;
+  --surface:    #122327;
+  --bench:      #16292E;
+  --ink:        #E7EFEC;
+  --ink-2:      #C0D2D1;
+  --muted:      #93A7AB;
+  --rule:       #263C41;
+  --grid:       #355056;
+  --grid-faint: #1B3036;
+  --petrol:     #57B7C0;
+  --petrold:    #7FCDD3;
+  --amber:      #DFAE55;
+  --plum:       #B695B6;
+  --rose:       #E08FA4;
+  --slate:      #93A7AB;
+  --tint-intuition: #102E33;
+  --tint-key:       #2B2415;
+  --tint-deep:      #221C26;
+  --tint-example:   #17262A;
+  --tint-pitfall:   #2B1920;
+  --tint-code:      #0E1F23;
+  --field-lo:  #1E6E78;
+  --field-mid: #16292E;
+  --field-hi:  #A34A62;
+  --good: #7FCDD3;
+  --warn: #DFAE55;
+  --bad:  #E08FA4;
+  color-scheme: dark;
+}
+
+/* ----------------------------------------------------------------- base -- */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Source Serif 4", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  font-size: 17.5px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a { color: var(--petrold); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--petrol); outline-offset: 2px; border-radius: 2px;
+}
+
+.page {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 0 2.5rem;
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 6rem;
+}
+main { min-width: 0; width: 100%; max-width: var(--col); margin: 0 auto; }
+
+/* ----------------------------------------------------------------- rail -- */
+.rail { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; padding: 3.2rem 0 2rem; }
+.rail-title {
+  font: 600 11px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+  margin: 0 0 .9rem;
+}
+.rail ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .1rem; }
+.rail a {
+  display: grid; grid-template-columns: 1.4rem 1fr; gap: .35rem;
+  font: 400 13.5px/1.35 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--muted); text-decoration: none; padding: .32rem .5rem .32rem 0;
+  border-left: 2px solid transparent; padding-left: .6rem;
+}
+.rail a:hover { color: var(--ink); }
+.rail a .n { color: var(--petrol); font-variant-numeric: tabular-nums; }
+.rail a.on { color: var(--ink); border-left-color: var(--petrol); font-weight: 500; }
+.rail a.pending, .toc-mobile a.pending { color: var(--muted); opacity: .45; cursor: default; }
+.rail a.pending::after {
+  content: "soon"; grid-column: 2; font-size: 9.5px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--amber); opacity: .8;
+}
+.xref-soon { color: var(--muted); border-bottom: 1px dotted var(--rule); cursor: help; }
+.rail-foot { margin-top: 1.4rem; padding-left: .6rem; }
+.rail-foot a { padding: .2rem 0; }
+
+.themebtn {
+  margin-top: 1rem; margin-left: .6rem;
+  font: 500 11.5px/1 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .06em; text-transform: uppercase;
+  background: transparent; color: var(--muted);
+  border: 1px solid var(--rule); border-radius: 999px;
+  padding: .45rem .75rem; cursor: pointer;
+}
+.themebtn:hover { color: var(--ink); border-color: var(--petrol); }
+
+/* ------------------------------------------------------------ masthead -- */
+.masthead { padding: 3.2rem 0 0; }
+.eyebrow {
+  font: 600 11px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--petrol);
+}
+.masthead .rule { height: 1.5px; background: var(--petrol); margin: .7rem 0 1.4rem; }
+.masthead h1 {
+  font: 600 clamp(1.9rem, 4.4vw, 2.6rem)/1.15 "IBM Plex Sans", system-ui, sans-serif;
+  margin: 0 0 .6rem; letter-spacing: -.015em; text-wrap: balance;
+}
+.masthead h1 span { display: block; color: var(--ink-2); font-weight: 400; font-size: .72em; margin-top: .3rem; }
+.masthead .dek { color: var(--muted); font-size: 1.05rem; margin: 0 0 1.2rem; max-width: 34rem; }
+.masthead .by { font: 400 14px/1.5 "IBM Plex Sans", system-ui, sans-serif; color: var(--ink-2); }
+.masthead .by em { color: var(--muted); font-style: normal; display: block; font-size: 13px; }
+
+.howto {
+  margin: 2rem 0 2.6rem; padding: 1.2rem 1.3rem;
+  background: var(--tint-intuition); border: 1px solid color-mix(in srgb, var(--petrol) 30%, transparent);
+  border-radius: 3px;
+}
+.howto h2 {
+  font: 600 11px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--petrold); margin: 0 0 .7rem;
+}
+.howto p { margin: 0 0 .7rem; font-size: .96rem; }
+.howto ul { list-style: none; margin: .2rem 0 0; padding: 0; display: grid; gap: .3rem; font-size: .94rem; }
+.howto li { display: grid; grid-template-columns: 1.4rem 1fr; }
+.howto .k { font-weight: 600; }
+
+/* -------------------------------------------------------------- prose --- */
+.prose { margin-top: 2.4rem; }
+.prose p { margin: 0 0 1.05rem; }
+.sec-h {
+  font: 600 1.42rem/1.25 "IBM Plex Sans", system-ui, sans-serif;
+  margin: 3.4rem 0 1.1rem; padding-bottom: .5rem;
+  border-bottom: 1.5px solid var(--petrol);
+  display: flex; align-items: baseline; gap: .7rem; text-wrap: balance;
+}
+.sec-h .secnum {
+  font-size: .72em; font-variant-numeric: tabular-nums;
+  background: var(--petrold); color: var(--paper);
+  padding: .12em .5em; border-radius: 2px; flex: none;
+}
+.sub-h {
+  font: 600 1.06rem/1.3 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--petrold); margin: 2rem 0 .7rem;
+}
+.par-h {
+  font: 600 .96rem/1.3 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--plum); margin: 1.5rem 0 .5rem;
+}
+.xref { font-variant-numeric: tabular-nums; }
+code {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .88em; background: var(--tint-example); padding: .1em .32em; border-radius: 2px;
+}
+
+/* --------------------------------------------------------------- boxes -- */
+.box { margin: 1.5rem 0; border-radius: 3px; padding: .95rem 1.15rem; }
+.box-head { display: flex; align-items: center; gap: .5rem; margin-bottom: .5rem; }
+.box-icon { font-size: .85rem; }
+.box-title {
+  font: 600 10.5px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .12em; text-transform: uppercase;
+}
+.box-body > p:last-child { margin-bottom: 0; }
+.box-body p { font-size: .97rem; }
+
+.box-intuition { background: var(--tint-intuition); border-left: 3px solid var(--petrol); }
+.box-intuition .box-icon, .box-intuition .box-title { color: var(--petrold); }
+.box-key { background: var(--tint-key); border: 1px solid var(--amber); }
+.box-key .box-icon, .box-key .box-title { color: var(--amber); }
+.box-example { background: var(--tint-example); border-left: 3px solid var(--slate); }
+.box-example .box-icon, .box-example .box-title { color: var(--slate); }
+.box-pitfall { background: var(--tint-pitfall); border-left: 3px solid var(--rose); }
+.box-pitfall .box-icon, .box-pitfall .box-title { color: var(--rose); }
+.box-code { background: var(--tint-code); border: 1px solid var(--ink); }
+.box-code .box-icon, .box-code .box-title { color: var(--ink); }
+.box-code .box-body { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .84rem; line-height: 1.75; }
+.box-code .ind { display: inline-block; width: 1.6em; }
+.box-code .cmt { color: var(--muted); font-style: italic; }
+
+/* lists carried over from the LaTeX source */
+.tex-list { margin: .2rem 0 1rem; padding-left: 1.25rem; }
+.tex-list li { margin: 0 0 .4rem; }
+.box-body .tex-list { margin-bottom: .2rem; font-size: .97rem; }
+
+details.box-deep { background: var(--tint-deep); border-left: 3px solid var(--plum); padding: 0; }
+details.box-deep summary {
+  display: flex; align-items: center; gap: .5rem; cursor: pointer;
+  padding: .8rem 1.15rem; list-style: none;
+}
+details.box-deep summary::-webkit-details-marker { display: none; }
+details.box-deep summary::after {
+  content: "+"; margin-left: auto; color: var(--plum);
+  font: 400 1.1rem/1 "IBM Plex Sans", system-ui, sans-serif;
+}
+details.box-deep[open] summary::after { content: "–"; }
+details.box-deep summary .box-icon, details.box-deep summary .box-title { color: var(--plum); }
+details.box-deep .box-hint {
+  font: 400 11.5px/1 "IBM Plex Sans", system-ui, sans-serif; color: var(--muted);
+  font-style: italic;
+}
+details.box-deep[open] .box-hint { display: none; }
+details.box-deep .box-body { padding: 0 1.15rem 1rem; }
+
+/* --------------------------------------------------------------- panel -- */
+.panel {
+  width: var(--wide);
+  margin: 2.2rem 0 2.4rem calc((100% - var(--wide)) / 2);
+}
+.panel figcaption {
+  font: 400 13.5px/1.55 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--ink-2); margin-top: .7rem; max-width: 46rem;
+}
+.panel figcaption .figlab { font-weight: 600; color: var(--petrold); }
+.panel-pending { display: none; }
+
+.bench {
+  background: var(--bench);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--petrol);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.bench-head {
+  display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap;
+  padding: .8rem 1.1rem .1rem;
+}
+.bench-title { font: 600 .98rem/1.3 "IBM Plex Sans", system-ui, sans-serif; margin: 0; }
+.bench-note {
+  font: 400 12px/1.4 "IBM Plex Sans", system-ui, sans-serif; color: var(--muted);
+  font-style: italic; margin-left: auto;
+}
+.bench-body { display: grid; grid-template-columns: minmax(0, 1fr) 15.5rem; gap: 0; align-items: stretch; }
+.stage { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem 1rem; padding: .8rem 1rem; min-width: 0; }
+.stage-3 { grid-template-columns: 1.15fr 1fr 1fr; }
+.stage-1 { grid-template-columns: 1fr; }
+.stage-1 canvas { max-height: 380px; }
+.cv-wrap { position: relative; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+.cv-wrap canvas { width: 100%; flex: 1 1 auto; min-height: 230px; max-height: 330px; display: block; touch-action: none; }
+
+.cv-cap {
+  font: 500 10.5px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+  margin-bottom: .1rem;
+}
+
+.controls {
+  border-left: 1px solid var(--rule);
+  padding: .9rem 1rem; display: flex; flex-direction: column; gap: .75rem;
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+.ctl { display: flex; flex-direction: column; gap: .3rem; }
+.ctl-label { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.ctl-name {
+  font: 500 12px/1.3 "IBM Plex Sans", system-ui, sans-serif; color: var(--ink-2);
+}
+.ctl-value {
+  font: 500 12px/1.3 "IBM Plex Mono", ui-monospace, monospace; color: var(--petrold);
+  font-variant-numeric: tabular-nums;
+}
+.ctl-track { position: relative; padding-bottom: .1rem; }
+.ctl-marks { position: relative; height: .9rem; }
+.ctl-mark {
+  position: absolute; top: 0; transform: translateX(-50%);
+  font: 500 9.5px/1 "IBM Plex Sans", system-ui, sans-serif; color: var(--amber);
+  white-space: nowrap;
+}
+.ctl-mark::before {
+  content: ""; position: absolute; left: 50%; top: -.55rem; width: 1px; height: .4rem;
+  background: var(--amber);
+}
+
+input[type="range"] {
+  -webkit-appearance: none; appearance: none; width: 100%; background: transparent; margin: 0;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 3px; background: var(--rule); border-radius: 2px;
+}
+input[type="range"]::-moz-range-track { height: 3px; background: var(--rule); border-radius: 2px; }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 15px; height: 15px; margin-top: -6px; border-radius: 50%;
+  background: var(--petrold); border: 2px solid var(--surface); cursor: grab;
+  box-shadow: 0 1px 2px rgba(0,0,0,.25);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 13px; height: 13px; border-radius: 50%;
+  background: var(--petrold); border: 2px solid var(--surface); cursor: grab;
+}
+
+.seg { display: flex; border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; }
+.seg-btn {
+  flex: 1; padding: .35rem .4rem; border: 0; background: transparent; cursor: pointer;
+  font: 500 11.5px/1.3 "IBM Plex Sans", system-ui, sans-serif; color: var(--muted);
+}
+.seg-btn.on { background: var(--petrold); color: var(--paper); }
+.ctl-toggle { gap: .35rem; }
+
+.ctl-buttons { flex-direction: row; flex-wrap: wrap; gap: .35rem; }
+.btn {
+  font: 500 11.5px/1.3 "IBM Plex Sans", system-ui, sans-serif;
+  padding: .38rem .6rem; border: 1px solid var(--rule); background: var(--surface);
+  color: var(--ink-2); border-radius: 3px; cursor: pointer;
+}
+.btn:hover { border-color: var(--petrol); color: var(--ink); }
+.btn-primary { background: var(--petrold); border-color: var(--petrold); color: var(--paper); }
+.btn-primary:hover { color: var(--paper); filter: brightness(1.08); }
+.ctl-check { flex-direction: row; align-items: center; gap: .45rem; }
+.ctl-check input { accent-color: var(--petrold); }
+.ctl-hint {
+  margin: auto 0 0; padding-top: .6rem; border-top: 1px dashed var(--rule);
+  font: 400 11.5px/1.55 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--muted);
+}
+.ctl-hint::first-line { font-weight: 500; }
+
+.bench-legend {
+  display: flex; flex-wrap: wrap; gap: .15rem 1.15rem;
+  padding: .45rem 1rem .5rem; border-top: 1px dashed var(--rule);
+  font: 400 12px/1.7 "IBM Plex Sans", system-ui, sans-serif; color: var(--ink-2);
+  background: var(--bench);
+}
+.bench-legend .lg { display: inline-flex; align-items: center; gap: .4rem; }
+.bench-legend .lg-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.bench-legend .lg-ring { width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+  border: 1.5px solid; background: transparent; }
+.bench-legend .lg-line { width: 15px; height: 2.4px; border-radius: 2px; display: inline-block; }
+.bench-legend .lg-dash { width: 15px; height: 0; display: inline-block;
+  border-top: 2px dashed; }
+.bench-legend .lg-band { width: 15px; height: 9px; border-radius: 2px; display: inline-block;
+  opacity: .45; }
+
+.readout {
+  display: flex; flex-wrap: wrap; gap: 0 1.2rem;
+  padding: .55rem 1.1rem; border-top: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  font: 400 12px/1.9 "IBM Plex Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.ro-k { color: var(--muted); }
+.ro-v { color: var(--ink); margin-left: .4em; }
+.ro.dim .ro-v { color: var(--muted); }
+.ro.live .ro-v { color: var(--petrold); }
+.ro.good .ro-v { color: var(--good); }
+.ro.warn .ro-v { color: var(--warn); }
+.ro.bad .ro-v { color: var(--bad); }
+
+.codeline {
+  padding: .5rem 1.1rem .6rem; border-top: 1px solid var(--rule);
+  font: 400 12px/1.6 "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--ink-2); background: var(--tint-code);
+  display: flex; gap: 1rem; flex-wrap: wrap;
+}
+.code-py { white-space: pre; }
+.code-cmt { color: var(--muted); font-style: italic; }
+
+/* ------------------------------------------------------------- codelab -- */
+.codelab {
+  margin: 1.7rem 0;
+  background: var(--tint-code);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--ink);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.codelab-head {
+  display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap;
+  padding: .6rem .9rem .2rem;
+}
+.codelab-head .eyebrow { color: var(--ink-2); }
+.codelab-note {
+  font: 400 11.5px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--muted); font-style: italic; margin-left: auto;
+}
+.codelab-body {
+  margin: 0; padding: .5rem .9rem .9rem;
+  font: 400 13px/1.85 "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--ink-2);
+  overflow-x: auto; white-space: pre;
+}
+.codelab-body .c-kw  { color: var(--plum); }
+.codelab-body .c-str { color: var(--petrold); }
+.codelab-body .c-num { color: var(--amber); }
+.codelab-body .c-cmt { color: var(--muted); font-style: italic; }
+
+.codenum {
+  font: 500 13px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--paper); background: var(--petrold);
+  border: 0; border-radius: 3px; padding: 0 .3em;
+  text-align: center; cursor: text;
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, black 18%, transparent);
+}
+.codenum:hover { filter: brightness(1.12); }
+.codenum:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
+.codenum-word { background: var(--plum); }
+
+/* --------------------------------------------------------------- misc --- */
+.eq { margin: 1rem 0; overflow-x: auto; overflow-y: hidden; }
+mjx-container { max-width: 100%; }
+mjx-container[display="true"] {
+  overflow-x: auto; overflow-y: hidden;
+  min-width: 0 !important;              /* MathJax sets one inline for the tag column */
+  margin: 1rem 0 !important; padding-block: 2px;
+}
+mjx-container[display="true"] > svg { max-width: none; }
+
+.endnote {
+  margin: 4rem 0 0; padding: 1.1rem 1.2rem; border: 1px dashed var(--rule);
+  border-radius: 3px; color: var(--muted); font-size: .95rem;
+}
+.endnote strong { color: var(--ink); }
+
+.toc-mobile { display: none; }
+
+@media (max-width: 1180px) {
+  .page { grid-template-columns: minmax(0, 1fr); }
+  .rail { display: none; }
+  .toc-mobile { display: block; margin: 1.5rem 0 0; }
+  .toc-mobile summary { font: 600 11px/1.4 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); cursor: pointer; }
+  .toc-mobile ol { list-style: none; padding: .6rem 0 0; margin: 0; display: grid; gap: .25rem; }
+  .toc-mobile a { font: 400 14px/1.4 "IBM Plex Sans", system-ui, sans-serif; color: var(--ink-2); text-decoration: none; }
+}
+@media (max-width: 900px) {
+  .bench-body { grid-template-columns: minmax(0, 1fr); }
+  .controls { border-left: 0; border-top: 1px solid var(--rule); }
+  .ctl { max-width: 26rem; }
+}
+@media (max-width: 900px) {
+  .stage-3 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 620px) {
+  body { font-size: 16.5px; }
+  .stage, .stage-3 { grid-template-columns: minmax(0, 1fr); }
+  .codelab-body { font-size: 12px; }
+  .page { padding: 0 1rem 4rem; }
+  :root { --wide: calc(100vw - 2rem); }
+}
+
+@media print {
+  .rail, .controls, .themebtn { display: none; }
+  .bench { break-inside: avoid; }
+}
+
+/* ==========================================================================
+   Site chrome: the bar that sits on top of every chapter, and the hub page.
+   Uses the same tokens as style.css.
+   ========================================================================== */
+
+/* ---- the bar on every chapter ---- */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; gap: .55rem;
+  padding: .5rem max(1.2rem, calc((100vw - var(--wide)) / 2));
+  background: color-mix(in srgb, var(--paper) 96%, transparent);
+  backdrop-filter: saturate(1.2) blur(8px);
+  border-bottom: 1px solid var(--rule);
+  font: 400 13px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--muted);
+}
+.topbar a { color: var(--ink-2); text-decoration: none; }
+.topbar a:hover { color: var(--petrold); }
+.tb-home { font-weight: 600; letter-spacing: .01em; white-space: nowrap; }
+.tb-sep { color: var(--rule); }
+.tb-ch { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tb-ch b { color: var(--ink-2); font-weight: 500; }
+.tb-nav { margin-left: auto; display: flex; align-items: center; gap: .1rem; flex: none; }
+.tb-nav a, .tb-nav span {
+  padding: .2rem .5rem; border-radius: 3px; white-space: nowrap;
+  border: 1px solid transparent;
+}
+.tb-nav a:hover { border-color: var(--rule); background: var(--surface); }
+.tb-nav .off { color: var(--muted); opacity: .4; }
+@media (max-width: 700px) {
+  .tb-ch { display: none; }
+  .tb-sep { display: none; }
+}
+/* the rail sits under the bar rather than behind it */
+.page { padding-top: 0; }
+.rail { top: 2.6rem; height: calc(100vh - 2.6rem); }
+
+/* ---- the hub ---- */
+.hub { max-width: var(--wide); margin: 0 auto; padding: 0 1.2rem 5rem; }
+.hub-head { padding: 4rem 0 0; max-width: 47rem; }
+.hub-head .eyebrow {
+  font: 500 12px/1 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--petrol); margin: 0;
+}
+.hub-head .rule { height: 1.5px; background: var(--petrol); margin: .7rem 0 1.4rem; }
+.hub-head h1 {
+  font: 600 clamp(2.1rem, 5vw, 3rem)/1.08 "Source Serif 4", Georgia, serif;
+  color: var(--ink); margin: 0 0 .5rem; letter-spacing: -.015em;
+}
+.hub-head .dek { color: var(--ink-2); font-size: 1.08rem; margin: 0 0 .8rem; }
+.hub-head .dek2 { color: var(--muted); font-size: .98rem; margin: 0 0 1.2rem; }
+.hub-head .by { font: 400 14px/1.6 "IBM Plex Sans", system-ui, sans-serif; color: var(--muted); }
+.hub-head .by b { color: var(--ink-2); font-weight: 500; }
+
+.hub h2.hub-h {
+  font: 600 .78rem/1 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--muted);
+  margin: 3.2rem 0 1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--rule);
+}
+
+.chlist { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.chcard {
+  display: grid; grid-template-columns: 3.2rem 1fr; align-items: baseline;
+  gap: 0 1rem; padding: 1rem 1.2rem; border: 1px solid var(--rule); border-radius: 4px;
+  background: var(--surface); text-decoration: none; color: inherit;
+  transition: border-color .15s, transform .15s;
+}
+a.chcard:hover { border-color: var(--petrol); transform: translateY(-1px); }
+.chcard .num {
+  grid-column: 1; grid-row: 1 / span 3;
+  font: 600 1.55rem/1 "Source Serif 4", Georgia, serif; color: var(--petrol);
+  font-variant-numeric: tabular-nums;
+}
+.chcard .t { grid-column: 2; grid-row: 1;
+  font: 600 1.06rem/1.3 "Source Serif 4", Georgia, serif; color: var(--ink); margin: 0; }
+.chcard .t em { font-style: normal; font-weight: 400; color: var(--ink-2); }
+.chcard .b { grid-column: 2; grid-row: 2; color: var(--ink-2); font-size: .93rem;
+  margin: .35rem 0 0; max-width: 46rem; }
+.chcard .s { grid-column: 2; grid-row: 3; margin: .5rem 0 0;
+  font: 400 12px/1.6 "IBM Plex Sans", system-ui, sans-serif; color: var(--muted); }
+.chcard.soon { background: transparent; border-style: dashed; }
+.chcard.soon .num, .chcard.soon .t { color: var(--muted); }
+.chcard.soon .s { font-style: italic; }
+@media (max-width: 640px) {
+  .chcard { grid-template-columns: 2.2rem 1fr; }
+  .chcard .t, .chcard .b, .chcard .s { grid-column: 2; }
+}
+
+.hub-foot { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--rule);
+  color: var(--muted); font-size: .9rem; max-width: 40rem; }
+.hub-foot p { margin: 0 0 .6rem; }
+.hub .themebtn { position: fixed; right: 1rem; bottom: 1rem; background: var(--surface); }
+
+
+/* phones: the topbar is the only thing that does not fit at 390px */
+@media (max-width: 640px) {
+  .topbar { flex-wrap: wrap; row-gap: .2rem; }
+  .tb-sep, .tb-ch { display: none; }
+  .tb-nav { margin-left: auto; }
+}
+
+/* ==========================================================================
+   Deep Learning @ uc3m: theme of the hub pages (home, notes index, course
+   pages), loaded after hub.css. Same look as the chapter pages: white page,
+   Carlito, UC3M navy and blues, grays, and the data colors of palette B.
+   ========================================================================== */
+:root {
+  --paper: #FFFFFF; --surface: #FFFFFF; --bench: #F5F7FA;
+  --ink: #1B2230; --ink-2: #384152; --muted: #636B78;
+  --rule: #D6DBE3; --grid: #BCC4CF; --grid-faint: #E9ECF1;
+  --navy: #0B2A6F; --blue: #1F4FA0; --blue-2: #3A6CC0; --sky: #EAF0F9; --gray-t: #F2F4F7;
+  --red: #A8322D; --red-t: #FBEFEE;
+  --petrol: #1F4FA0; --petrold: #0B2A6F; --amber: #C08A1E; --plum: #6F93DD; --rose: #A8322D; --slate: #636B78;
+  --sans: "Carlito", "Calibri", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #11151C; --surface: #161B24; --bench: #1A202B;
+  --ink: #E6E9EF; --ink-2: #C5CBD6; --muted: #949CAA;
+  --rule: #2B3342; --grid: #3A4456; --grid-faint: #222A36;
+  --navy: #9DB8F0; --blue: #8AAAE8; --blue-2: #6F93DD; --sky: #18233A; --gray-t: #1C222D;
+  --red: #E58C86; --red-t: #2A1A1C;
+  --petrol: #6F93DD; --petrold: #9DB8F0; --amber: #DFAE55; --plum: #A9C0EE; --rose: #E58C86; --slate: #949CAA;
+} }
+:root[data-theme="dark"] {
+  --paper: #11151C; --surface: #161B24; --bench: #1A202B;
+  --ink: #E6E9EF; --ink-2: #C5CBD6; --muted: #949CAA;
+  --rule: #2B3342; --grid: #3A4456; --grid-faint: #222A36;
+  --navy: #9DB8F0; --blue: #8AAAE8; --blue-2: #6F93DD; --sky: #18233A; --gray-t: #1C222D;
+  --red: #E58C86; --red-t: #2A1A1C;
+  --petrol: #6F93DD; --petrold: #9DB8F0; --amber: #DFAE55; --plum: #A9C0EE; --rose: #E58C86; --slate: #949CAA;
+}
+body { font-family: var(--sans); font-size: 16.5px; line-height: 1.45; background: var(--paper); color: var(--ink); }
+.topbar, .topbar *, .hub, .hub * { font-family: var(--sans) !important; }
+.hub-head { position: relative; padding-top: 3rem; }
+.hub-head .eyebrow { font-size: 12px; color: var(--blue); }
+.hub-head .rule { background: var(--navy); height: 1px; }
+.hub-head h1 { font-weight: 700; color: var(--navy); letter-spacing: 0; }
+.hub-head .logo { position: absolute; right: 0; top: calc(3rem - 20px); color: var(--navy); }
+.hub-head .logo svg { height: 30px; width: auto; display: block; }
+.hub-head .eyebrow { padding-right: 140px; }
+.chcard .num, .hub .hometab td.n { color: var(--navy); }
+.chcard .t { color: var(--navy); }
+a.chcard:hover { border-color: var(--blue); }
+.hub a { color: var(--blue); }
+.hub .links a { color: var(--navy); }
+.hub .links a:hover, .hub .hometab a:hover { border-color: var(--navy); }
+.hub .hometab th { border-bottom-color: var(--navy); }
+/* course cards on the home page */
+.courses { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }
+.course { display: block; padding: 1rem 1.2rem; border: 1px solid var(--rule); border-radius: 4px;
+  background: var(--surface); text-decoration: none; color: inherit; }
+a.course:hover { border-color: var(--blue); }
+.course .t { font-weight: 700; font-size: 1.12rem; color: var(--navy); margin: 0 0 .25rem; }
+.course .b { color: var(--ink-2); font-size: .95rem; margin: 0; }
+.course .s { color: var(--muted); font-size: .85rem; margin: .5rem 0 0; }
+.course.soon { border-style: dashed; background: transparent; }
+.course.soon .t { color: var(--muted); }
+/* tables of chapters and sessions */
+.hometab { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.45; }
+.hometab th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12.5px; letter-spacing: .06em;
+  text-transform: uppercase; border-bottom: 1.5px solid var(--navy); padding: .4rem .5rem; }
+.hometab td { border-bottom: 1px solid var(--rule); padding: .45rem .5rem; vertical-align: top; color: var(--ink); }
+.hometab td.n { color: var(--navy); font-weight: 700; width: 2.4rem; }
+.hometab td.l { white-space: nowrap; width: 1%; }
+.hometab a { color: var(--blue); text-decoration: none; border-bottom: 1px solid var(--rule); }
+.hometab .soon td { color: var(--muted); font-style: italic; }
+.tabwrap { overflow-x: auto; }
+@media (max-width: 640px) { .hub-head .logo svg { height: 22px; } .hub-head .eyebrow { padding-right: 90px; } .hometab td.l { white-space: normal; } }
+
+.home-sec { max-width: 47rem; }
+.home-sec p { color: var(--ink-2); }
+.hometab td.topic { color: var(--ink); }
+</style>
+</head>
+<body>
+<nav class="topbar">
+  <a class="tb-home" href="../../index.html">Deep Learning @ uc3m</a><span class="tb-sep">&#9656;</span>
+  <span class="tb-ch">Deep Learning</span>
+</nav>
+<div class="hub">
+  <header class="hub-head">
+    <span class="logo" aria-label="Universidad Carlos III de Madrid"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="uc3m" viewBox="0 0 737 223"> <defs> <clipPath id="uc3mclip0"> <path clip-rule="nonzero" d="M 302 0.429688 L 464 0.429688 L 464 223 L 302 223 Z M 302 0.429688 "/> </clipPath> <clipPath id="uc3mclip1"> <path clip-rule="nonzero" d="M 494 61 L 736.214844 61 L 736.214844 223 L 494 223 Z M 494 61 "/> </clipPath> </defs> <path fill-rule="nonzero" fill="currentColor" fill-opacity="1" d="M 277.261719 116.015625 C 268.222656 107.285156 255.890625 101.910156 242.320312 101.910156 C 220.003906 101.910156 201.847656 120.027344 201.847656 142.347656 C 201.847656 164.664062 219.941406 182.777344 242.261719 182.777344 C 255.90625 182.777344 268.203125 177.347656 277.261719 168.523438 L 277.261719 215.074219 C 266.710938 220.140625 254.75 222.980469 242.261719 222.980469 C 197.730469 222.980469 161.628906 186.878906 161.628906 142.347656 C 161.628906 97.8125 197.730469 61.710938 242.261719 61.710938 C 254.765625 61.710938 266.699219 64.558594 277.261719 69.636719 L 277.261719 116.015625 "/> <path fill-rule="evenodd" fill="currentColor" fill-opacity="1" d="M 100.828125 61.164062 L 100.828125 152.414062 C 100.828125 169.105469 87.269531 182.632812 70.582031 182.632812 C 53.894531 182.632812 40.363281 169.105469 40.363281 152.414062 L 40.363281 61.164062 L 0 61.164062 L 0 152.390625 C 0 191.386719 31.613281 223 70.605469 223 C 109.601562 223 141.273438 191.386719 141.273438 152.390625 L 141.273438 61.164062 L 100.828125 61.164062 "/> <g clip-path="url(#uc3mclip0)"> <path fill-rule="evenodd" fill="currentColor" fill-opacity="1" d="M 378.386719 41.203125 L 355.066406 101.863281 L 383.261719 101.882812 L 382.6875 101.949219 C 405.007812 101.949219 423.042969 120.046875 423.042969 142.363281 C 423.042969 164.6875 404.949219 182.777344 382.628906 182.777344 C 360.308594 182.777344 342.214844 164.6875 342.214844 142.363281 L 302.023438 142.441406 C 302.023438 186.976562 338.097656 223 382.628906 223 C 427.164062 223 463.261719 186.898438 463.261719 142.363281 C 463.261719 107.945312 441.757812 78.566406 411.402344 66.996094 L 437.144531 0.429688 L 312.429688 0.734375 L 312.429688 41.164062 L 378.386719 41.203125 "/> </g> <g clip-path="url(#uc3mclip1)"> <path fill-rule="evenodd" fill="currentColor" fill-opacity="1" d="M 620.027344 84.730469 C 608.027344 70.417969 590.015625 61.3125 569.878906 61.3125 C 556.691406 61.3125 544.472656 65.21875 534.203125 71.929688 L 534.355469 61.355469 L 494.09375 61.355469 L 494.09375 222.878906 L 534.355469 222.878906 L 534.535156 131.898438 C 534.535156 115.210938 548.003906 101.679688 564.695312 101.679688 C 581.382812 101.679688 594.84375 115.304688 594.84375 131.996094 L 594.84375 222.878906 L 635.328125 222.878906 L 635.339844 131.898438 C 635.339844 115.210938 648.8125 101.679688 665.5 101.679688 C 682.1875 101.679688 695.71875 115.210938 695.71875 131.898438 L 695.648438 222.878906 L 736.097656 222.878906 L 736.214844 126.683594 C 736.214844 90.457031 706.714844 61.3125 670.484375 61.3125 C 650.203125 61.3125 632.058594 70.273438 620.027344 84.730469 "/> </g> </svg></span>
+    <p class="eyebrow">Course</p>
+    <div class="rule"></div>
+    <h1>Deep Learning</h1>
+    <p class="dek">Neural networks from logistic regression to transformers: training deep networks, explainability, convolutional and recurrent networks, attention, and the generative models (autoencoders, GANs, diffusion and normalizing flows), with three projects.</p>
+    <p class="by"><b>Alejandro Lancho &middot; Pablo M. Olmos</b> &nbsp;&middot;&nbsp; Universidad Carlos III de Madrid</p>
+  </header>
+
+  <h2 class="hub-h" id="sessions">Sessions</h2>
+  <div class="home-sec"><p>One deck of slides per session, in the order of the course. Each session links the chapters of the <a href="../../notes/index.html">lecture notes</a> that develop its content.</p></div>
+  <div class="tabwrap">
+  <table class="hometab">
+    <thead><tr><th></th><th>Session</th><th>Slides</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td class="n">1</td><td class="topic">Course presentation. Logistic regression</td><td class="l"><a href="slides/session01_logistic_regression.html">open</a></td><td class="l"><a href="../../notes/ch02.html">Ch. 2</a></td></tr>
+      <tr><td class="n">2</td><td class="topic">Dense neural networks, backpropagation and regularization</td><td class="l"><a href="slides/session02_dense_networks.html">open</a></td><td class="l"><a href="../../notes/ch02.html">Ch. 2</a> &middot; <a href="../../notes/ch03.html">Ch. 3</a> &middot; <a href="../../notes/ch04.html">Ch. 4</a></td></tr>
+      <tr><td class="n">3</td><td class="topic">Training deep networks: normalization layers. Explainability</td><td class="l"><a href="slides/session03_normalization_explainability.html">open</a></td><td class="l"><a href="../../notes/ch02.html">Ch. 2</a> &middot; <a href="../../notes/ch04.html">Ch. 4</a> &middot; <a href="../../notes/ch05.html">Ch. 5</a></td></tr>
+      <tr><td class="n">4</td><td class="topic">Convolutional neural networks. Padding, stride and pooling</td><td class="l"><a href="slides/session04_convolutional_networks.html">open</a></td><td class="l"><a href="../../notes/ch06.html">Ch. 6</a></td></tr>
+      <tr><td class="n">5</td><td class="topic">Project I. Concept bottleneck models</td><td class="l"><a href="slides/session05_concept_bottleneck_models.html">open</a></td><td class="l"><a href="../../notes/ch05.html">Ch. 5</a></td></tr>
+      <tr><td class="n">6</td><td class="topic">Convolutional network variants</td><td class="l"><a href="slides/session06_cnn_variants.html">open</a></td><td class="l"><a href="../../notes/ch07.html">Ch. 7</a></td></tr>
+      <tr><td class="n">7</td><td class="topic">Advanced CNN architectures, transfer learning and style transfer</td><td class="l"><a href="slides/session07_cnn_architectures_transfer.html">open</a></td><td class="l"><a href="../../notes/ch06.html">Ch. 6</a> &middot; <a href="../../notes/ch07.html">Ch. 7</a></td></tr>
+      <tr><td class="n">8</td><td class="topic">Project II. Calibration and adversarial robustness</td><td class="l"><a href="slides/session08_calibration_adversarial.html">open</a></td><td class="l"></td></tr>
+      <tr><td class="n">9</td><td class="topic">Recurrent neural networks</td><td class="l"><a href="slides/session09_recurrent_networks.html">open</a></td><td class="l"><a href="../../notes/ch08.html">Ch. 8</a></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <footer class="hub-foot">
+    <p>Text, figures and code of the notes and slides &copy; 2026 Alejandro Lancho and Pablo M. Olmos, licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+  </footer>
+  <button class="themebtn" type="button">Invert</button>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const btn = document.querySelector('.themebtn');
+  const setLabel = () => {
+    const t = document.documentElement.getAttribute('data-theme');
+    btn.textContent = t === 'dark' ? 'Light' : t === 'light' ? 'Dark' : 'Invert';
+  };
+  btn.addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const dark = cur ? cur === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+    setLabel();
+  });
+  setLabel();
+});
+</script>
+</body>
+</html>

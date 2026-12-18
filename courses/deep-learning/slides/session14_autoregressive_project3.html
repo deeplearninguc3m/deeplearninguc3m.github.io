@@ -877,13 +877,14 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="What you do" data-section="Project III">
-  <h2>What the starter gives, and what you build</h2><div class="rule"></div>
+  <h2>What you do</h2><div class="rule"></div>
   <div class="content vc">
-    <div class="cols">
-      <div class="card soft"><h4>Given</h4><p>Same data split as the lab; uniform quantization into 128 bins; windows of tokens; a discrete RNN and LSTM; the cross-entropy; token sampling and decoding</p></div>
-      <div class="card soft"><h4>You build</h4><p>The training loop; a discrete transformer; one-step and long-horizon evaluation; the comparison with the Gaussian models; the analysis of the uncertainty</p></div>
+    <p class="center">Given: the data and the protocol of the lab (split, windows, context 100, horizon 20). The rest is yours</p>
+    <div class="cols mt">
+      <div class="card soft"><h4>Build</h4><p>Tokens: 128 bins from the training range &middot; discrete models, recurrent and with causal attention &middot; cross-entropy training &middot; autoregressive sampling</p></div>
+      <div class="card soft"><h4>Evaluate</h4><p>80% intervals from many sampled futures: how often is the truth inside? &middot; comparison with the lab on a common scale &middot; a failure case &middot; 64, 128, 256 bins</p></div>
     </div>
-    <p class="center mt">Bonus: quantile bins &middot; 64, 128 or 256 bins &middot; temperature &middot; expected-value decoding</p>
+    <p class="center mt step">In the oral exam each member shows and explains the group's own code</p>
   </div>
   
 </section>
@@ -897,10 +898,10 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
           <div class="card"><h4>Groups</h4><p>As in the other projects</p></div>
           <div class="card"><h4>Deadline and format</h4><p>In Aula Global</p></div>
         </div>
-        <p class="mt">Start from the starter notebook; reuse the lab for the Gaussian baseline</p>
+        <p class="mt">The project notebook states the tasks; the solved lab is your Gaussian baseline</p>
       </div>
       <div class="center">
-        <a class="btn btn-primary" style="font-size:22px;padding:14px 26px" href="https://colab.research.google.com/github/deeplearninguc3m/deeplearninguc3m.github.io/blob/main/courses/deep-learning/labs/lab14_project3_starter.ipynb" target="_blank" rel="noopener">Open the starter in Colab</a>
+        <a class="btn btn-primary" style="font-size:22px;padding:14px 26px" href="https://colab.research.google.com/github/deeplearninguc3m/deeplearninguc3m.github.io/blob/main/courses/deep-learning/labs/lab14_project3.ipynb" target="_blank" rel="noopener">Open the project in Colab</a>
       </div>
     </div>
   </div>

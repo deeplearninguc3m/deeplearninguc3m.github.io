@@ -1662,6 +1662,62 @@ composition is associative. The $T$ steps can therefore be combined in a tree of
 $\lceil\log_2 T\rceil$ (Blelloch, 1990), with $O(T)$ total work. The same idea gives parallel
 versions of the GRU and the LSTM when their gates are computed from $\xv_t$ alone (Feng and
 colleagues, 2024). The RWKV and xLSTM models also follow it.</p>
+<h4 class="par-h">A matrix as the state.</h4>
+<p>A recurrent layer can also keep its past in a matrix, which
+turns the state into an associative memory. At step $t$, three linear layers compute from $\xv_t$ a
+key $\kv_t \in \R^d$, a value $\vv_t \in \R^d$ and a query $\qv_t \in \R^d$, and the state
+$\Sm_t \in \R^{d \times d}$ adds the outer product of the value and the key,
+\begin{equation}
+  \Sm_t \;=\; \Sm_{t-1} + \vv_t\,\kv_t^\top , \qquad \yv_t \;=\; \Sm_t\,\qv_t .
+  \label{eq:fastweights}
+\end{equation}
+The output $\Sm_t\qv_t = \sum_{s \le t} \vv_s\,(\kv_s^\top\qv_t)$ is a sum of the stored values, each
+weighted by the dot product of its key with the query. When the keys are orthonormal and the query
+is one of them, $\qv_t = \kv_s$, the memory returns $\vv_s$ exactly. The update is linear in the
+state, so the layer is trained in parallel over time, as the recurrences above. Chapter 10 defines
+self-attention with these keys, values and queries, and Eq. \eqref{eq:fastweights} is self-attention
+without its softmax, called linear attention (Katharopoulos and colleagues, 2020). Schlag, Irie and
+Schmidhuber (2021) related it to the fast weights of the 1990s, a matrix of weights written by
+another network.</p>
+<p>The additive memory has two limits. The first is interference. A $d \times d$ matrix holds at most
+$d$ orthonormal keys, and with more keys, or with keys that are not orthogonal, reading the key
+$\kv_i$ after $n$ writes returns
+\begin{equation}
+  \Sm_n\kv_i \;=\; \vv_i + \sum_{j \neq i} \vv_j\,(\kv_j^\top\kv_i) .
+  \label{eq:crosstalk}
+\end{equation}
+For random unit vectors in $\R^d$, each product $\kv_j^\top\kv_i$ has mean $0$ and variance $1/d$, and
+the values are independent with mean zero, so the expected squared error of a read is
+$(n - 1)/d$. With $d = 64$, random unit keys and values, the mean error $\|\Sm_n\kv_i - \vv_i\|$
+over the stored pairs is $0.43$ after $n = 16$ writes, close to $\sqrt{15/64} = 0.48$, and
+$1.00$ after $n = 64$ ($0.99$), as large as the values themselves. The second limit is that
+nothing is removed. A key written a second time with a new value returns the sum of the old and
+the new value.</p>
+<p>The delta rule (Widrow and Hoff, 1960) writes the difference between the new value and what the
+memory returns for the key,
+\begin{equation}
+  \Sm_t \;=\; \Sm_{t-1} + \beta_t\left(\vv_t - \Sm_{t-1}\kv_t\right)\kv_t^\top
+        \;=\; \Sm_{t-1}\left(\Idm - \beta_t\,\kv_t\kv_t^\top\right) + \beta_t\,\vv_t\kv_t^\top ,
+  \label{eq:delta}
+\end{equation}
+with a writing strength $\beta_t \in (0, 1)$ computed from $\xv_t$. It is one step of gradient
+descent with step size $\beta_t$ on the loss $\half\|\Sm\kv_t - \vv_t\|^2$. With a unit key and
+$\beta_t = 1$, reading $\kv_t$ right after the write returns $\vv_t$ exactly, and a key written
+again replaces its old value. In the experiment above, the mean error is $0.27$ after $16$ writes
+and $0.71$ after $64$, and the five most recent pairs are read with a mean error of $0.14$
+(against $0.95$ for the additive memory). When one of $16$ stored keys is written again with
+a new value, reading it gives an error of $1.14$ with the additive memory and zero, up to
+rounding, with the delta rule. DeltaNet uses this update (Schlag and colleagues, 2021), and Yang and
+colleagues (2024) showed how to train it in parallel over the sequence. Gated DeltaNet (Yang, Kautz
+and Hatamizadeh, 2025) multiplies the first term by a gate $\alpha_t \in (0, 1)$ computed from
+$\xv_t$,
+\begin{equation}
+  \Sm_t \;=\; \alpha_t\,\Sm_{t-1}\left(\Idm - \beta_t\,\kv_t\kv_t^\top\right) + \beta_t\,\vv_t\kv_t^\top ,
+  \label{eq:gateddelta}
+\end{equation}
+so that the layer can also clear its memory, as the forget gate of the LSTM and the selective step of
+Mamba do. The gate decides how much of the past is kept, and the delta rule decides what is
+replaced.</p>
 <p>The transformer of Chapter 10 makes a different choice. Each output is computed from all the
 previous elements directly, with attention, so nothing is compressed into a state and a distant
 element is as accessible as a recent one. Training is parallel over time, but the cost of a sequence
@@ -1671,7 +1727,10 @@ per step during generation. The price is that the state must compress the past. 
 the exact recall of a long earlier passage, such as copying it, are solved by transformers with
 far less training than by state-space models of the same size (Jelassi and colleagues, 2024).
 Several recent language models therefore interleave a few attention layers with many recurrent or
-state-space layers.</p>
+state-space layers. Qwen3-Next (Qwen team, 2025), for example, uses Gated DeltaNet in three layers
+out of four and standard attention in the fourth. The recurrent layers keep a state of fixed size
+during generation, while each attention layer keeps the keys and values of every previous token,
+as Chapter 10 describes.</p>
 <h2 id="sec-pytorch" class="sec-h"><span class="secnum">8</span>Recurrent layers in PyTorch</h2>
 <p>This section presents the recurrent layers of PyTorch and the code of the character-level model of
 Section <a class="xref" href="#sec-charlm">6.3</a>. The three layers <code>nn.RNN</code>, <code>nn.GRU</code> and <code>nn.LSTM</code>

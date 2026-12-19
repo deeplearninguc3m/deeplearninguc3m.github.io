@@ -1072,6 +1072,21 @@ table.plain th { font-size: 16px; }
   
 </section>
 
+<section class="slide" data-title="What to report" data-section="Project I">
+  <h2>What to report</h2><div class="rule"></div>
+  <div class="content vc">
+    <table class="plain">
+      <tr><th>Model</th><th>On the test set</th></tr>
+      <tr><td>\(\xv \to y\)</td><td>Accuracy, AUROC</td></tr>
+      <tr><td>\(\xv \to \cv\)</td><td>Accuracy or F1 per concept, macro average</td></tr>
+      <tr><td>CBM, independent or joint</td><td>Accuracy, AUROC, concept metrics, against \(\xv \to y\)</td></tr>
+      <tr><td>Hybrid, \(p \in \{0, 0.1, 0.3, 0.5, 0.7, 0.9\}\)</td><td>Accuracy and AUROC against \(p\) (plot), concept metrics</td></tr>
+    </table>
+    <p class="center" style="margin-top:30px">State which CBM training you chose, and why</p>
+  </div>
+  
+</section>
+
 <section class="slide" data-title="Side-channel dropout" data-section="Project I">
   <h2>Side-channel dropout</h2><div class="rule"></div>
   <div class="wnote"></div>
@@ -1111,8 +1126,8 @@ table.plain th { font-size: 16px; }
   <h2>Deliverables</h2><div class="rule"></div>
   <div class="content vc">
     <div class="cards k2">
-      <div class="card soft"><h4>Code</h4><p>PyTorch, runs from start to end</p></div>
-      <div class="card soft"><h4>Report</h4><p>2 to 3 pages: models, results, discussion</p></div>
+      <div class="card soft"><h4>Code</h4><p>PyTorch: all models, training and evaluation scripts</p></div>
+      <div class="card soft"><h4>Report</h4><p>2 to 3 pages: setup, results, discussion</p></div>
     </div>
     <ul class="mtl">
       <li>Fix the seeds, report the mean over several runs</li>

@@ -1044,10 +1044,10 @@ opt.step()</div>
   <div class="content vc">
     <div class="cards k3">
       <div class="card soft"><h4>Attack</h4><p>FGSM and PGD, budget \(\epsilon\)</p></div>
-      <div class="card soft"><h4>Defend</h4><p>Adversarial training</p></div>
-      <div class="card soft"><h4>Measure</h4><p>Clean and robust accuracy, ECE, reliability diagrams</p></div>
+      <div class="card soft"><h4>Defend</h4><p>FGSM adversarial training</p></div>
+      <div class="card soft"><h4>Measure</h4><p>Robust accuracy and calibration</p></div>
     </div>
-    <p class="center mtl">How do robustness and calibration change with \(\epsilon\) and with the size of the model?</p>
+    <p class="center mtl">How do robustness and calibration trade off, and how does this change with the size of the network?</p>
   </div>
   
 </section>
@@ -1055,21 +1055,27 @@ opt.step()</div>
 <section class="slide" data-title="What you implement" data-section="Project II">
   <h2>What you implement</h2><div class="rule"></div>
   <div class="content vc">
-    <div class="cols">
-      <div>
-        <ul>
-          <li>FGSM and PGD (with projection)</li>
-          <li>Adversarial training loop</li>
-          <li>ECE and reliability diagrams</li>
-          <li>Temperature scaling</li>
-        </ul>
-      </div>
-      <div class="box info"><div class="bt">Experiments</div>
-        <p>Accuracy and ECE against \(\epsilon\)</p>
-        <p>Standard against adversarially trained</p>
-        <p>Small against large model</p></div>
+    <div class="cards k2">
+      <div class="card soft"><h4>Part 1 &middot; Small CNN, CIFAR-10</h4><p>Standard training, cross-entropy</p><p>FGSM adversarial training</p></div>
+      <div class="card soft"><h4>Part 2 &middot; Larger network</h4><p>ResNet-18, or a clearly larger CNN</p><p>The same pipeline</p></div>
     </div>
-    <p class="center mt">Start from the lab notebook and the paper of Guo et al. &nbsp; <a class="btn btn-primary" style="font-size:20px;padding:10px 22px" href="https://colab.research.google.com/github/deeplearninguc3m/deeplearninguc3m.github.io/blob/main/courses/deep-learning/labs/lab08_adversarial.ipynb" target="_blank" rel="noopener">Open the notebook in Colab</a></p>
+    <div class="box info mt"><div class="bt">Evaluate every model on the test set</div>
+      <p>Clean accuracy &middot; accuracy under FGSM and PGD &middot; ECE, NLL, reliability diagram</p></div>
+    <p class="center mt">Start from the lab notebook &nbsp; <a class="btn btn-primary" style="font-size:20px;padding:10px 22px" href="https://colab.research.google.com/github/deeplearninguc3m/deeplearninguc3m.github.io/blob/main/courses/deep-learning/labs/lab08_adversarial.ipynb" target="_blank" rel="noopener">Open the notebook in Colab</a></p>
+  </div>
+  
+</section>
+
+<section class="slide" data-title="What you analyze" data-section="Project II">
+  <h2>What you analyze</h2><div class="rule"></div>
+  <div class="content vc">
+    <ul>
+      <li>Does FGSM training protect against FGSM? Against PGD?</li>
+      <li class="step">Are the more robust models better or worse calibrated?</li>
+      <li class="step">Overconfident or underconfident after adversarial training?</li>
+      <li class="step">How the metrics change with \(\epsilon\), and with the size of the network</li>
+    </ul>
+    <div class="box key mt step"><div class="bt">Plots against \(\epsilon\)</div><p>ECE &middot; clean accuracy &middot; accuracy under FGSM and PGD</p></div>
   </div>
   
 </section>
@@ -1080,7 +1086,7 @@ opt.step()</div>
     <div class="cards k2">
       <div class="card"><h4>Attacks</h4><p><code>model.eval()</code>, pixels in [0, 1], clip after each step</p></div>
       <div class="card"><h4>Evaluation</h4><p>PGD with a random start, not only the training attack</p></div>
-      <div class="card"><h4>Calibration</h4><p>Fit \(T\) on validation data, report ECE with its bins</p></div>
+      <div class="card"><h4>Calibration</h4><p>Same bins for every ECE, NLL on the same test set</p></div>
       <div class="card"><h4>Comparisons</h4><p>Same data split and seeds; a GPU for CIFAR-10</p></div>
     </div>
   </div>
@@ -1091,8 +1097,8 @@ opt.step()</div>
   <h2>Deliverables</h2><div class="rule"></div>
   <div class="content vc">
     <div class="cards k2">
-      <div class="card soft"><h4>Code</h4><p>PyTorch, runs from start to end</p></div>
-      <div class="card soft"><h4>Report</h4><p>Results and discussion, as in the brief</p></div>
+      <div class="card soft"><h4>Code</h4><p>PyTorch: all models, training and evaluation scripts</p></div>
+      <div class="card soft"><h4>Report</h4><p>2 to 3 pages: setup, results, discussion</p></div>
     </div>
     <ul class="mtl">
       <li>Each member explains part of the code in the oral exam</li>

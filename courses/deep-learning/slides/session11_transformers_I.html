@@ -615,6 +615,34 @@ table.plain th { font-size: 16px; }
   --b1: #6F93DD; --b2: #A9C0EE; --b3: #DFAE55; --b4: #9DB8F0; --b5: #E58C86;
 }
 
+/* The guide of a figure (2026-12-22): what to look at, what happens, and the message to keep. In the column of
+   the controls (<div class="guide" data-in="KEY">) or in a column of the slide. */
+.guide { font: 400 17.5px/1.36 var(--sans); color: var(--ink-2); display: flex; flex-direction: column; gap: 9px; }
+.guide[data-in] { margin-top: 8px; }
+.controls > .guide:first-child { margin-top: 0; }
+.bench-body.has-guide .ctl-track:not(:has(.ctl-marks)) { height: 28px; }
+.stage > .guide { align-self: center; font-size: 20px; gap: 14px; padding: 0 26px 0 6px; } .stage > .guide h5 { font-size: 18px; } .stage > .guide .msg { padding: 12px 16px; }
+.bench-body.has-guide { grid-template-columns: minmax(0, 1fr) var(--guide, 280px) !important; } .bench-body.has-guide > .controls { display: var(--ctl-display, flex) !important; gap: 6px; padding-top: 10px; }
+.guide h5 { margin: 0 0 2px; font: 700 16px/1.3 var(--sans); color: var(--blue); letter-spacing: .01em; }
+.guide p { margin: 0; }
+.guide ul { margin: 0; padding-left: 1.05em; } .guide li { margin: 0 0 5px; } .guide li::marker { color: var(--blue); }
+.guide b { color: var(--ink); }
+.guide .msg, p.msg { background: color-mix(in srgb, var(--blue) 9%, transparent); border-radius: 6px; padding: 9px 12px; color: var(--ink); }
+.guide .msg { margin-top: 2px; }
+.content > p.msg { font: 400 21px/1.4 var(--sans); text-align: center; text-wrap: balance; margin: 14px auto 0; padding: 10px 24px; max-width: 1120px; flex: none; }
+[hidden] { display: none !important; }
+.wmount[data-nocode] .codeline, .wmount[data-noread] .readout { display: none; }
+.mathhtml { white-space: normal; } .mathhtml mjx-container { margin: 0 !important; } .cv-cap .mathhtml mjx-container { font-size: 112%; }
+
+/* an algorithm in words and mathematics (pseudocode). Python code uses .box.code */
+.box.algo { background: var(--gray-t); padding: 16px 22px; font-size: 21px; line-height: 1.35; }
+.box.algo .bt { color: var(--navy); margin-bottom: 10px; }
+.box.algo .al { margin: 7px 0; }
+.box.algo .i1 { padding-left: 30px; } .box.algo .i2 { padding-left: 60px; }
+.box.algo .k { font-weight: 700; color: var(--navy); }
+.box.algo .c { color: var(--muted); font-style: italic; font-size: 18px; margin-left: 14px; }
+.box.algo .al > .c:first-child { margin-left: 0; }
+
 /* Session 11: spacing and table style; figure adjustments for Chapter 10 */
 .content p.mt, .content div.mt, .content ul.mt, .content table.mt { margin-top: 14px; }
 .content p.mtl, .content div.mtl, .content ul.mtl { margin-top: 26px; }
@@ -637,9 +665,12 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 .wmount[data-w="ch10_dates"] .wB-c { font-size: 16px !important; }
 .wmount[data-w="ch10_posenc"] i { font-size: 16px !important; }
 .slide.title .ack { margin-top: 34px; max-width: 900px; font: 400 17px/1.45 var(--sans); color: var(--muted); }
+.wmount[data-w="ch10_dates"] .stage canvas { max-height: 380px; }
+.wmount[data-w="ch10_dates"] .controls { padding-top: 5px; padding-bottom: 5px; }
+.wmount[data-w="ch10_dates"] .bench-legend { padding-top: 5px; padding-bottom: 5px; }
 
 </style>
-<script>window.MathJax = {"tex": {"inlineMath": [["\\(", "\\)"]], "displayMath": [["$$", "$$"]], "macros": {"xv": "\\mathbf{x}", "wv": "\\mathbf{w}", "Wm": "\\mathbf{W}", "gv": "\\mathbf{g}", "Hm": "\\mathbf{H}", "Xm": "\\mathbf{X}", "yv": "\\mathbf{y}", "zv": "\\mathbf{z}", "pv": "\\mathbf{p}", "uv": "\\mathbf{u}", "data": "\\mathcal{D}", "sig": "\\sigma", "Loss": "\\mathcal{L}", "R": "\\mathbb{R}", "E": "\\mathbb{E}", "given": "\\mid", "argmin": "\\mathop{\\mathrm{arg\\,min}}", "ind": ["\\mathbb{1}\\!\\left[#1\\right]", 1], "hv": "\\mathbf{h}", "bv": "\\mathbf{b}", "cv": "\\mathbf{c}", "fv": "\\mathbf{f}", "iv": "\\mathbf{i}", "ov": "\\mathbf{o}", "rv": "\\mathbf{r}", "dv": "\\boldsymbol{\\delta}", "Qm": "\\mathbf{Q}", "Am": "\\mathbf{A}", "Bm": "\\mathbf{B}", "Cm": "\\mathbf{C}", "Lam": "\\boldsymbol{\\Lambda}", "diag": "\\operatorname{diag}", "softmax": "\\operatorname{softmax}", "kv": "\\mathbf{k}", "qv": "\\mathbf{q}", "vv": "\\mathbf{v}", "sv": "\\mathbf{s}", "Km": "\\mathbf{K}", "Vm": "\\mathbf{V}", "Pm": "\\mathbf{P}", "Um": "\\mathbf{U}", "av": "\\mathbf{a}", "Idm": "\\mathbf{I}", "Var": "\\operatorname{Var}"}, "packages": {"[+]": ["boldsymbol"]}}, "svg": {"fontCache": "global", "scale": 1.0}, "options": {"skipHtmlTags": ["script", "noscript", "style", "textarea", "pre", "code"]}, "loader": {"load": ["[tex]/boldsymbol"]}};</script>
+<script>window.MathJax = {"tex": {"inlineMath": [["\\(", "\\)"]], "displayMath": [["$$", "$$"]], "macros": {"xv": "\\mathbf{x}", "wv": "\\mathbf{w}", "Wm": "\\mathbf{W}", "gv": "\\mathbf{g}", "Hm": "\\mathbf{H}", "Xm": "\\mathbf{X}", "yv": "\\mathbf{y}", "zv": "\\mathbf{z}", "pv": "\\mathbf{p}", "uv": "\\mathbf{u}", "data": "\\mathcal{D}", "sig": "\\sigma", "Loss": "\\mathcal{L}", "R": "\\mathbb{R}", "E": "\\mathbb{E}", "given": "\\mid", "argmin": "\\mathop{\\mathrm{arg\\,min}}", "ind": ["\\mathbb{1}\\!\\left[#1\\right]", 1], "hv": "\\mathbf{h}", "bv": "\\mathbf{b}", "cv": "\\mathbf{c}", "fv": "\\mathbf{f}", "iv": "\\mathbf{i}", "ov": "\\mathbf{o}", "rv": "\\mathbf{r}", "dv": "\\boldsymbol{\\delta}", "Qm": "\\mathbf{Q}", "Am": "\\mathbf{A}", "Bm": "\\mathbf{B}", "Cm": "\\mathbf{C}", "Lam": "\\boldsymbol{\\Lambda}", "diag": "\\operatorname{diag}", "softmax": "\\operatorname{softmax}", "kv": "\\mathbf{k}", "qv": "\\mathbf{q}", "vv": "\\mathbf{v}", "sv": "\\mathbf{s}", "Km": "\\mathbf{K}", "Vm": "\\mathbf{V}", "Pm": "\\mathbf{P}", "Um": "\\mathbf{U}", "av": "\\mathbf{a}", "Idm": "\\mathbf{I}", "Var": "\\operatorname{Var}"}, "packages": {"[+]": ["boldsymbol"]}}, "svg": {"fontCache": "none", "scale": 1.0}, "options": {"skipHtmlTags": ["script", "noscript", "style", "textarea", "pre", "code"]}, "loader": {"load": ["[tex]/boldsymbol"]}};</script>
 <script id="MathJax-script" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
 <style>.notes-panel, [data-a=notes] { display: none !important; }</style>
 </head>
@@ -659,7 +690,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Attention is all you need" data-section="Introduction" data-notes="ch10.html#sec-encdec" data-notes-label="10.3">
-  <h2>The transformer: attention without recurrence</h2><div class="rule"></div>
+  <h2>The transformer uses attention, without recurrence</h2><div class="rule"></div>
   <div class="content vc">
     <!-- svg:arch --><svg viewBox="0 0 950 330" style="width:950px;max-width:100%;display:block;margin:0 auto" role="img" aria-label="Encoder-decoder transformer: the encoder reads the source, the decoder predicts the next token"><defs><marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink-2)"/></marker><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker></defs><g font-family="Carlito"><rect x="40" y="250" width="108" height="44" rx="6" fill="var(--paper)"/><rect x="40" y="250" width="108" height="44" rx="6" fill="var(--slate)" fill-opacity="0.28" stroke="var(--slate)" stroke-width="1.6"/><text x="94.0" y="278.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >Tengo</text><line x1="94" y1="248" x2="94" y2="210" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#ara)"/><rect x="160" y="250" width="108" height="44" rx="6" fill="var(--paper)"/><rect x="160" y="250" width="108" height="44" rx="6" fill="var(--slate)" fill-opacity="0.28" stroke="var(--slate)" stroke-width="1.6"/><text x="214.0" y="278.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >un</text><line x1="214" y1="248" x2="214" y2="210" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#ara)"/><rect x="280" y="250" width="108" height="44" rx="6" fill="var(--paper)"/><rect x="280" y="250" width="108" height="44" rx="6" fill="var(--slate)" fill-opacity="0.28" stroke="var(--slate)" stroke-width="1.6"/><text x="334.0" y="278.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >coche</text><line x1="334" y1="248" x2="334" y2="210" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#ara)"/><rect x="40" y="110" width="348" height="98" rx="6" fill="var(--paper)"/><rect x="40" y="110" width="348" height="98" rx="6" fill="var(--petrol)" fill-opacity="0.28" stroke="var(--petrol)" stroke-width="1.6"/><text x="214.0" y="167.4" text-anchor="middle" font-size="24" font-weight="400" fill="var(--ink)" >Encoder</text><text x="214" y="92" text-anchor="middle" font-size="18" font-weight="400" fill="var(--muted)" >N blocks: self-attention + feed-forward</text><rect x="500" y="250" width="94" height="44" rx="6" fill="var(--paper)"/><rect x="500" y="250" width="94" height="44" rx="6" fill="var(--slate)" fill-opacity="0.28" stroke="var(--slate)" stroke-width="1.6"/><text x="547.0" y="278.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >〈s〉</text><line x1="547" y1="248" x2="547" y2="210" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#ara)"/><rect x="605" y="250" width="94" height="44" rx="6" fill="var(--paper)"/><rect x="605" y="250" width="94" height="44" rx="6" fill="var(--slate)" fill-opacity="0.28" stroke="var(--slate)" stroke-width="1.6"/><text x="652.0" y="278.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >I</text><line x1="652" y1="248" x2="652" y2="210" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#ara)"/><rect x="710" y="250" width="94" height="44" rx="6" fill="var(--paper)"/><rect x="710" y="250" width="94" height="44" rx="6" fill="var(--slate)" fill-opacity="0.28" stroke="var(--slate)" stroke-width="1.6"/><text x="757.0" y="278.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >have</text><line x1="757" y1="248" x2="757" y2="210" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#ara)"/><rect x="815" y="250" width="94" height="44" rx="6" fill="var(--paper)"/><rect x="815" y="250" width="94" height="44" rx="6" fill="var(--slate)" fill-opacity="0.28" stroke="var(--slate)" stroke-width="1.6"/><text x="862.0" y="278.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >a</text><line x1="862" y1="248" x2="862" y2="210" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#ara)"/><rect x="500" y="110" width="409" height="98" rx="6" fill="var(--paper)"/><rect x="500" y="110" width="409" height="98" rx="6" fill="var(--blue)" fill-opacity="0.28" stroke="var(--blue)" stroke-width="1.6"/><text x="704.5" y="167.4" text-anchor="middle" font-size="24" font-weight="400" fill="var(--ink)" >Decoder</text><line x1="390" y1="160" x2="498" y2="160" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#ara)"/><text x="444" y="150" text-anchor="middle" font-size="19" font-weight="400" fill="var(--muted)" font-style="italic" >H</text><line x1="547" y1="108" x2="547" y2="72" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#ara)"/><rect x="500" y="26" width="94" height="44" rx="6" fill="var(--paper)"/><rect x="500" y="26" width="94" height="44" rx="6" fill="var(--amber)" fill-opacity="0.28" stroke="var(--amber)" stroke-width="1.6"/><text x="547.0" y="54.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >I</text><line x1="652" y1="108" x2="652" y2="72" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#ara)"/><rect x="605" y="26" width="94" height="44" rx="6" fill="var(--paper)"/><rect x="605" y="26" width="94" height="44" rx="6" fill="var(--amber)" fill-opacity="0.28" stroke="var(--amber)" stroke-width="1.6"/><text x="652.0" y="54.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >have</text><line x1="757" y1="108" x2="757" y2="72" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#ara)"/><rect x="710" y="26" width="94" height="44" rx="6" fill="var(--paper)"/><rect x="710" y="26" width="94" height="44" rx="6" fill="var(--amber)" fill-opacity="0.28" stroke="var(--amber)" stroke-width="1.6"/><text x="757.0" y="54.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >a</text><line x1="862" y1="108" x2="862" y2="72" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#ara)"/><rect x="815" y="26" width="94" height="44" rx="6" fill="var(--paper)"/><rect x="815" y="26" width="94" height="44" rx="6" fill="var(--amber)" fill-opacity="0.28" stroke="var(--amber)" stroke-width="1.6"/><text x="862.0" y="54.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >car</text><text x="704" y="16" text-anchor="middle" font-size="18" font-weight="400" fill="var(--muted)" >probabilities of the next token</text><text x="214" y="318" text-anchor="middle" font-size="18" font-weight="400" fill="var(--muted)" >source sentence</text><text x="704" y="318" text-anchor="middle" font-size="18" font-weight="400" fill="var(--muted)" >output so far, shifted by one</text></g></svg><!-- /svg -->
     <p class="center mt">Vaswani et al., <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">“Attention is all you need”</a>, NeurIPS 2017: designed for translation</p>
@@ -669,7 +700,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="From attention to self-attention" data-section="Introduction" data-notes="ch10.html#sec-selfatt" data-notes-label="10.1">
-  <h2>From attention to self-attention</h2><div class="rule"></div>
+  <h2>In self-attention, a sequence asks questions to itself</h2><div class="rule"></div>
   <div class="content vc">
     <div class="cards k2">
       <div class="card soft"><h4>Attention in seq2seq (session 10)</h4><p>Query: the decoder state</p><p>Keys and values: the encoder states, computed by an RNN</p></div>
@@ -689,7 +720,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Weighted averages" data-section="Self-attention" data-notes="ch10.html#sec-wavg" data-notes-label="10.1">
-  <h2>Weighted averages</h2><div class="rule"></div>
+  <h2>A weighted average, with weights that depend on the distance</h2><div class="rule"></div>
   <div class="content vc">
     <p>Smoothing observations \(x_1, \dots, x_n\) taken at times \(t_1, \dots, t_n\):</p>
     <div class="eqbig">$$y_i = \sum_{j=1}^{n} a_{ij}\, x_j, \qquad a_{ij} = \frac{\tilde a_{ij}}{\sum_{l} \tilde a_{il}}, \qquad \tilde a_{ij} = \exp\!\bigl(-\tfrac{1}{2}(t_j - t_i)^2\bigr)$$</div>
@@ -702,9 +733,9 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Weighted averages of words" data-section="Self-attention" data-notes="ch10.html#sec-wavg" data-notes-label="10.1">
-  <h2>Weighted averages of words</h2><div class="rule"></div>
+  <h2>For words, the distance is not the right criterion</h2><div class="rule"></div>
   <div class="content vc">
-    <!-- svg:words --><svg viewBox="0 0 960 310" style="width:960px;max-width:100%;display:block;margin:0 auto" role="img" aria-label="The word friend averages the vectors of the sentence, with large weights for Emma and she"><defs><marker id="wda" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink-2)"/></marker><marker id="wdr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker></defs><g font-family="Carlito"><rect x="30" y="160" width="70" height="48" rx="6" fill="var(--paper)"/><rect x="30" y="160" width="70" height="48" rx="6" fill="var(--amber)" fill-opacity="0.3" stroke="var(--amber)" stroke-width="1.6"/><text x="65.0" y="191.35" text-anchor="middle" font-size="21" font-weight="400" fill="var(--ink)" >Emma</text><text x="65.0" y="236" text-anchor="middle" font-size="19" font-weight="400" fill="var(--muted)" font-style="italic" >x<tspan baseline-shift="sub" font-size="15">1</tspan></text><rect x="114" y="160" width="81" height="48" rx="6" fill="var(--paper)"/><rect x="114" y="160" width="81" height="48" rx="6" fill="var(--slate)" fill-opacity="0.18" stroke="var(--slate)" stroke-width="1.6"/><text x="154.5" y="191.35" text-anchor="middle" font-size="21" font-weight="400" fill="var(--ink)" >hates</text><text x="154.5" y="236" text-anchor="middle" font-size="19" font-weight="400" fill="var(--muted)" font-style="italic" >x<tspan baseline-shift="sub" font-size="15">2</tspan></text><rect x="209" y="160" width="81" height="48" rx="6" fill="var(--paper)"/><rect x="209" y="160" width="81" height="48" rx="6" fill="var(--slate)" fill-opacity="0.18" stroke="var(--slate)" stroke-width="1.6"/><text x="249.5" y="191.35" text-anchor="middle" font-size="21" font-weight="400" fill="var(--ink)" >games</text><text x="249.5" y="236" text-anchor="middle" font-size="19" font-weight="400" fill="var(--muted)" font-style="italic" >x<tspan baseline-shift="sub" font-size="15">3</tspan></text><rect x="304" y="160" width="59" height="48" rx="6" fill="var(--paper)"/><rect x="304" y="160" width="59" height="48" rx="6" fill="var(--slate)" fill-opacity="0.18" stroke="var(--slate)" stroke-width="1.6"/><text x="333.5" y="191.35" text-anchor="middle" font-size="21" font-weight="400" fill="var(--ink)" >but</text><text x="333.5" y="236" text-anchor="middle" font-size="19" font-weight="400" fill="var(--muted)" font-style="italic" >x<tspan baseline-shift="sub" font-size="15">4</tspan></text><rect x="377" y="160" width="59" height="48" rx="6" fill="var(--paper)"/><rect x="377" y="160" width="59" height="48" rx="6" fill="var(--amber)" fill-opacity="0.3" stroke="var(--amber)" stroke-width="1.6"/><text x="406.5" y="191.35" text-anchor="middle" font-size="21" font-weight="400" fill="var(--ink)" >she</text><text x="406.5" y="236" text-anchor="middle" font-size="19" font-weight="400" fill="var(--muted)" font-style="italic" >x<tspan baseline-shift="sub" font-size="15">5</tspan></text><rect x="450" y="160" width="48" height="48" rx="6" fill="var(--paper)"/><rect x="450" y="160" width="48" height="48" rx="6" fill="var(--slate)" fill-opacity="0.18" stroke="var(--slate)" stroke-width="1.6"/><text x="474.0" y="191.35" text-anchor="middle" font-size="21" font-weight="400" fill="var(--ink)" >is</text><text x="474.0" y="236" text-anchor="middle" font-size="19" font-weight="400" fill="var(--muted)" font-style="italic" >x<tspan baseline-shift="sub" font-size="15">6</tspan></text><rect x="512" y="160" width="37" height="48" rx="6" fill="var(--paper)"/><rect x="512" y="160" width="37" height="48" rx="6" fill="var(--slate)" fill-opacity="0.18" stroke="var(--slate)" stroke-width="1.6"/><text x="530.5" y="191.35" text-anchor="middle" font-size="21" font-weight="400" fill="var(--ink)" >a</text><text x="530.5" y="236" text-anchor="middle" font-size="19" font-weight="400" fill="var(--muted)" font-style="italic" >x<tspan baseline-shift="sub" font-size="15">7</tspan></text><rect x="563" y="160" width="81" height="48" rx="6" fill="var(--paper)"/><rect x="563" y="160" width="81" height="48" rx="6" fill="var(--slate)" fill-opacity="0.18" stroke="var(--slate)" stroke-width="1.6"/><text x="603.5" y="191.35" text-anchor="middle" font-size="21" font-weight="400" fill="var(--ink)" >great</text><text x="603.5" y="236" text-anchor="middle" font-size="19" font-weight="400" fill="var(--muted)" font-style="italic" >x<tspan baseline-shift="sub" font-size="15">8</tspan></text><rect x="658" y="160" width="92" height="48" rx="6" fill="var(--paper)"/><rect x="658" y="160" width="92" height="48" rx="6" fill="var(--blue)" fill-opacity="0.3" stroke="var(--blue)" stroke-width="1.6"/><text x="704.0" y="191.35" text-anchor="middle" font-size="21" font-weight="400" fill="var(--ink)" >friend</text><text x="704.0" y="236" text-anchor="middle" font-size="19" font-weight="400" fill="var(--muted)" font-style="italic" >x<tspan baseline-shift="sub" font-size="15">9</tspan></text><path d="M704.0 158 Q384.5 40 65.0 158" fill="none" stroke="var(--amber)" stroke-width="2.6" marker-end="url(#wda)"/><path d="M704.0 158 Q555.25 70 406.5 158" fill="none" stroke="var(--amber)" stroke-width="2.6" marker-end="url(#wda)"/><text x="704.0" y="290" text-anchor="middle" font-size="22" font-weight="400" fill="var(--ink)" font-style="italic" >y<tspan baseline-shift="sub" font-size="15">9</tspan> = Σ a<tspan baseline-shift="sub" font-size="15">9j</tspan> x<tspan baseline-shift="sub" font-size="15">j</tspan></text></g></svg><!-- /svg -->
+    <!-- svg:words --><svg viewBox="0 0 960 310" style="width:960px;max-width:100%;display:block;margin:0 auto" role="img" aria-label="The word friend averages the vectors of the sentence, with large weights for Emma and she"><defs><marker id="wda" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink-2)"/></marker><marker id="wdr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker></defs><g font-family="Carlito"><rect x="30" y="160" width="70" height="48" rx="6" fill="var(--paper)"/><rect x="30" y="160" width="70" height="48" rx="6" fill="var(--amber)" fill-opacity="0.3" stroke="var(--amber)" stroke-width="1.6"/><text x="65.0" y="191.35" text-anchor="middle" font-size="21" font-weight="400" fill="var(--ink)" >Emma</text><text x="65.0" y="236" text-anchor="middle" font-size="19" font-weight="400" fill="var(--muted)" >$\xv_1$</text><rect x="114" y="160" width="81" height="48" rx="6" fill="var(--paper)"/><rect x="114" y="160" width="81" height="48" rx="6" fill="var(--slate)" fill-opacity="0.18" stroke="var(--slate)" stroke-width="1.6"/><text x="154.5" y="191.35" text-anchor="middle" font-size="21" font-weight="400" fill="var(--ink)" >hates</text><text x="154.5" y="236" text-anchor="middle" font-size="19" font-weight="400" fill="var(--muted)" >$\xv_2$</text><rect x="209" y="160" width="81" height="48" rx="6" fill="var(--paper)"/><rect x="209" y="160" width="81" height="48" rx="6" fill="var(--slate)" fill-opacity="0.18" stroke="var(--slate)" stroke-width="1.6"/><text x="249.5" y="191.35" text-anchor="middle" font-size="21" font-weight="400" fill="var(--ink)" >games</text><text x="249.5" y="236" text-anchor="middle" font-size="19" font-weight="400" fill="var(--muted)" >$\xv_3$</text><rect x="304" y="160" width="59" height="48" rx="6" fill="var(--paper)"/><rect x="304" y="160" width="59" height="48" rx="6" fill="var(--slate)" fill-opacity="0.18" stroke="var(--slate)" stroke-width="1.6"/><text x="333.5" y="191.35" text-anchor="middle" font-size="21" font-weight="400" fill="var(--ink)" >but</text><text x="333.5" y="236" text-anchor="middle" font-size="19" font-weight="400" fill="var(--muted)" >$\xv_4$</text><rect x="377" y="160" width="59" height="48" rx="6" fill="var(--paper)"/><rect x="377" y="160" width="59" height="48" rx="6" fill="var(--amber)" fill-opacity="0.3" stroke="var(--amber)" stroke-width="1.6"/><text x="406.5" y="191.35" text-anchor="middle" font-size="21" font-weight="400" fill="var(--ink)" >she</text><text x="406.5" y="236" text-anchor="middle" font-size="19" font-weight="400" fill="var(--muted)" >$\xv_5$</text><rect x="450" y="160" width="48" height="48" rx="6" fill="var(--paper)"/><rect x="450" y="160" width="48" height="48" rx="6" fill="var(--slate)" fill-opacity="0.18" stroke="var(--slate)" stroke-width="1.6"/><text x="474.0" y="191.35" text-anchor="middle" font-size="21" font-weight="400" fill="var(--ink)" >is</text><text x="474.0" y="236" text-anchor="middle" font-size="19" font-weight="400" fill="var(--muted)" >$\xv_6$</text><rect x="512" y="160" width="37" height="48" rx="6" fill="var(--paper)"/><rect x="512" y="160" width="37" height="48" rx="6" fill="var(--slate)" fill-opacity="0.18" stroke="var(--slate)" stroke-width="1.6"/><text x="530.5" y="191.35" text-anchor="middle" font-size="21" font-weight="400" fill="var(--ink)" >a</text><text x="530.5" y="236" text-anchor="middle" font-size="19" font-weight="400" fill="var(--muted)" >$\xv_7$</text><rect x="563" y="160" width="81" height="48" rx="6" fill="var(--paper)"/><rect x="563" y="160" width="81" height="48" rx="6" fill="var(--slate)" fill-opacity="0.18" stroke="var(--slate)" stroke-width="1.6"/><text x="603.5" y="191.35" text-anchor="middle" font-size="21" font-weight="400" fill="var(--ink)" >great</text><text x="603.5" y="236" text-anchor="middle" font-size="19" font-weight="400" fill="var(--muted)" >$\xv_8$</text><rect x="658" y="160" width="92" height="48" rx="6" fill="var(--paper)"/><rect x="658" y="160" width="92" height="48" rx="6" fill="var(--blue)" fill-opacity="0.3" stroke="var(--blue)" stroke-width="1.6"/><text x="704.0" y="191.35" text-anchor="middle" font-size="21" font-weight="400" fill="var(--ink)" >friend</text><text x="704.0" y="236" text-anchor="middle" font-size="19" font-weight="400" fill="var(--muted)" >$\xv_9$</text><polyline points="712.0,158 712.0,78 65.0,78 65.0,157" fill="none" stroke="var(--amber)" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#wda)"/><polyline points="696.0,158 696.0,112 406.5,112 406.5,157" fill="none" stroke="var(--amber)" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#wda)"/><text x="704.0" y="290" text-anchor="middle" font-size="22" font-weight="400" fill="var(--ink)" >$\yv_9 = \sum_j a_{9j}\,\xv_j$</text></g></svg><!-- /svg -->
     <p class="center mt">Who is the “friend”? <span class="hl">Emma</span> and <span class="hl">she</span>: five and eight positions away</p>
     <p class="center mt step"><span class="hl-r">Distance is not the criterion</span>: the weights must come from the words</p>
     <div class="cite">Example from Lennart Svensson's lecture series on transformers</div>
@@ -713,7 +744,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Queries, keys and values" data-section="Self-attention" data-notes="ch10.html#sec-qkv" data-notes-label="10.1">
-  <h2>Queries, keys and values</h2><div class="rule"></div>
+  <h2>Each word gives a query, a key and a value</h2><div class="rule"></div>
   <div class="content vc">
     <div class="eqbig">$$\qv_i = \Wm_Q\,\xv_i, \qquad \kv_i = \Wm_K\,\xv_i, \qquad \vv_i = \Wm_V\,\xv_i$$</div>
     <div class="cards k3 mt">
@@ -727,16 +758,17 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Self-attention, live" data-section="Self-attention" data-notes="ch10.html#sec-qkv" data-notes-label="10.1">
-  <h2>Self-attention on nine words</h2><div class="rule"></div>
+  <h2>The query of “friend” finds “Emma” and “she”</h2><div class="rule"></div>
   <div class="wnote"></div>
-  <div class="content"><div class="wmount" data-w="ch10_selfatt"></div></div>
+  <div class="content"><div class="wmount" data-w="ch10_selfatt" data-nocode="1"></div>
+    <div class="guide" data-in="ch10_selfatt"><div><h5>Red: with the query</h5><p>Emma 0.48, she 0.32</p></div><div><h5>Gray: without it</h5><p>“friend” looks at itself</p></div><p class="msg">The query says what a word needs, not what it is</p></div><!--g--></div>
   
 </section>
 
 <section class="slide" data-title="Matrix form" data-section="Self-attention" data-notes="ch10.html#sec-qkv" data-notes-label="10.1">
-  <h2>All positions at once: the matrix form</h2><div class="rule"></div>
+  <h2>One matrix product computes all the positions at once</h2><div class="rule"></div>
   <div class="content vc">
-    <!-- svg:matrix --><svg viewBox="0 0 900 290" style="width:900px;max-width:100%;display:block;margin:0 auto" role="img" aria-label="Matrix form of attention: scores QK^T, softmax of each row, times V"><defs><marker id="mxa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink-2)"/></marker><marker id="mxr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker></defs><g font-family="Carlito"><rect x="20" y="70" width="70" height="170" rx="6" fill="var(--paper)"/><rect x="20" y="70" width="70" height="170" rx="6" fill="var(--petrol)" fill-opacity="0.22" stroke="var(--petrol)" stroke-width="1.6"/><text x="55.0" y="162.7" text-anchor="middle" font-size="22" font-weight="400" fill="var(--ink)" font-style="italic" >Q</text><text x="55.0" y="264" text-anchor="middle" font-size="18" font-weight="400" fill="var(--muted)" font-style="italic" >n × d<tspan baseline-shift="sub" font-size="15">k</tspan></text><text x="110" y="162" text-anchor="middle" font-size="34" font-weight="400" fill="var(--muted)" >·</text><rect x="130" y="120" width="170" height="70" rx="6" fill="var(--paper)"/><rect x="130" y="120" width="170" height="70" rx="6" fill="var(--petrol)" fill-opacity="0.22" stroke="var(--petrol)" stroke-width="1.6"/><text x="215.0" y="162.7" text-anchor="middle" font-size="22" font-weight="400" fill="var(--ink)" font-style="italic" >K<tspan baseline-shift="super" font-size="14">⊤</tspan></text><text x="215.0" y="214" text-anchor="middle" font-size="18" font-weight="400" fill="var(--muted)" font-style="italic" >d<tspan baseline-shift="sub" font-size="15">k</tspan> × m</text><text x="330" y="162" text-anchor="middle" font-size="22" font-weight="400" fill="var(--muted)" font-style="italic" >/ √d<tspan baseline-shift="sub" font-size="15">k</tspan></text><line x1="390" y1="155" x2="440" y2="155" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#mxa)"/><text x="415" y="140" text-anchor="middle" font-size="17" font-weight="400" fill="var(--muted)" >softmax</text><text x="415" y="178" text-anchor="middle" font-size="16" font-weight="400" fill="var(--muted)" >each row</text><rect x="450" y="70" width="170" height="170" rx="6" fill="var(--paper)"/><rect x="450" y="70" width="170" height="170" rx="6" fill="var(--amber)" fill-opacity="0.25" stroke="var(--amber)" stroke-width="1.6"/><text x="535.0" y="162.7" text-anchor="middle" font-size="22" font-weight="400" fill="var(--ink)" font-style="italic" >A</text><text x="535.0" y="264" text-anchor="middle" font-size="18" font-weight="400" fill="var(--muted)" font-style="italic" >n × m: weights, rows sum to 1</text><text x="640" y="162" text-anchor="middle" font-size="34" font-weight="400" fill="var(--muted)" >·</text><rect x="660" y="70" width="80" height="170" rx="6" fill="var(--paper)"/><rect x="660" y="70" width="80" height="170" rx="6" fill="var(--petrol)" fill-opacity="0.22" stroke="var(--petrol)" stroke-width="1.6"/><text x="700.0" y="162.7" text-anchor="middle" font-size="22" font-weight="400" fill="var(--ink)" font-style="italic" >V</text><text x="700.0" y="264" text-anchor="middle" font-size="18" font-weight="400" fill="var(--muted)" font-style="italic" >m × d<tspan baseline-shift="sub" font-size="15">v</tspan></text><text x="770" y="162" text-anchor="middle" font-size="30" font-weight="400" fill="var(--muted)" >=</text><rect x="800" y="70" width="80" height="170" rx="6" fill="var(--paper)"/><rect x="800" y="70" width="80" height="170" rx="6" fill="var(--blue)" fill-opacity="0.22" stroke="var(--blue)" stroke-width="1.6"/><text x="840.0" y="162.7" text-anchor="middle" font-size="22" font-weight="400" fill="var(--ink)" font-style="italic" >Y</text><text x="840.0" y="264" text-anchor="middle" font-size="18" font-weight="400" fill="var(--muted)" font-style="italic" >n × d<tspan baseline-shift="sub" font-size="15">v</tspan></text><line x1="452" y1="98" x2="618" y2="98" stroke="var(--amber)" stroke-opacity="0.45" stroke-width="1"/><line x1="452" y1="127" x2="618" y2="127" stroke="var(--amber)" stroke-opacity="0.45" stroke-width="1"/><line x1="452" y1="155" x2="618" y2="155" stroke="var(--amber)" stroke-opacity="0.45" stroke-width="1"/><line x1="452" y1="183" x2="618" y2="183" stroke="var(--amber)" stroke-opacity="0.45" stroke-width="1"/><line x1="452" y1="212" x2="618" y2="212" stroke="var(--amber)" stroke-opacity="0.45" stroke-width="1"/></g></svg><!-- /svg -->
+    <!-- svg:matrix --><svg viewBox="0 0 900 290" style="width:900px;max-width:100%;display:block;margin:0 auto" role="img" aria-label="Matrix form of attention: scores QK^T, softmax of each row, times V"><defs><marker id="mxa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink-2)"/></marker><marker id="mxr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker></defs><g font-family="Carlito"><rect x="20" y="70" width="70" height="170" rx="6" fill="var(--paper)"/><rect x="20" y="70" width="70" height="170" rx="6" fill="var(--petrol)" fill-opacity="0.22" stroke="var(--petrol)" stroke-width="1.6"/><text x="55.0" y="162.7" text-anchor="middle" font-size="22" font-weight="400" fill="var(--ink)" font-style="italic" >$\mathbf{Q}$</text><text x="55.0" y="264" text-anchor="middle" font-size="18" font-weight="400" fill="var(--muted)" font-style="italic" >$n \times d_k$</text><text x="110" y="162" text-anchor="middle" font-size="34" font-weight="400" fill="var(--muted)" >·</text><rect x="130" y="120" width="170" height="70" rx="6" fill="var(--paper)"/><rect x="130" y="120" width="170" height="70" rx="6" fill="var(--petrol)" fill-opacity="0.22" stroke="var(--petrol)" stroke-width="1.6"/><text x="215.0" y="162.7" text-anchor="middle" font-size="22" font-weight="400" fill="var(--ink)" font-style="italic" >$\mathbf{K}^\top$</text><text x="215.0" y="214" text-anchor="middle" font-size="18" font-weight="400" fill="var(--muted)" font-style="italic" >$d_k \times m$</text><text x="330" y="162" text-anchor="middle" font-size="22" font-weight="400" fill="var(--muted)" >$/\,\sqrt{d_k}$</text><line x1="390" y1="155" x2="440" y2="155" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#mxa)"/><text x="415" y="140" text-anchor="middle" font-size="17" font-weight="400" fill="var(--muted)" >softmax</text><text x="415" y="178" text-anchor="middle" font-size="16" font-weight="400" fill="var(--muted)" >each row</text><rect x="450" y="70" width="170" height="170" rx="6" fill="var(--paper)"/><rect x="450" y="70" width="170" height="170" rx="6" fill="var(--amber)" fill-opacity="0.25" stroke="var(--amber)" stroke-width="1.6"/><text x="535.0" y="162.7" text-anchor="middle" font-size="22" font-weight="400" fill="var(--ink)" font-style="italic" >$\mathbf{A}$</text><text x="535.0" y="264" text-anchor="middle" font-size="18" font-weight="400" fill="var(--muted)" font-style="italic" >$n \times m$: weights, rows sum to 1</text><text x="640" y="162" text-anchor="middle" font-size="34" font-weight="400" fill="var(--muted)" >·</text><rect x="660" y="70" width="80" height="170" rx="6" fill="var(--paper)"/><rect x="660" y="70" width="80" height="170" rx="6" fill="var(--petrol)" fill-opacity="0.22" stroke="var(--petrol)" stroke-width="1.6"/><text x="700.0" y="162.7" text-anchor="middle" font-size="22" font-weight="400" fill="var(--ink)" font-style="italic" >$\mathbf{V}$</text><text x="700.0" y="264" text-anchor="middle" font-size="18" font-weight="400" fill="var(--muted)" font-style="italic" >$m \times d_v$</text><text x="770" y="162" text-anchor="middle" font-size="30" font-weight="400" fill="var(--muted)" >=</text><rect x="800" y="70" width="80" height="170" rx="6" fill="var(--paper)"/><rect x="800" y="70" width="80" height="170" rx="6" fill="var(--blue)" fill-opacity="0.22" stroke="var(--blue)" stroke-width="1.6"/><text x="840.0" y="162.7" text-anchor="middle" font-size="22" font-weight="400" fill="var(--ink)" font-style="italic" >$\mathbf{Y}$</text><text x="840.0" y="264" text-anchor="middle" font-size="18" font-weight="400" fill="var(--muted)" font-style="italic" >$n \times d_v$</text><line x1="452" y1="98" x2="618" y2="98" stroke="var(--amber)" stroke-opacity="0.45" stroke-width="1"/><line x1="452" y1="127" x2="618" y2="127" stroke="var(--amber)" stroke-opacity="0.45" stroke-width="1"/><line x1="452" y1="155" x2="618" y2="155" stroke="var(--amber)" stroke-opacity="0.45" stroke-width="1"/><line x1="452" y1="183" x2="618" y2="183" stroke="var(--amber)" stroke-opacity="0.45" stroke-width="1"/><line x1="452" y1="212" x2="618" y2="212" stroke="var(--amber)" stroke-opacity="0.45" stroke-width="1"/></g></svg><!-- /svg -->
     <div class="box key mt"><div class="bt">Scaled dot-product attention</div>
       $$\operatorname{Attn}(\Qm, \Km, \Vm) = \softmax\!\left(\frac{\Qm\Km^\top}{\sqrt{d_k}}\right)\Vm, \qquad \Qm = \Xm\Wm_Q^\top,\ \Km = \Xm\Wm_K^\top,\ \Vm = \Xm\Wm_V^\top$$</div>
   </div>
@@ -744,7 +776,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Why divide by the square root" data-section="Self-attention" data-notes="ch10.html#sec-scaling" data-notes-label="10.1">
-  <h2>Why divide by \(\sqrt{d_k}\)?</h2><div class="rule"></div>
+  <h2>We divide by \(\sqrt{d_k}\) to keep the gradient of the softmax</h2><div class="rule"></div>
   <div class="content vc">
     <div class="eqbig">$$q_l, k_l \text{ independent, mean } 0, \text{ variance } 1 \quad\Rightarrow\quad \Var\!\left[\qv^\top\kv\right] = d_k$$</div>
     <div class="cards k2 mt">
@@ -757,14 +789,15 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Scaling, live" data-section="Self-attention" data-notes="ch10.html#sec-scaling" data-notes-label="10.1">
-  <h2>Scores with and without the scaling</h2><div class="rule"></div>
+  <h2>Without the scaling, one weight takes everything</h2><div class="rule"></div>
   <div class="wnote"></div>
-  <div class="content"><div class="wmount" data-w="ch10_scaling"></div></div>
+  <div class="content"><div class="wmount" data-w="ch10_scaling"></div>
+    <div class="guide" data-in="ch10_scaling"><div><h5>Increase \(d_k\)</h5><p>Red, without the scaling: the scores grow and one weight goes to 1. Blue, with it: the weights stay spread</p></div><p class="msg">With one weight at 1, the gradient is almost zero</p></div><!--g--></div>
   
 </section>
 
 <section class="slide" data-title="Sets to sets" data-section="Self-attention" data-notes="ch10.html#sec-sets" data-notes-label="10.1">
-  <h2>Self-attention maps sets to sets</h2><div class="rule"></div>
+  <h2>Without positions, the order of the words has no effect</h2><div class="rule"></div>
   <div class="content vc">
     <div class="eqbig">$$\operatorname{Attn}(\Pm\Qm, \Pm\Km, \Pm\Vm) = \Pm\,\operatorname{Attn}(\Qm, \Km, \Vm)$$</div>
     <p class="center mt">Permuting the input permutes the output, and changes nothing else</p>
@@ -786,7 +819,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Encoder overview" data-section="The block" data-notes="ch10.html#sec-block" data-notes-label="10.2">
-  <h2>The encoder: a stack of identical blocks</h2><div class="rule"></div>
+  <h2>The encoder is a stack of identical blocks</h2><div class="rule"></div>
   <div class="content vc">
     <div class="cards k4">
       <div class="card soft"><h4>Input</h4><p>Token embedding + position</p></div>
@@ -800,7 +833,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Position" data-section="The block" data-notes="ch10.html#sec-position" data-notes-label="10.2">
-  <h2>Input embeddings and position encodings</h2><div class="rule"></div>
+  <h2>We add the position to the embedding of each token</h2><div class="rule"></div>
   <div class="content vc">
     <div class="eqbig">$$\xv_t = \mathbf{E}[w_t] + \mathbf{p}_t$$</div>
     <div class="cards k2 mt">
@@ -813,14 +846,16 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Position encodings, live" data-section="The block" data-notes="ch10.html#sec-position" data-notes-label="10.2">
-  <h2>Sinusoidal position encodings</h2><div class="rule"></div>
+  <h2>The similarity of two positions depends only on their distance</h2><div class="rule"></div>
   <div class="wnote"></div>
-  <div class="content"><div class="wmount" data-w="ch10_posenc"></div></div>
+  <div class="content"><div class="wmount" data-w="ch10_posenc" data-nocode="1"></div>
+    <p class="msg">Right: the curves of two different positions are equal. The model can use the distance between tokens</p><!--m-->
+  </div>
   
 </section>
 
 <section class="slide" data-title="Multi-head attention" data-section="The block" data-notes="ch10.html#sec-mha" data-notes-label="10.2">
-  <h2>Multi-head self-attention</h2><div class="rule"></div>
+  <h2>Several heads learn several relations, at the same cost</h2><div class="rule"></div>
   <div class="content vc">
     <div class="eqbig">$$\mathrm{head}_r = \operatorname{Attn}\bigl(\Xm\Wm_Q^{(r)\top}, \Xm\Wm_K^{(r)\top}, \Xm\Wm_V^{(r)\top}\bigr), \qquad \mathrm{MHA}(\Xm) = [\mathrm{head}_1, \dots, \mathrm{head}_h]\,\Wm_O^\top$$</div>
     <div class="cards k3 mt">
@@ -833,7 +868,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Multi-hop" data-section="The block" data-notes="ch10.html#sec-mha" data-notes-label="10.2">
-  <h2>Stacking blocks: relations in several steps</h2><div class="rule"></div>
+  <h2>With several blocks, the model relates words in steps</h2><div class="rule"></div>
   <div class="content vc">
     <p class="center eqbig" style="font-size:26px">“Karin bought a <span class="hl">guitar</span>. She left <span class="hl-r">it</span> in the <span class="hl">kitchen</span> and picked up some wine. Her brother entered the kitchen, picked <span class="hl-r">it</span> up and started …”</p>
     <div class="cards k2 mtl">
@@ -846,7 +881,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Add and norm" data-section="The block" data-notes="ch10.html#sec-addnorm" data-notes-label="10.2">
-  <h2>Add &amp; normalize</h2><div class="rule"></div>
+  <h2>The identity path and the normalization allow many blocks</h2><div class="rule"></div>
   <div class="content vc">
     <div class="cards k2">
       <div class="card"><h4>Residual connection</h4><p>Identity path: gradient and position reach every block</p></div>
@@ -861,7 +896,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Feed-forward" data-section="The block" data-notes="ch10.html#sec-ffn" data-notes-label="10.2">
-  <h2>The position-wise feed-forward network</h2><div class="rule"></div>
+  <h2>The feed-forward network transforms each position alone</h2><div class="rule"></div>
   <div class="content vc">
     <div class="eqbig">$$\operatorname{FFN}(\xv) = \Wm_2\,\phi\bigl(\Wm_1\xv + \bv_1\bigr) + \bv_2, \qquad d_{\mathrm{ff}} = 4d$$</div>
     <div class="cards k3 mt">
@@ -875,15 +910,15 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="The block" data-section="The block" data-notes="ch10.html#sec-ffn" data-notes-label="10.2">
-  <h2>The transformer block (pre-LN)</h2><div class="rule"></div>
+  <h2>The block: first attention, then each position alone</h2><div class="rule"></div>
   <div class="content vc">
-    <!-- svg:block --><svg viewBox="0 0 1000 490" style="width:1000px;max-width:100%;display:block;margin:0 auto" role="img" aria-label="Pre-LN transformer block and multi-head attention"><defs><marker id="bka" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink-2)"/></marker><marker id="bkr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker></defs><g font-family="Carlito"><text x="200" y="478" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" font-style="italic" >X  (n × d)</text><line x1="200" y1="456" x2="200" y2="430" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><rect x="110" y="392" width="180" height="36" rx="6" fill="var(--paper)"/><rect x="110" y="392" width="180" height="36" rx="6" fill="var(--slate)" fill-opacity="0.15" stroke="var(--slate)" stroke-width="1.6"/><text x="200.0" y="416.3" text-anchor="middle" font-size="18" font-weight="400" fill="var(--ink)" >LayerNorm</text><line x1="200" y1="390" x2="200" y2="362" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><rect x="90" y="318" width="220" height="42" rx="6" fill="var(--paper)"/><rect x="90" y="318" width="220" height="42" rx="6" fill="var(--petrol)" fill-opacity="0.22" stroke="var(--petrol)" stroke-width="1.6"/><text x="200.0" y="345.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >Multi-head attention</text><line x1="200" y1="316" x2="200" y2="291" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><circle cx="200" cy="277" r="13" fill="var(--paper)" stroke="var(--ink-2)" stroke-width="1.6"/><text x="200" y="284" text-anchor="middle" font-size="22" font-weight="400" fill="var(--ink-2)" >+</text><path d="M200 444 H50 V277 H185" fill="none" stroke="var(--ink-2)" stroke-width="1.6" marker-end="url(#bka)"/><text x="222" y="255" text-anchor="start" font-size="19" font-weight="400" fill="var(--ink)" font-style="italic" >X′</text><line x1="200" y1="263" x2="200" y2="236" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><rect x="110" y="198" width="180" height="36" rx="6" fill="var(--paper)"/><rect x="110" y="198" width="180" height="36" rx="6" fill="var(--slate)" fill-opacity="0.15" stroke="var(--slate)" stroke-width="1.6"/><text x="200.0" y="222.3" text-anchor="middle" font-size="18" font-weight="400" fill="var(--ink)" >LayerNorm</text><line x1="200" y1="196" x2="200" y2="168" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><rect x="90" y="124" width="220" height="42" rx="6" fill="var(--paper)"/><rect x="90" y="124" width="220" height="42" rx="6" fill="var(--amber)" fill-opacity="0.22" stroke="var(--amber)" stroke-width="1.6"/><text x="200.0" y="151.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >Feed-forward</text><line x1="200" y1="122" x2="200" y2="97" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><circle cx="200" cy="83" r="13" fill="var(--paper)" stroke="var(--ink-2)" stroke-width="1.6"/><text x="200" y="90" text-anchor="middle" font-size="22" font-weight="400" fill="var(--ink-2)" >+</text><path d="M200 250 H50 V83 H185" fill="none" stroke="var(--ink-2)" stroke-width="1.6" marker-end="url(#bka)"/><line x1="200" y1="69" x2="200" y2="44" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><text x="200" y="32" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" font-style="italic" >X″  (n × d)</text><text x="35" y="360" text-anchor="middle" font-size="17" font-weight="400" fill="var(--muted)" transform="rotate(-90 35 360)">residual</text><text x="325" y="344" text-anchor="start" font-size="17" font-weight="400" fill="var(--muted)" >positions interact</text><text x="325" y="150" text-anchor="start" font-size="17" font-weight="400" fill="var(--muted)" >each position</text><text x="325" y="170" text-anchor="start" font-size="17" font-weight="400" fill="var(--muted)" >separately</text><rect x="25" y="60" width="360" height="400" rx="10" fill="none" stroke="var(--rule)" stroke-width="1.4" stroke-dasharray="6 5"/><text x="345" y="452" text-anchor="start" font-size="20" font-weight="400" fill="var(--muted)" font-style="italic" >× L</text><line x1="470" y1="30" x2="470" y2="480" stroke="var(--rule)" stroke-width="1.4"/><rect x="510" y="330" width="150" height="40" rx="6" fill="var(--paper)"/><rect x="510" y="330" width="150" height="40" rx="6" fill="var(--petrol)" fill-opacity="0.15" stroke="var(--petrol)" stroke-width="1.6"/><text x="585.0" y="355.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >W<tspan baseline-shift="sub" font-size="15">Q</tspan> W<tspan baseline-shift="sub" font-size="15">K</tspan> W<tspan baseline-shift="sub" font-size="15">V</tspan></text><line x1="585" y1="328" x2="585" y2="300" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><rect x="510" y="236" width="150" height="62" rx="6" fill="var(--paper)"/><rect x="510" y="236" width="150" height="62" rx="6" fill="var(--petrol)" fill-opacity="0.22" stroke="var(--petrol)" stroke-width="1.6"/><text x="585" y="262" text-anchor="middle" font-size="16" font-weight="400" fill="var(--ink)" font-style="italic" >softmax(QK<tspan baseline-shift="super" font-size="12">⊤</tspan>/√d<tspan baseline-shift="sub" font-size="15">k</tspan>)V</text><text x="585" y="288" text-anchor="middle" font-size="16" font-weight="400" fill="var(--muted)" >head 1: n × d<tspan baseline-shift="sub" font-size="15">k</tspan></text><line x1="585" y1="234" x2="755" y2="182" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><rect x="675" y="330" width="150" height="40" rx="6" fill="var(--paper)"/><rect x="675" y="330" width="150" height="40" rx="6" fill="var(--petrol)" fill-opacity="0.15" stroke="var(--petrol)" stroke-width="1.6"/><text x="750.0" y="355.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >W<tspan baseline-shift="sub" font-size="15">Q</tspan> W<tspan baseline-shift="sub" font-size="15">K</tspan> W<tspan baseline-shift="sub" font-size="15">V</tspan></text><line x1="750" y1="328" x2="750" y2="300" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><rect x="675" y="236" width="150" height="62" rx="6" fill="var(--paper)"/><rect x="675" y="236" width="150" height="62" rx="6" fill="var(--petrol)" fill-opacity="0.22" stroke="var(--petrol)" stroke-width="1.6"/><text x="750" y="262" text-anchor="middle" font-size="16" font-weight="400" fill="var(--ink)" font-style="italic" >softmax(QK<tspan baseline-shift="super" font-size="12">⊤</tspan>/√d<tspan baseline-shift="sub" font-size="15">k</tspan>)V</text><text x="750" y="288" text-anchor="middle" font-size="16" font-weight="400" fill="var(--muted)" >head 2: n × d<tspan baseline-shift="sub" font-size="15">k</tspan></text><line x1="750" y1="234" x2="755" y2="182" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><rect x="840" y="330" width="150" height="40" rx="6" fill="var(--paper)"/><rect x="840" y="330" width="150" height="40" rx="6" fill="var(--petrol)" fill-opacity="0.15" stroke="var(--petrol)" stroke-width="1.6"/><text x="915.0" y="355.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >W<tspan baseline-shift="sub" font-size="15">Q</tspan> W<tspan baseline-shift="sub" font-size="15">K</tspan> W<tspan baseline-shift="sub" font-size="15">V</tspan></text><line x1="915" y1="328" x2="915" y2="300" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><rect x="840" y="236" width="150" height="62" rx="6" fill="var(--paper)"/><rect x="840" y="236" width="150" height="62" rx="6" fill="var(--petrol)" fill-opacity="0.22" stroke="var(--petrol)" stroke-width="1.6"/><text x="915" y="262" text-anchor="middle" font-size="16" font-weight="400" fill="var(--ink)" font-style="italic" >softmax(QK<tspan baseline-shift="super" font-size="12">⊤</tspan>/√d<tspan baseline-shift="sub" font-size="15">k</tspan>)V</text><text x="915" y="288" text-anchor="middle" font-size="16" font-weight="400" fill="var(--muted)" >head h: n × d<tspan baseline-shift="sub" font-size="15">k</tspan></text><line x1="915" y1="234" x2="755" y2="182" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><text x="832" y="275" text-anchor="middle" font-size="22" font-weight="400" fill="var(--muted)" >⋯</text><line x1="755" y1="455" x2="755" y2="425" stroke="var(--ink-2)" stroke-width="1.6"/><path d="M585 425 H915" fill="none" stroke="var(--ink-2)" stroke-width="1.6"/><line x1="585" y1="425" x2="585" y2="372" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><line x1="750" y1="425" x2="750" y2="372" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><line x1="915" y1="425" x2="915" y2="372" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><text x="755" y="478" text-anchor="middle" font-size="18" font-weight="400" fill="var(--muted)" >input, n × d</text><rect x="625" y="140" width="260" height="40" rx="6" fill="var(--paper)"/><rect x="625" y="140" width="260" height="40" rx="6" fill="var(--slate)" fill-opacity="0.15" stroke="var(--slate)" stroke-width="1.6"/><text x="755.0" y="165.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >concatenate: n × h d<tspan baseline-shift="sub" font-size="15">k</tspan> = n × d</text><line x1="755" y1="138" x2="755" y2="112" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><rect x="675" y="70" width="160" height="40" rx="6" fill="var(--paper)"/><rect x="675" y="70" width="160" height="40" rx="6" fill="var(--petrol)" fill-opacity="0.22" stroke="var(--petrol)" stroke-width="1.6"/><text x="755.0" y="96.3" text-anchor="middle" font-size="18" font-weight="400" fill="var(--ink)" >W<tspan baseline-shift="sub" font-size="15">O</tspan>  (d × d)</text><line x1="755" y1="68" x2="755" y2="42" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><text x="755" y="30" text-anchor="middle" font-size="18" font-weight="400" fill="var(--muted)" >output, n × d</text></g></svg><!-- /svg -->
+    <!-- svg:block --><svg viewBox="0 0 1000 490" style="width:1000px;max-width:100%;display:block;margin:0 auto" role="img" aria-label="Pre-LN transformer block and multi-head attention"><defs><marker id="bka" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink-2)"/></marker><marker id="bkr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker></defs><g font-family="Carlito"><text x="200" y="478" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" >$\Xm$  ($n \times d$)</text><line x1="200" y1="456" x2="200" y2="430" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><rect x="110" y="392" width="180" height="36" rx="6" fill="var(--paper)"/><rect x="110" y="392" width="180" height="36" rx="6" fill="var(--slate)" fill-opacity="0.15" stroke="var(--slate)" stroke-width="1.6"/><text x="200.0" y="416.3" text-anchor="middle" font-size="18" font-weight="400" fill="var(--ink)" >LayerNorm</text><line x1="200" y1="390" x2="200" y2="362" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><rect x="90" y="318" width="220" height="42" rx="6" fill="var(--paper)"/><rect x="90" y="318" width="220" height="42" rx="6" fill="var(--petrol)" fill-opacity="0.22" stroke="var(--petrol)" stroke-width="1.6"/><text x="200.0" y="345.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >Multi-head attention</text><line x1="200" y1="316" x2="200" y2="291" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><circle cx="200" cy="277" r="13" fill="var(--paper)" stroke="var(--ink-2)" stroke-width="1.6"/><text x="200" y="284" text-anchor="middle" font-size="22" font-weight="400" fill="var(--ink-2)" >+</text><path d="M200 444 H50 V277 H185" fill="none" stroke="var(--ink-2)" stroke-width="1.6" marker-end="url(#bka)"/><text x="222" y="255" text-anchor="start" font-size="19" font-weight="400" fill="var(--ink)" >$\Xm'$</text><line x1="200" y1="263" x2="200" y2="236" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><rect x="110" y="198" width="180" height="36" rx="6" fill="var(--paper)"/><rect x="110" y="198" width="180" height="36" rx="6" fill="var(--slate)" fill-opacity="0.15" stroke="var(--slate)" stroke-width="1.6"/><text x="200.0" y="222.3" text-anchor="middle" font-size="18" font-weight="400" fill="var(--ink)" >LayerNorm</text><line x1="200" y1="196" x2="200" y2="168" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><rect x="90" y="124" width="220" height="42" rx="6" fill="var(--paper)"/><rect x="90" y="124" width="220" height="42" rx="6" fill="var(--amber)" fill-opacity="0.22" stroke="var(--amber)" stroke-width="1.6"/><text x="200.0" y="151.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >Feed-forward</text><line x1="200" y1="122" x2="200" y2="97" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><circle cx="200" cy="83" r="13" fill="var(--paper)" stroke="var(--ink-2)" stroke-width="1.6"/><text x="200" y="90" text-anchor="middle" font-size="22" font-weight="400" fill="var(--ink-2)" >+</text><path d="M200 250 H50 V83 H185" fill="none" stroke="var(--ink-2)" stroke-width="1.6" marker-end="url(#bka)"/><line x1="200" y1="69" x2="200" y2="44" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><text x="200" y="32" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" >$\Xm''$  ($n \times d$)</text><text x="43" y="360" text-anchor="middle" font-size="17" font-weight="400" fill="var(--muted)" transform="rotate(-90 43 360)">residual</text><text x="325" y="344" text-anchor="start" font-size="17" font-weight="400" fill="var(--muted)" >positions interact</text><text x="325" y="150" text-anchor="start" font-size="17" font-weight="400" fill="var(--muted)" >each position</text><text x="325" y="170" text-anchor="start" font-size="17" font-weight="400" fill="var(--muted)" >separately</text><rect x="25" y="60" width="432" height="400" rx="10" fill="none" stroke="var(--rule)" stroke-width="1.4" stroke-dasharray="6 5"/><text x="415" y="450" text-anchor="start" font-size="20" font-weight="400" fill="var(--muted)" >$\times L$</text><line x1="470" y1="30" x2="470" y2="480" stroke="var(--rule)" stroke-width="1.4"/><rect x="525" y="330" width="140" height="40" rx="6" fill="var(--paper)"/><rect x="525" y="330" width="140" height="40" rx="6" fill="var(--petrol)" fill-opacity="0.15" stroke="var(--petrol)" stroke-width="1.6"/><text x="595.0" y="355.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >$\Wm_Q,\ \Wm_K,\ \Wm_V$</text><line x1="595" y1="328" x2="595" y2="300" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><rect x="525" y="236" width="140" height="62" rx="6" fill="var(--paper)"/><rect x="525" y="236" width="140" height="62" rx="6" fill="var(--petrol)" fill-opacity="0.22" stroke="var(--petrol)" stroke-width="1.6"/><text x="595" y="262" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)" >attention</text><text x="595" y="288" text-anchor="middle" font-size="16" font-weight="400" fill="var(--muted)" >head 1: $n \times d_k$</text><polyline points="595,234 595,208 755,208 755,182" fill="none" stroke="var(--ink-2)" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#bka)"/><rect x="685" y="330" width="140" height="40" rx="6" fill="var(--paper)"/><rect x="685" y="330" width="140" height="40" rx="6" fill="var(--petrol)" fill-opacity="0.15" stroke="var(--petrol)" stroke-width="1.6"/><text x="755.0" y="355.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >$\Wm_Q,\ \Wm_K,\ \Wm_V$</text><line x1="755" y1="328" x2="755" y2="300" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><rect x="685" y="236" width="140" height="62" rx="6" fill="var(--paper)"/><rect x="685" y="236" width="140" height="62" rx="6" fill="var(--petrol)" fill-opacity="0.22" stroke="var(--petrol)" stroke-width="1.6"/><text x="755" y="262" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)" >attention</text><text x="755" y="288" text-anchor="middle" font-size="16" font-weight="400" fill="var(--muted)" >head 2: $n \times d_k$</text><line x1="755" y1="234" x2="755" y2="182" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><rect x="845" y="330" width="140" height="40" rx="6" fill="var(--paper)"/><rect x="845" y="330" width="140" height="40" rx="6" fill="var(--petrol)" fill-opacity="0.15" stroke="var(--petrol)" stroke-width="1.6"/><text x="915.0" y="355.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >$\Wm_Q,\ \Wm_K,\ \Wm_V$</text><line x1="915" y1="328" x2="915" y2="300" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><rect x="845" y="236" width="140" height="62" rx="6" fill="var(--paper)"/><rect x="845" y="236" width="140" height="62" rx="6" fill="var(--petrol)" fill-opacity="0.22" stroke="var(--petrol)" stroke-width="1.6"/><text x="915" y="262" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)" >attention</text><text x="915" y="288" text-anchor="middle" font-size="16" font-weight="400" fill="var(--muted)" >head $h$: $n \times d_k$</text><polyline points="915,234 915,208 755,208 755,182" fill="none" stroke="var(--ink-2)" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#bka)"/><text x="835" y="275" text-anchor="middle" font-size="22" font-weight="400" fill="var(--muted)" >⋯</text><line x1="755" y1="455" x2="755" y2="425" stroke="var(--ink-2)" stroke-width="1.6"/><path d="M595 425 H915" fill="none" stroke="var(--ink-2)" stroke-width="1.6"/><line x1="595" y1="425" x2="595" y2="372" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><line x1="755" y1="425" x2="755" y2="372" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><line x1="915" y1="425" x2="915" y2="372" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><text x="755" y="478" text-anchor="middle" font-size="18" font-weight="400" fill="var(--muted)" >input, $n \times d$</text><rect x="625" y="140" width="260" height="40" rx="6" fill="var(--paper)"/><rect x="625" y="140" width="260" height="40" rx="6" fill="var(--slate)" fill-opacity="0.15" stroke="var(--slate)" stroke-width="1.6"/><text x="755.0" y="165.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >concatenate: $n \times h\,d_k = n \times d$</text><line x1="755" y1="138" x2="755" y2="112" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><rect x="675" y="70" width="160" height="40" rx="6" fill="var(--paper)"/><rect x="675" y="70" width="160" height="40" rx="6" fill="var(--petrol)" fill-opacity="0.22" stroke="var(--petrol)" stroke-width="1.6"/><text x="755.0" y="96.3" text-anchor="middle" font-size="18" font-weight="400" fill="var(--ink)" >$\Wm_O$  ($d \times d$)</text><line x1="755" y1="68" x2="755" y2="42" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#bka)"/><text x="755" y="30" text-anchor="middle" font-size="18" font-weight="400" fill="var(--muted)" >output, $n \times d$</text></g></svg><!-- /svg -->
   </div>
   
 </section>
 
 <section class="slide" data-title="Counting parameters" data-section="The block" data-notes="ch10.html#sec-params" data-notes-label="10.2">
-  <h2>Counting parameters</h2><div class="rule"></div>
+  <h2>The parameters grow with \(d^2\), not with the input length</h2><div class="rule"></div>
   <div class="content">
     <div class="eqbig">$$\underbrace{4d^2}_{\text{attention}} + \underbrace{8d^2}_{\text{feed-forward}} = 12d^2 \text{ per block}, \qquad \text{model} \approx 12\,L\,d^2 + (V + n_{\max})\,d$$</div>
     <div class="wmount mt" data-w="ch10_block"></div>
@@ -893,7 +928,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Versus CNNs and RNNs" data-section="The block" data-notes="ch10.html#sec-cost" data-notes-label="10.1">
-  <h2>Transformers, CNNs and RNNs</h2><div class="rule"></div>
+  <h2>Attention is parallel and direct, with a quadratic cost</h2><div class="rule"></div>
   <div class="content vc">
     <table class="ex">
       <tr><th>layer</th><th>operations</th><th>sequential steps</th><th>longest path</th></tr>
@@ -918,7 +953,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Using the decoder" data-section="Encoder-decoder" data-notes="ch10.html#sec-causal" data-notes-label="10.3">
-  <h2>Using the decoder: one token at a time</h2><div class="rule"></div>
+  <h2>The decoder generates one token at a time</h2><div class="rule"></div>
   <div class="content vc">
     <!-- svg:generate --><svg viewBox="0 0 920 330" style="width:920px;max-width:100%;display:block;margin:0 auto" role="img" aria-label="Generation: the chosen token is appended to the input and the decoder runs again"><defs><marker id="gna" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink-2)"/></marker><marker id="gnr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker></defs><g font-family="Carlito"><text x="30" y="60" text-anchor="start" font-size="19" font-weight="400" fill="var(--muted)" >step 1</text><rect x="130" y="30" width="88" height="44" rx="6" fill="var(--paper)"/><rect x="130" y="30" width="88" height="44" rx="6" fill="var(--slate)" fill-opacity="0.28" stroke="var(--slate)" stroke-width="1.6"/><text x="174.0" y="58.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >〈s〉</text><rect x="250" y="28" width="140" height="48" rx="6" fill="var(--paper)"/><rect x="250" y="28" width="140" height="48" rx="6" fill="var(--blue)" fill-opacity="0.28" stroke="var(--blue)" stroke-width="1.6"/><text x="320.0" y="58.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >decoder</text><line x1="392" y1="52" x2="435" y2="52" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#gna)"/><rect x="440" y="30" width="88" height="44" rx="6" fill="var(--paper)"/><rect x="440" y="30" width="88" height="44" rx="6" fill="var(--amber)" fill-opacity="0.28" stroke="var(--amber)" stroke-width="1.6"/><text x="484.0" y="58.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >I</text><path d="M484 76 V100 H274 V120" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#gnr)"/><text x="30" y="152" text-anchor="start" font-size="19" font-weight="400" fill="var(--muted)" >step 2</text><rect x="130" y="122" width="88" height="44" rx="6" fill="var(--paper)"/><rect x="130" y="122" width="88" height="44" rx="6" fill="var(--slate)" fill-opacity="0.28" stroke="var(--slate)" stroke-width="1.6"/><text x="174.0" y="150.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >〈s〉</text><rect x="230" y="122" width="88" height="44" rx="6" fill="var(--paper)"/><rect x="230" y="122" width="88" height="44" rx="6" fill="var(--slate)" fill-opacity="0.28" stroke="var(--slate)" stroke-width="1.6"/><text x="274.0" y="150.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >I</text><rect x="350" y="120" width="140" height="48" rx="6" fill="var(--paper)"/><rect x="350" y="120" width="140" height="48" rx="6" fill="var(--blue)" fill-opacity="0.28" stroke="var(--blue)" stroke-width="1.6"/><text x="420.0" y="150.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >decoder</text><line x1="492" y1="144" x2="535" y2="144" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#gna)"/><rect x="540" y="122" width="88" height="44" rx="6" fill="var(--paper)"/><rect x="540" y="122" width="88" height="44" rx="6" fill="var(--amber)" fill-opacity="0.28" stroke="var(--amber)" stroke-width="1.6"/><text x="584.0" y="150.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >have</text><path d="M584 168 V192 H374 V212" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#gnr)"/><text x="30" y="244" text-anchor="start" font-size="19" font-weight="400" fill="var(--muted)" >step 3</text><rect x="130" y="214" width="88" height="44" rx="6" fill="var(--paper)"/><rect x="130" y="214" width="88" height="44" rx="6" fill="var(--slate)" fill-opacity="0.28" stroke="var(--slate)" stroke-width="1.6"/><text x="174.0" y="242.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >〈s〉</text><rect x="230" y="214" width="88" height="44" rx="6" fill="var(--paper)"/><rect x="230" y="214" width="88" height="44" rx="6" fill="var(--slate)" fill-opacity="0.28" stroke="var(--slate)" stroke-width="1.6"/><text x="274.0" y="242.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >I</text><rect x="330" y="214" width="88" height="44" rx="6" fill="var(--paper)"/><rect x="330" y="214" width="88" height="44" rx="6" fill="var(--slate)" fill-opacity="0.28" stroke="var(--slate)" stroke-width="1.6"/><text x="374.0" y="242.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >have</text><rect x="450" y="212" width="140" height="48" rx="6" fill="var(--paper)"/><rect x="450" y="212" width="140" height="48" rx="6" fill="var(--blue)" fill-opacity="0.28" stroke="var(--blue)" stroke-width="1.6"/><text x="520.0" y="242.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >decoder</text><line x1="592" y1="236" x2="635" y2="236" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#gna)"/><rect x="640" y="214" width="88" height="44" rx="6" fill="var(--paper)"/><rect x="640" y="214" width="88" height="44" rx="6" fill="var(--amber)" fill-opacity="0.28" stroke="var(--amber)" stroke-width="1.6"/><text x="684.0" y="242.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >a</text><text x="30" y="318" text-anchor="start" font-size="19" font-weight="400" fill="var(--muted)" >… until 〈/s〉. A wrong token is kept: nothing corrects an earlier choice</text></g></svg><!-- /svg -->
   </div>
@@ -926,16 +961,16 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Training the decoder" data-section="Encoder-decoder" data-notes="ch10.html#sec-causal" data-notes-label="10.3">
-  <h2>Training the decoder: all positions in one pass</h2><div class="rule"></div>
+  <h2>In training, all the positions in one pass</h2><div class="rule"></div>
   <div class="content vc">
-    <!-- svg:teacher --><svg viewBox="0 0 930 310" style="width:930px;max-width:100%;display:block;margin:0 auto" role="img" aria-label="Teacher forcing: the decoder receives the target shifted by one and predicts every next token in one pass"><defs><marker id="tfa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink-2)"/></marker><marker id="tfr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker></defs><g font-family="Carlito"><rect x="60" y="250" width="110" height="44" rx="6" fill="var(--paper)"/><rect x="60" y="250" width="110" height="44" rx="6" fill="var(--slate)" fill-opacity="0.28" stroke="var(--slate)" stroke-width="1.6"/><text x="115.0" y="279.0" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" >〈s〉</text><line x1="115" y1="248" x2="115" y2="206" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#tfa)"/><line x1="115" y1="98" x2="115" y2="66" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#tfa)"/><rect x="60" y="20" width="110" height="44" rx="6" fill="var(--paper)"/><rect x="60" y="20" width="110" height="44" rx="6" fill="var(--amber)" fill-opacity="0.28" stroke="var(--amber)" stroke-width="1.6"/><text x="115.0" y="49.0" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" >I</text><rect x="210" y="250" width="110" height="44" rx="6" fill="var(--paper)"/><rect x="210" y="250" width="110" height="44" rx="6" fill="var(--slate)" fill-opacity="0.28" stroke="var(--slate)" stroke-width="1.6"/><text x="265.0" y="279.0" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" >I</text><line x1="265" y1="248" x2="265" y2="206" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#tfa)"/><line x1="265" y1="98" x2="265" y2="66" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#tfa)"/><rect x="210" y="20" width="110" height="44" rx="6" fill="var(--paper)"/><rect x="210" y="20" width="110" height="44" rx="6" fill="var(--amber)" fill-opacity="0.28" stroke="var(--amber)" stroke-width="1.6"/><text x="265.0" y="49.0" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" >have</text><rect x="360" y="250" width="110" height="44" rx="6" fill="var(--paper)"/><rect x="360" y="250" width="110" height="44" rx="6" fill="var(--slate)" fill-opacity="0.28" stroke="var(--slate)" stroke-width="1.6"/><text x="415.0" y="279.0" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" >have</text><line x1="415" y1="248" x2="415" y2="206" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#tfa)"/><line x1="415" y1="98" x2="415" y2="66" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#tfa)"/><rect x="360" y="20" width="110" height="44" rx="6" fill="var(--paper)"/><rect x="360" y="20" width="110" height="44" rx="6" fill="var(--amber)" fill-opacity="0.28" stroke="var(--amber)" stroke-width="1.6"/><text x="415.0" y="49.0" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" >a</text><rect x="510" y="250" width="110" height="44" rx="6" fill="var(--paper)"/><rect x="510" y="250" width="110" height="44" rx="6" fill="var(--slate)" fill-opacity="0.28" stroke="var(--slate)" stroke-width="1.6"/><text x="565.0" y="279.0" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" >a</text><line x1="565" y1="248" x2="565" y2="206" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#tfa)"/><line x1="565" y1="98" x2="565" y2="66" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#tfa)"/><rect x="510" y="20" width="110" height="44" rx="6" fill="var(--paper)"/><rect x="510" y="20" width="110" height="44" rx="6" fill="var(--amber)" fill-opacity="0.28" stroke="var(--amber)" stroke-width="1.6"/><text x="565.0" y="49.0" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" >car</text><rect x="660" y="250" width="110" height="44" rx="6" fill="var(--paper)"/><rect x="660" y="250" width="110" height="44" rx="6" fill="var(--slate)" fill-opacity="0.28" stroke="var(--slate)" stroke-width="1.6"/><text x="715.0" y="279.0" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" >car</text><line x1="715" y1="248" x2="715" y2="206" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#tfa)"/><line x1="715" y1="98" x2="715" y2="66" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#tfa)"/><rect x="660" y="20" width="110" height="44" rx="6" fill="var(--paper)"/><rect x="660" y="20" width="110" height="44" rx="6" fill="var(--amber)" fill-opacity="0.28" stroke="var(--amber)" stroke-width="1.6"/><text x="715.0" y="49.0" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" >〈/s〉</text><rect x="40" y="100" width="750" height="104" rx="6" fill="var(--paper)"/><rect x="40" y="100" width="750" height="104" rx="6" fill="var(--blue)" fill-opacity="0.28" stroke="var(--blue)" stroke-width="1.6"/><text x="415.0" y="159.7" text-anchor="middle" font-size="22" font-weight="400" fill="var(--ink)" >Masked decoder: position t sees positions 1 … t only</text><text x="860" y="48" text-anchor="middle" font-size="19" font-weight="400" fill="var(--muted)" >targets</text><text x="860" y="278" text-anchor="middle" font-size="19" font-weight="400" fill="var(--muted)" >inputs</text><text x="860" y="160" text-anchor="middle" font-size="19" font-weight="400" fill="var(--muted)" >encoder H</text><line x1="862" y1="172" x2="794" y2="172" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#tfa)"/></g></svg><!-- /svg -->
+    <!-- svg:teacher --><svg viewBox="0 0 930 310" style="width:930px;max-width:100%;display:block;margin:0 auto" role="img" aria-label="Teacher forcing: the decoder receives the target shifted by one and predicts every next token in one pass"><defs><marker id="tfa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink-2)"/></marker><marker id="tfr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker></defs><g font-family="Carlito"><rect x="60" y="250" width="110" height="44" rx="6" fill="var(--paper)"/><rect x="60" y="250" width="110" height="44" rx="6" fill="var(--slate)" fill-opacity="0.28" stroke="var(--slate)" stroke-width="1.6"/><text x="115.0" y="279.0" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" >〈s〉</text><line x1="115" y1="248" x2="115" y2="206" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#tfa)"/><line x1="115" y1="98" x2="115" y2="66" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#tfa)"/><rect x="60" y="20" width="110" height="44" rx="6" fill="var(--paper)"/><rect x="60" y="20" width="110" height="44" rx="6" fill="var(--amber)" fill-opacity="0.28" stroke="var(--amber)" stroke-width="1.6"/><text x="115.0" y="49.0" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" >I</text><rect x="210" y="250" width="110" height="44" rx="6" fill="var(--paper)"/><rect x="210" y="250" width="110" height="44" rx="6" fill="var(--slate)" fill-opacity="0.28" stroke="var(--slate)" stroke-width="1.6"/><text x="265.0" y="279.0" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" >I</text><line x1="265" y1="248" x2="265" y2="206" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#tfa)"/><line x1="265" y1="98" x2="265" y2="66" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#tfa)"/><rect x="210" y="20" width="110" height="44" rx="6" fill="var(--paper)"/><rect x="210" y="20" width="110" height="44" rx="6" fill="var(--amber)" fill-opacity="0.28" stroke="var(--amber)" stroke-width="1.6"/><text x="265.0" y="49.0" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" >have</text><rect x="360" y="250" width="110" height="44" rx="6" fill="var(--paper)"/><rect x="360" y="250" width="110" height="44" rx="6" fill="var(--slate)" fill-opacity="0.28" stroke="var(--slate)" stroke-width="1.6"/><text x="415.0" y="279.0" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" >have</text><line x1="415" y1="248" x2="415" y2="206" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#tfa)"/><line x1="415" y1="98" x2="415" y2="66" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#tfa)"/><rect x="360" y="20" width="110" height="44" rx="6" fill="var(--paper)"/><rect x="360" y="20" width="110" height="44" rx="6" fill="var(--amber)" fill-opacity="0.28" stroke="var(--amber)" stroke-width="1.6"/><text x="415.0" y="49.0" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" >a</text><rect x="510" y="250" width="110" height="44" rx="6" fill="var(--paper)"/><rect x="510" y="250" width="110" height="44" rx="6" fill="var(--slate)" fill-opacity="0.28" stroke="var(--slate)" stroke-width="1.6"/><text x="565.0" y="279.0" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" >a</text><line x1="565" y1="248" x2="565" y2="206" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#tfa)"/><line x1="565" y1="98" x2="565" y2="66" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#tfa)"/><rect x="510" y="20" width="110" height="44" rx="6" fill="var(--paper)"/><rect x="510" y="20" width="110" height="44" rx="6" fill="var(--amber)" fill-opacity="0.28" stroke="var(--amber)" stroke-width="1.6"/><text x="565.0" y="49.0" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" >car</text><rect x="660" y="250" width="110" height="44" rx="6" fill="var(--paper)"/><rect x="660" y="250" width="110" height="44" rx="6" fill="var(--slate)" fill-opacity="0.28" stroke="var(--slate)" stroke-width="1.6"/><text x="715.0" y="279.0" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" >car</text><line x1="715" y1="248" x2="715" y2="206" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#tfa)"/><line x1="715" y1="98" x2="715" y2="66" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#tfa)"/><rect x="660" y="20" width="110" height="44" rx="6" fill="var(--paper)"/><rect x="660" y="20" width="110" height="44" rx="6" fill="var(--amber)" fill-opacity="0.28" stroke="var(--amber)" stroke-width="1.6"/><text x="715.0" y="49.0" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" >〈/s〉</text><rect x="40" y="100" width="750" height="104" rx="6" fill="var(--paper)"/><rect x="40" y="100" width="750" height="104" rx="6" fill="var(--blue)" fill-opacity="0.28" stroke="var(--blue)" stroke-width="1.6"/><text x="415.0" y="159.7" text-anchor="middle" font-size="22" font-weight="400" fill="var(--ink)" >Masked decoder: position t sees positions 1 … t only</text><text x="860" y="48" text-anchor="middle" font-size="19" font-weight="400" fill="var(--muted)" >targets</text><text x="860" y="278" text-anchor="middle" font-size="19" font-weight="400" fill="var(--muted)" >inputs</text><text x="860" y="160" text-anchor="middle" font-size="19" font-weight="400" fill="var(--muted)" >encoder $\Hm$</text><line x1="862" y1="172" x2="794" y2="172" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#tfa)"/></g></svg><!-- /svg -->
     <p class="center mt">Teacher forcing: the input is the target shifted by one</p>
   </div>
   
 </section>
 
 <section class="slide" data-title="Masked self-attention" data-section="Encoder-decoder" data-notes="ch10.html#sec-causal" data-notes-label="10.3">
-  <h2>Masked self-attention</h2><div class="rule"></div>
+  <h2>The mask hides the future from each position</h2><div class="rule"></div>
   <div class="content vc">
     <div class="eqbig">$$\operatorname{Attn}(\Qm, \Km, \Vm; \mathbf{M}) = \softmax\!\left(\frac{\Qm\Km^\top}{\sqrt{d_k}} + \mathbf{M}\right)\Vm, \qquad M_{ij} = \begin{cases} 0 & j \le i \\ -\infty & j > i \end{cases}$$</div>
     <div class="cards k2 mt">
@@ -948,7 +983,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Cross-attention" data-section="Encoder-decoder" data-notes="ch10.html#sec-cross" data-notes-label="10.3">
-  <h2>Encoder-decoder attention</h2><div class="rule"></div>
+  <h2>In cross-attention, the decoder asks the encoder</h2><div class="rule"></div>
   <div class="content vc">
     <div class="eqbig">$$\operatorname{CrossAttn}(\Xm_D, \Hm) = \operatorname{Attn}\bigl(\Xm_D\Wm_Q^\top,\ \Hm\Wm_K^\top,\ \Hm\Wm_V^\top\bigr)$$</div>
     <div class="cards k3 mt">
@@ -962,7 +997,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Encoder-decoder in full" data-section="Encoder-decoder" data-notes="ch10.html#sec-cross" data-notes-label="10.3">
-  <h2>The encoder-decoder transformer</h2><div class="rule"></div>
+  <h2>The complete transformer: encoder, decoder, cross-attention</h2><div class="rule"></div>
   <div class="content vc">
     <!-- svg:encdec --><svg viewBox="0 0 960 460" style="width:960px;max-width:100%;display:block;margin:0 auto" role="img" aria-label="Encoder-decoder transformer: encoder blocks, decoder blocks with masked self-attention, cross-attention and feed-forward"><defs><marker id="eda" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink-2)"/></marker><marker id="edr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker></defs><g font-family="Carlito"><rect x="70" y="120" width="300" height="250" rx="10" fill="none" stroke="var(--rule)" stroke-width="1.4" stroke-dasharray="6 5"/><rect x="90" y="290" width="260" height="46" rx="6" fill="var(--paper)"/><rect x="90" y="290" width="260" height="46" rx="6" fill="var(--petrol)" fill-opacity="0.22" stroke="var(--petrol)" stroke-width="1.6"/><text x="220.0" y="319.3" text-anchor="middle" font-size="18" font-weight="400" fill="var(--ink)" >Self-attention (all positions)</text><line x1="220" y1="288" x2="220" y2="230" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#eda)"/><rect x="90" y="182" width="260" height="46" rx="6" fill="var(--paper)"/><rect x="90" y="182" width="260" height="46" rx="6" fill="var(--amber)" fill-opacity="0.22" stroke="var(--amber)" stroke-width="1.6"/><text x="220.0" y="211.3" text-anchor="middle" font-size="18" font-weight="400" fill="var(--ink)" >Feed-forward</text><text x="360" y="362" text-anchor="start" font-size="20" font-weight="400" fill="var(--muted)" font-style="italic" >× L</text><line x1="220" y1="420" x2="220" y2="338" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#eda)"/><text x="220" y="445" text-anchor="middle" font-size="18" font-weight="400" fill="var(--muted)" >source tokens + positions</text><line x1="220" y1="180" x2="220" y2="90" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#eda)"/><rect x="130" y="46" width="180" height="42" rx="6" fill="var(--paper)"/><rect x="130" y="46" width="180" height="42" rx="6" fill="var(--petrol)" fill-opacity="0.22" stroke="var(--petrol)" stroke-width="1.6"/><text x="220.0" y="73.65" text-anchor="middle" font-size="19" font-weight="400" fill="var(--ink)" >H  (m × d)</text><rect x="500" y="70" width="300" height="300" rx="10" fill="none" stroke="var(--rule)" stroke-width="1.4" stroke-dasharray="6 5"/><rect x="520" y="300" width="260" height="46" rx="6" fill="var(--paper)"/><rect x="520" y="300" width="260" height="46" rx="6" fill="var(--blue)" fill-opacity="0.22" stroke="var(--blue)" stroke-width="1.6"/><text x="650.0" y="329.3" text-anchor="middle" font-size="18" font-weight="400" fill="var(--ink)" >Masked self-attention</text><line x1="650" y1="298" x2="650" y2="256" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#eda)"/><rect x="520" y="208" width="260" height="46" rx="6" fill="var(--paper)"/><rect x="520" y="208" width="260" height="46" rx="6" fill="var(--blue)" fill-opacity="0.22" stroke="var(--blue)" stroke-width="1.6"/><text x="650.0" y="237.3" text-anchor="middle" font-size="18" font-weight="400" fill="var(--ink)" >Cross-attention</text><line x1="650" y1="206" x2="650" y2="162" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#eda)"/><rect x="520" y="114" width="260" height="46" rx="6" fill="var(--paper)"/><rect x="520" y="114" width="260" height="46" rx="6" fill="var(--amber)" fill-opacity="0.22" stroke="var(--amber)" stroke-width="1.6"/><text x="650.0" y="143.3" text-anchor="middle" font-size="18" font-weight="400" fill="var(--ink)" >Feed-forward</text><text x="790" y="362" text-anchor="start" font-size="20" font-weight="400" fill="var(--muted)" font-style="italic" >× L</text><line x1="650" y1="420" x2="650" y2="348" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#eda)"/><text x="650" y="445" text-anchor="middle" font-size="18" font-weight="400" fill="var(--muted)" >output tokens so far + positions</text><path d="M310 67 H460 V231 H518" fill="none" stroke="var(--amber)" stroke-width="2.2" marker-end="url(#eda)"/><text x="450" y="160" text-anchor="end" font-size="17" font-weight="400" fill="var(--amber)" >keys and</text><text x="450" y="180" text-anchor="end" font-size="17" font-weight="400" fill="var(--amber)" >values</text><text x="800" y="238" text-anchor="start" font-size="17" font-weight="400" fill="var(--muted)" >queries</text><line x1="650" y1="112" x2="650" y2="62" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#eda)"/><rect x="550" y="18" width="200" height="42" rx="6" fill="var(--paper)"/><rect x="550" y="18" width="200" height="42" rx="6" fill="var(--amber)" fill-opacity="0.22" stroke="var(--amber)" stroke-width="1.6"/><text x="650.0" y="45.3" text-anchor="middle" font-size="18" font-weight="400" fill="var(--ink)" >linear + softmax</text><text x="770" y="45" text-anchor="start" font-size="17" font-weight="400" fill="var(--muted)" >next-token probabilities</text></g></svg><!-- /svg -->
   </div>
@@ -970,14 +1005,15 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Masks, live" data-section="Encoder-decoder" data-notes="ch10.html#sec-cross" data-notes-label="10.3">
-  <h2>Which pairs are allowed</h2><div class="rule"></div>
+  <h2>Each token sees its past and the complete source</h2><div class="rule"></div>
   <div class="wnote"></div>
-  <div class="content"><div class="wmount" data-w="ch10_masks"></div></div>
+  <div class="content"><div class="wmount" data-w="ch10_masks" data-hide="4"></div>
+    <div class="guide" data-in="ch10_masks"><div><h5>Left: the output</h5><p>Position \(i\) sees only the positions up to \(i\)</p></div><div><h5>Right: the source</h5><p>All the positions, except the padding</p></div><p class="msg">We train with the complete sentence, and no position sees its answer</p></div><!--g--></div>
   
 </section>
 
 <section class="slide" data-title="The date task" data-section="Encoder-decoder" data-notes="ch10.html#sec-dates" data-notes-label="10.3">
-  <h2>Example: the date task again</h2><div class="rule"></div>
+  <h2>On the dates, the transformer needs more steps to learn</h2><div class="rule"></div>
   <div class="content vc">
     <p class="center eqbig" style="font-size:25px">“we met on 1990/01/16; march 1, 1971” &nbsp;→&nbsp; “1990-01-16 1971-03-01”</p>
     <table class="ex mt">
@@ -992,14 +1028,14 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Dates, live" data-section="Encoder-decoder" data-notes="ch10.html#sec-dates" data-notes-label="10.3">
-  <h2>Cross-attention on the date task</h2><div class="rule"></div>
-  <div class="wnote"></div>
+  <h2>Each output digit reads the right part of the input</h2><div class="rule"></div>
+  <div class="wnote" data-own="1">Rows: the output. Columns: the input. The year looks at the year, and “03” looks at “march”. Nobody gave these pairs to the model.</div>
   <div class="content"><div class="wmount" data-w="ch10_dates"></div></div>
   
 </section>
 
 <section class="slide" data-title="PyTorch" data-section="Encoder-decoder" data-notes="ch10.html#sec-pytorch" data-notes-label="10.8">
-  <h2>A pre-LN block in PyTorch</h2><div class="rule"></div>
+  <h2>A complete block in a few lines of PyTorch</h2><div class="rule"></div>
   <div class="content vc">
     <div class="box code"><div class="bt">The block of Part 2</div>
 class Block(nn.Module):
@@ -1062,7 +1098,7 @@ class Block(nn.Module):
 window.DECK_IMG = {};
 window.DECK_LOGO = "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" class=\"uc3m-logo\" role=\"img\" aria-label=\"uc3m\" viewBox=\"0 0 737 223\"> <defs> <clipPath id=\"uc3mclip0\"> <path clip-rule=\"nonzero\" d=\"M 302 0.429688 L 464 0.429688 L 464 223 L 302 223 Z M 302 0.429688 \"/> </clipPath> <clipPath id=\"uc3mclip1\"> <path clip-rule=\"nonzero\" d=\"M 494 61 L 736.214844 61 L 736.214844 223 L 494 223 Z M 494 61 \"/> </clipPath> </defs> <path fill-rule=\"nonzero\" fill=\"currentColor\" fill-opacity=\"1\" d=\"M 277.261719 116.015625 C 268.222656 107.285156 255.890625 101.910156 242.320312 101.910156 C 220.003906 101.910156 201.847656 120.027344 201.847656 142.347656 C 201.847656 164.664062 219.941406 182.777344 242.261719 182.777344 C 255.90625 182.777344 268.203125 177.347656 277.261719 168.523438 L 277.261719 215.074219 C 266.710938 220.140625 254.75 222.980469 242.261719 222.980469 C 197.730469 222.980469 161.628906 186.878906 161.628906 142.347656 C 161.628906 97.8125 197.730469 61.710938 242.261719 61.710938 C 254.765625 61.710938 266.699219 64.558594 277.261719 69.636719 L 277.261719 116.015625 \"/> <path fill-rule=\"evenodd\" fill=\"currentColor\" fill-opacity=\"1\" d=\"M 100.828125 61.164062 L 100.828125 152.414062 C 100.828125 169.105469 87.269531 182.632812 70.582031 182.632812 C 53.894531 182.632812 40.363281 169.105469 40.363281 152.414062 L 40.363281 61.164062 L 0 61.164062 L 0 152.390625 C 0 191.386719 31.613281 223 70.605469 223 C 109.601562 223 141.273438 191.386719 141.273438 152.390625 L 141.273438 61.164062 L 100.828125 61.164062 \"/> <g clip-path=\"url(#uc3mclip0)\"> <path fill-rule=\"evenodd\" fill=\"currentColor\" fill-opacity=\"1\" d=\"M 378.386719 41.203125 L 355.066406 101.863281 L 383.261719 101.882812 L 382.6875 101.949219 C 405.007812 101.949219 423.042969 120.046875 423.042969 142.363281 C 423.042969 164.6875 404.949219 182.777344 382.628906 182.777344 C 360.308594 182.777344 342.214844 164.6875 342.214844 142.363281 L 302.023438 142.441406 C 302.023438 186.976562 338.097656 223 382.628906 223 C 427.164062 223 463.261719 186.898438 463.261719 142.363281 C 463.261719 107.945312 441.757812 78.566406 411.402344 66.996094 L 437.144531 0.429688 L 312.429688 0.734375 L 312.429688 41.164062 L 378.386719 41.203125 \"/> </g> <g clip-path=\"url(#uc3mclip1)\"> <path fill-rule=\"evenodd\" fill=\"currentColor\" fill-opacity=\"1\" d=\"M 620.027344 84.730469 C 608.027344 70.417969 590.015625 61.3125 569.878906 61.3125 C 556.691406 61.3125 544.472656 65.21875 534.203125 71.929688 L 534.355469 61.355469 L 494.09375 61.355469 L 494.09375 222.878906 L 534.355469 222.878906 L 534.535156 131.898438 C 534.535156 115.210938 548.003906 101.679688 564.695312 101.679688 C 581.382812 101.679688 594.84375 115.304688 594.84375 131.996094 L 594.84375 222.878906 L 635.328125 222.878906 L 635.339844 131.898438 C 635.339844 115.210938 648.8125 101.679688 665.5 101.679688 C 682.1875 101.679688 695.71875 115.210938 695.71875 131.898438 L 695.648438 222.878906 L 736.097656 222.878906 L 736.214844 126.683594 C 736.214844 90.457031 706.714844 61.3125 670.484375 61.3125 C 650.203125 61.3125 632.058594 70.273438 620.027344 84.730469 \"/> </g> </svg> ";
 </script>
-<script>window.DECK_META = {"footer": "Deep Learning &middot; Session 11"};</script>
+<script>window.DECK_META = {"footer": "Deep Learning &middot; Session 11", "labels": {}};</script>
 <script>
 /* Figures of Chapter 10 of the lecture notes, extracted with extract_widgets.py and wrapped
    in a function scope so that several chapters can live in one deck. Each figure is registered
@@ -7032,7 +7068,8 @@ window.DECKFW = { Plot, el, Bench, watch, onDrag };
       const F = floor(this.canvas);
       if (!F) { d.set.call(this, v); return; }
       d.set.call(this, String(v).replace(/(\d+(?:\.\d+)?)px/, (m, s) => {
-        s = +s; return (s < 20 ? Math.max(F, s + 2) : s) + 'px'; }));
+        s = +s; if (s < 11 && /serif 4|STIX|Georgia/i.test(v)) return Math.max(0.72 * F, s) + 'px';   /* a subscript drawn by the figure */
+        return (s < 20 ? Math.max(F, s + 2) : s) + 'px'; }));
     },
   });
 })();
@@ -7043,6 +7080,353 @@ window.DECKFW = { Plot, el, Bench, watch, onDrag };
   const arc = CanvasRenderingContext2D.prototype.arc;
   CanvasRenderingContext2D.prototype.arc = function (x, y, r, a0, a1, ccw) { return arc.call(this, x, y, Math.max(0, r), a0, a1, ccw); };
 })();
+/* Mathematics in figures (2026-12-22): a variable is written as in an equation, also inside a diagram, an
+   axis title or a control. MathJax draws it, with the macros of the deck.
+     - "$...$" in any label (SVG text, canvas text, widget labels) is TeX.
+     - Without dollars, what is clearly mathematics is converted: Greek letters, sub- and superscripts, p(x),
+       x = 3, log p, a single letter as the title of an axis, italic letters in an SVG. Words stay words.
+     - data-nomath on an SVG text or on a figure turns the conversion off (letters that are data, not variables).
+   Until MathJax arrives, the labels are drawn as plain text. */
+const DECKMATH = (function () {
+  const GREEK = { α: 'alpha', β: 'beta', γ: 'gamma', δ: 'delta', ε: 'epsilon', ϵ: 'epsilon', ζ: 'zeta', η: 'eta', θ: 'theta', κ: 'kappa', λ: 'lambda',
+    μ: 'mu', µ: 'mu', ν: 'nu', ξ: 'xi', π: 'pi', ρ: 'rho', σ: 'sigma', τ: 'tau', φ: 'phi', ϕ: 'phi', χ: 'chi', ψ: 'psi', ω: 'omega',
+    Γ: 'Gamma', Δ: 'Delta', Θ: 'Theta', Λ: 'Lambda', Π: 'Pi', Σ: 'Sigma', Φ: 'Phi', Ψ: 'Psi', Ω: 'Omega', '∇': 'nabla', '∂': 'partial', '∞': 'infty', ℓ: 'ell' };
+  const SUB = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9', 'ₐ': 'a', 'ₑ': 'e', 'ₕ': 'h', 'ᵢ': 'i', 'ⱼ': 'j', 'ₖ': 'k', 'ₗ': 'l', 'ₘ': 'm', 'ₙ': 'n', 'ₒ': 'o', 'ₚ': 'p', 'ᵣ': 'r', 'ₛ': 's', 'ₜ': 't', 'ᵤ': 'u', 'ₓ': 'x', '₋': '-', '₊': '+' };
+  const SUPS = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-', '⁺': '+', 'ⁿ': 'n', 'ᵀ': '\\top', '⊤': '\\top', 'ᵗ': 't', 'ⁱ': 'i', 'ᵏ': 'k', '⁽': '(', '⁾': ')', 'ᵐ': 'm', 'ˡ': 'l', 'ᴸ': 'L', 'ʲ': 'j', 'ᴷ': 'K', '⁼': '=' };
+  const OPS = { '−': '-', '·': '\\cdot ', '×': '\\times ', '≈': '\\approx ', '≤': '\\le ', '≥': '\\ge ', '≠': '\\ne ', '…': '\\dots ', '→': '\\to ', '∘': '\\circ ', '∼': '\\sim ', '~': '\\sim ', '∈': '\\in ', '∑': '\\sum ', '√': '\\sqrt ', '∗': '*', '⊙': '\\odot ', '′': "'", '‖': '\\|', '∥': '\\|', '±': '\\pm ', '∝': '\\propto ', '∩': '\\cap ', '∪': '\\cup ', '⟨': '\\langle ', '⟩': '\\rangle ', '%': '\\%', '#': '\\#' };
+  const FN = /^(log|ln|exp|max|min|det|sin|cos|tanh|tan|sup|inf|arg)$/, FNRM = /^(tr|KL|softmax|sigmoid|softplus|ReLU|relu|diag|sign|argmax|argmin|Var|Cov|logit|JS|KDE|MSE|IoU)$/;
+  const gk = Object.keys(GREEK).join(''), sb = Object.keys(SUB).join(''), sp = Object.keys(SUPS).join('');
+  const reG = new RegExp('[' + gk + ']'), reS = new RegExp('[' + sb + sp + '\u0302\u0304\u0303]');
+  const reFun = /(^|[^A-Za-z])[A-Za-z]'?(_[A-Za-z0-9{}]+)?\([^()]{0,14}\)/, reSubA = /(^|[^A-Za-z])[A-Za-z]_([A-Za-z0-9]|\{)/, reVarNum = /^[a-z]\d{1,2}$/;
+  const reOp = /^[=+\-−·×/<>≤≥≈≠∼~→∘∈∗|:∩∪]+$/, reNum = /^[(\[|]?[−-]?[\d.,]+%?[)\]|]?[,;:]?$/;
+  const NOUN = /^\(?(weights?|vectors?|layers?|lags?|shifts?|sizes?|scales?|steps?|lengths?|index|indices|levels?|bias|constant|score|stride|padding|filters?|channels?|features|rates?|distance|distortion|components|units|slope|states?|temperature|codes?|codebook|latents?|observation|inputs?|outputs?|probability|matrix|marker|dimensions?|positions?|samples?|threshold|epochs?|blocks|heads|neighbors|clusters|modes|loss|image|data|noise|parameter|target|space)$/i;
+  const PLUR = /^(steps?|components|samples|numbers|words|blocks|layers|units|images|draws|classes|heads|features|positions|tokens|neighbors)[,;:.]?$/i;
+  const HAT = /[ĉĝĥĵŝŵŷẑâêîôûĈĜĤĴŜŴŶẐÂÊÎÔÛ]/g;
+  /* the kind of a word: M mathematics, V a single letter, F a function name, O operator, N number, W text */
+  function kind(w) {
+    w = w.replace(/ᾱ/g, 'α').replace(/′/g, "'").replace(/″/g, "''").replace(HAT, 'α').replace(/[A-Za-z][\u0302\u0304\u0303]/g, 'α').replace(/[\u{1D400}-\u{1D433}]/gu, 'α');
+    if (/^\([a-z]\)$/.test(w) || /^<\/?[a-z]+>$/.test(w)) return 'W';
+    if (/^[(|]*(alpha|beta|gamma|sigma|epsilon|theta|lambda|mu)_[a-z0-9]\)?,?$/.test(w)) return 'M';
+    if (/^[A-Za-z]\*[,)]?$/.test(w)) return 'M';
+    if (/[A-Za-z]{4,}/.test(w.replace(/softmax|sigmoid|argmax|argmin|logit/g, '')) && !/^[|(]*(log|exp|det|max|min)[\s|(]/.test(w)) return 'W';
+    if (FN.test(w) || FNRM.test(w)) return 'F';
+    if (/^\(?[A-Za-z]'?[),]?$/.test(w)) return 'V';
+    const letters = w.replace(/(log|exp|det|max|min|sin|cos|tanh|softmax|sigmoid|argmax|argmin|logit|diag|KL|tr)/g, '').replace(new RegExp('([' + gk + '])[a-z]{2,4}(?![a-z])', 'g'), '$1').match(/[A-Za-z]{2,}/g) || [];
+    const words = letters.filter(x => !reVarNum.test(x));
+    if (words.length && !/_/.test(w)) return 'W';
+    if (/^[−-]?‖[^‖]+‖[,;:.]?$/.test(w) || /^(\d+\/)?√(\d+|\([^()]*\))$/.test(w)) return 'M';
+    if (reG.test(w) || (reS.test(w) && /[A-Za-z\d]/.test(w)) || reFun.test(w) || reSubA.test(w)) return 'M';
+    if (reNum.test(w)) return 'N';
+    if (reOp.test(w) || w === '…') return 'O';
+    if (/^[A-Za-z\d.()|,'=+\-−·×/<>\[\]{}^]+$/.test(w) && /[A-Za-z]/.test(w) && /[=+−·×/|^]/.test(w)) return 'M';
+    if (reVarNum.test(w)) return 'V';
+    return 'W';
+  }
+  function toTex(s) {
+    let t = s.normalize('NFC').replace(/″/g, "''").replace(/([A-Za-z])\*(?=$|[\s,;:.)(])/g, '$1^{*} ');
+    t = t.replace(/(^|[^\\A-Za-z])(alpha|beta|gamma|sigma|epsilon|theta|lambda|mu)(?=_)/g, '$1\\$2 ');
+    t = t.replace(HAT, c => '\\hat{' + c.normalize('NFD')[0] + '}');
+    t = t.replace(/[\u{1D400}-\u{1D433}]/gu, c => '\\mathbf{' + String.fromCharCode(c.codePointAt(0) - 0x1D400 + (c.codePointAt(0) < 0x1D41A ? 65 : 71)) + '}');
+    t = t.replace(/(\d) ?x ?(?=\d)/g, '$1 × ').replace(/([‖∥])∞/g, '$1_∞');
+    t = t.replace(new RegExp('([' + gk.replace(/[∇∂∞ℓ]/g, '') + '])(max|min|out|in|ref|data|eff)(?![a-z])', 'g'), '$1_{\\text{$2}}');
+    t = t.replace(new RegExp('([' + gk.replace(/[∇∂∞]/g, '') + '])(\\d{1,2})(?![\\d.])', 'g'), '$1_{$2}');
+    t = t.replace(/¼/g, '1/4').replace(/½/g, '1/2').replace(/∅/g, '\\emptyset ');
+    t = t.replace(/ε/g, 'ϵ').replace(/([A-Za-zα-ω])\u0302/g, '\\hat{$1}').replace(/([A-Za-zα-ω])\u0304/g, '\\bar{$1}').replace(/([A-Za-zα-ω])\u0303/g, '\\tilde{$1}').replace(/x̂/g, '\\hat{x}').replace(/ŷ/g, '\\hat{y}').replace(/ẑ/g, '\\hat{z}').replace(/ᾱ/g, '\\bar\\alpha ').replace(/x̄/g, '\\bar{x}').replace(/ȳ/g, '\\bar{y}');
+    t = t.replace(new RegExp('[' + sb + ']+', 'g'), m => '_{' + [...m].map(c => SUB[c]).join('') + '}');
+    t = t.replace(new RegExp('[' + sp + ']+', 'g'), m => '^{' + [...m].map(c => SUPS[c]).join('') + '}');
+    t = t.replace(/\^(\d{2,})/g, '^{$1}').replace(/%/g, '\\%').replace(/√\(([^()]*)\)/g, '\\sqrt{$1}').replace(/√(\d+)/g, '\\sqrt{$1}');
+    t = [...t].map(c => GREEK[c] ? '\\' + GREEK[c] + ' ' : (c !== '%' && OPS[c]) || c).join('');
+    t = t.replace(/(^|[^\\A-Za-z{])(log|ln|exp|max|min|det|sin|cos|tanh|arg)(?![A-Za-z])/g, '$1\\$2 ');
+    t = t.replace(/(^|[^\\A-Za-z{])(tr|KL|softmax|sigmoid|ReLU|relu|diag|sign|argmax|argmin|Var|Cov|logit|JS|MSE|IoU)(?![A-Za-z])/g, '$1\\mathrm{$2}');
+    t = t.replace(/(^|[^\\A-Za-z{])([a-z])(\d{1,2})(?![\d.])/g, '$1$2_{$3}');
+    return t.replace(/_([A-Za-z]{2,})/g, '_{\\text{$1}}');
+  }
+  /* a label -> [{t: text} | {m: tex}], or null when there is no mathematics in it */
+  function split(s, { axis = false, italic = false } = {}) {
+    s = String(s);
+    if (s.includes('$')) {
+      const out = []; s.split(/\$([^$]+)\$/).forEach((p, i) => { if (p) out.push(i % 2 ? { m: p } : { t: p }); });
+      return out.some(x => x.m) ? out : null;
+    }
+    if (!/[A-Za-zα-ωΑ-Ω∇∂ϵϕ√]/.test(s)) return null;
+    s = s.replace(/tilde beta_/g, 'β\u0303_').replace(/\babar_t\b/g, 'ᾱₜ').replace(/\babar\b/g, 'ᾱ').replace(/\b([a-z])([12])\(t\)/g, (m, a, b) => a + '₀₁₂'[b] + '(t)');
+    if (/^\([a-z]\)$/.test(s.trim())) return null;
+    const w0 = s.split(/(\s+)/), w = [];
+    for (let q = 0; q < w0.length; q++) {            /* "P(y = 1 | x)" is one word */
+      let x = w0[q]; const open = y => (y.match(/\(/g) || []).length - (y.match(/\)/g) || []).length;
+      if (open(x) > 0 && !/[a-z]{3,}\($/.test(x) && /[A-Za-z]'?(_\w)?\(/.test(x)) {
+        let y = x, r = q; while (open(y) > 0 && r + 1 < w0.length && y.length < 34) y += w0[++r];
+        if (open(y) === 0 && !/[A-Za-z]{4,}/.test(y)) { x = y.replace(/\s+/g, ' '); q = r; }
+      }
+      w.push(x);
+    }
+    const K = w.map(x => /^\s*$/.test(x) ? 'S' : /\s/.test(x) ? 'M' : kind(x));
+    /* "recurrent weight w", "number of layers L": a letter after the name of a quantity is a variable */
+    for (let q = 0; q < w.length; q++) {
+      if (!/^[b-hj-zB-HJ-Z]'?[,;:.]?$/.test(w[q]) || !/[VW]/.test(K[q])) continue;
+      if (q > 1 && K[q - 2] === 'W' && NOUN.test(w[q - 2])) K[q] = 'M';
+      else if (q + 2 < w.length && K[q + 2] === 'W' && PLUR.test(w[q + 2]) && (q < 2 || K[q - 2] === 'W')) K[q] = 'M';      /* "over k steps", "N blocks" */
+    }
+    const words = K.filter(k => k !== 'S');
+    const out = []; let i = 0;
+    const push = o => { const l = out[out.length - 1]; if (o.t !== undefined && l && l.t !== undefined) l.t += o.t; else out.push(o); };
+    while (i < w.length) {
+      if (K[i] === 'W' || K[i] === 'S') { push({ t: w[i] }); i++; continue; }
+      let j = i; while (j + 1 < w.length && K[j + 1] !== 'W') j++;
+      while (j > i && K[j] === 'S') j--;
+      let a = i, b = j; const run = () => K.slice(a, b + 1);
+      const strong = r => r.includes('M') || /[VN]O[VN]/.test(r.filter(k => k !== 'S').join('')) && r.includes('V') || /FV/.test(r.filter(k => k !== 'S').join('')) || (axis && r.includes('V') && r.includes('O'));
+      const whole = words.every(k => k !== 'W');
+      const lone = whole && words.length === 1 && K[i] === 'V' && (axis || italic || /\d/.test(w[i]));
+      if (strong(run()) || lone || (italic && run().includes('V'))) {
+        /* numbers and single letters at the ends that belong to the sentence: "step 3", "a", "A" */
+        while (a < b && (K[a] === 'N' || K[a] === 'S') && !/[=<>≈]/.test(w[a + 2] || '') && a > 0) { push({ t: w[a] }); a++; }
+        while (a < b && /^[aAI]$/.test(w[a]) && K[a + 1] === 'S' && K[a + 2] !== 'O') { push({ t: w[a] + w[a + 1] }); a += 2; }
+        while (b > a && /^[aAI]$/.test(w[b]) && /[,;.]$/.test(w[b - 2] || '')) b -= 2;
+        let tail = ''; const last = w[b].match(/^(.*[^,;:.])([,;:.]+)$/); let str = w.slice(a, b + 1).map((x, q) => {
+          if (K[a + q] !== 'S') return x;
+          const l = K[a + q - 1], r = K[a + q + 1], lw = w[a + q - 1] || '';
+          const rw = w[a + q + 1] || '';
+          return l === 'O' || r === 'O' || l === 'F' || /(log|exp|det|max|min|sin|cos)$/.test(lw) || /^[x×]$/.test(rw) || /^[x×]$/.test(lw) ? ' ' : /[,;]$/.test(lw) ? '\\ ' : l === 'N' && r === 'N' || (l !== 'N' && r !== 'N' && !/^\(/.test(rw)) ? '\\,' : '\\ \\ ';
+        }).join('');
+        if (last && !/\($/.test(last[1])) { tail = last[2]; str = str.slice(0, -tail.length); }
+        push({ m: toTex(str) }); if (tail) push({ t: tail });
+      } else push({ t: w.slice(i, j + 1).join('') });
+      i = (typeof b === 'number' && b < j && out.length && out[out.length - 1] && b >= i ? b : j) + 1;
+    }
+    return out.some(x => x.m) ? out : null;
+  }
+  /* TeX -> {w, asc, desc (in em), paths} */
+  const cache = new Map(); let ready = false;
+  /* other names for the labels of a figure in this deck: "labels": {"NFE": "network evaluations"} in deck.json */
+  const lab = s => { const L = (window.DECK_META || {}).labels, k = String(s).trim(); return L && Object.prototype.hasOwnProperty.call(L, k) ? L[k] : s; };
+  const SC = 1.06;                                    /* the mathematical italic is a little smaller than Carlito */
+  function tex(m) {
+    if (cache.has(m)) return cache.get(m);
+    let r = null;
+    try {
+      const n = MathJax.tex2svg(m, { display: false }), sv = n.querySelector('svg');
+      if (!n.querySelector('[data-mml-node="merror"]')) {
+        const vb = sv.getAttribute('viewBox').split(/\s+/).map(Number), P = [];
+        const walk = (e, M) => {
+          const t = e.getAttribute && e.getAttribute('transform');
+          if (t) for (const q of t.matchAll(/(translate|scale|matrix)\(([^)]+)\)/g)) {
+            const v = q[2].split(/[ ,]+/).map(Number);
+            M = M.multiply(q[1] === 'translate' ? new DOMMatrix([1, 0, 0, 1, v[0], v[1] || 0]) : q[1] === 'scale' ? new DOMMatrix([v[0], 0, 0, v.length > 1 ? v[1] : v[0], 0, 0]) : new DOMMatrix(v));
+          }
+          const g = e.tagName;
+          if (g === 'path') P.push([new Path2D(e.getAttribute('d')), M]);
+          else if (g === 'use') { const d = document.getElementById((e.getAttribute('href') || e.getAttribute('xlink:href') || '').slice(1)); if (d) walk(d, M); }
+          else if (g === 'rect') { const p = new Path2D(); p.rect(+e.getAttribute('x') || 0, +e.getAttribute('y') || 0, +e.getAttribute('width'), +e.getAttribute('height')); P.push([p, M]); }
+          else if (g === 'svg' && e !== sv) { [...e.children].forEach(c => walk(c, M)); }
+          else if (g !== 'defs') [...e.children].forEach(c => walk(c, M));
+        };
+        walk(sv, new DOMMatrix());
+        r = { w: vb[2] / 1000 * SC, asc: -vb[1] / 1000 * SC, desc: (vb[3] + vb[1]) / 1000 * SC, P, vb, svg: sv };
+      }
+    } catch (e) { r = null; }
+    cache.set(m, r); return r;
+  }
+  const seen = new Map();
+  function parts(s, o) {                              /* cached split, only with MathJax ready and valid TeX */
+    if (!ready) return null;
+    const k = (o.axis ? 'x' : '') + (o.italic ? 'i' : '') + '|' + s;
+    if (!seen.has(k)) { let p = split(s, o); if (p && p.some(x => x.m && !tex(x.m))) p = null; seen.set(k, p); if (p && window.DECKMATH_LOG) window.DECKMATH_LOG.push([s, p.map(x => x.m ? '$' + x.m + '$' : x.t).join('')]); }
+    return seen.get(k);
+  }
+
+  /* pieces of a formula that a figure draws one by one in a serif font: each piece is typeset with TeX */
+  function serif(c, s) {
+    if (!ready || !/serif 4|STIX|Times|Georgia/i.test(c.font)) return null;
+    const bold = /\b(bold|[6-9]00)\b/.test(c.font), it = /italic/.test(c.font), k = 'serif' + (bold ? 'b' : '') + (it ? 'i' : '') + '|' + s;
+    if (!seen.has(k)) {
+      const t = s.trim(); let p = null, m = null;
+      const long = (t.match(/[A-Za-z]{3,}/g) || []).filter(w => !/^(log|exp|max|min|det|softmax|sigmoid|tanh|PMI|cos|sim)$/.test(w));
+      if (t && bold && /^[A-Za-zα-ωΑ-Ω]\u0302?$/.test(t)) m = /\u0302/.test(t) ? '\\hat{\\mathbf{' + t[0] + '}}' : /[A-Za-z]/.test(t) ? '\\mathbf{' + t + '}' : '\\boldsymbol{' + toTex(t) + '}';
+      else if (t && !bold && !long.length && /[^\s\d.]/.test(t) && (it || !/^[A-Za-z]{2}$/.test(t))) m = t === '⊤' ? '\\top' : it || !/^[A-Za-z]{2,}$/.test(t) ? toTex(t).replace(/PMI/g, '\\mathrm{PMI}').replace(/⊤/g, '\\top ') : '\\mathrm{' + t + '}';
+      else if (/^(keep|data|out|max|min)$/.test(t) && !bold && !it) m = '\\text{' + t + '}';
+      if (m && tex(m)) { p = [{ m }]; if (/^\s/.test(s)) p.unshift({ t: ' ' }); if (/\s$/.test(s)) p.push({ t: ' ' }); p.nobold = true; }
+      seen.set(k, p); if (p && window.DECKMATH_LOG) window.DECKMATH_LOG.push(['serif ' + s, '$' + m + '$']);
+    }
+    return seen.get(k);
+  }
+
+  /* canvas: fillText, strokeText and measureText */
+  const CP = CanvasRenderingContext2D.prototype, fill = CP.fillText, stroke = CP.strokeText, measure = CP.measureText;
+  const pxOf = c => +(/(\d+(?:\.\d+)?)px/.exec(c.font) || [0, 12])[1];
+  const nomath = cv => !!(cv && cv.closest && cv.closest('[data-nomath]'));
+  const isAxis = c => (c.textAlign === 'center' && c.textBaseline === 'bottom') || (c.textAlign === 'center' && c.textBaseline === 'top' && Math.abs(c.getTransform().b) > 0.1);
+  const width = (c, p, px) => p.reduce((a, x) => a + (x.m ? tex(x.m).w * px : measure.call(c, x.t).width), 0);
+  function paint(c, p, x, y, how) {
+    const px = pxOf(c), W = width(c, p, px), al = c.textAlign;
+    const yb = y + measure.call(c, 'H').actualBoundingBoxDescent;
+    let u = x - (al === 'center' ? W / 2 : al === 'right' || al === 'end' ? W : 0);
+    c.save(); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    for (const q of p) {
+      if (!q.m) { how.call(c, q.t, u, yb); u += measure.call(c, q.t).width; continue; }
+      const t = tex(q.m), k = px / 1000 * SC, bold = !p.nobold && /\b(bold|[6-9]00)\b/.test(c.font);
+      for (const [d, M] of t.P) {
+        c.save(); c.translate(u, yb); c.scale(k, k); c.transform(M.a, M.b, M.c, M.d, M.e, M.f);
+        if (how === stroke) { c.lineWidth = c.lineWidth / k; c.stroke(d); }
+        else { c.fill(d); if (bold) { c.strokeStyle = c.fillStyle; c.lineWidth = 28; c.stroke(d); } }
+        c.restore();
+      }
+      u += t.w * px;
+    }
+    c.restore();
+  }
+  CP.fillText = function (s, x, y, mw) {
+    s = lab(s);
+    const p = ready && !nomath(this.canvas) && (serif(this, String(s)) || parts(String(s), { axis: isAxis(this) }));
+    if (p) paint(this, p, x, y, fill); else mw === undefined ? fill.call(this, String(s).replace(/\$/g, ''), x, y) : fill.call(this, s, x, y, mw);
+  };
+  CP.strokeText = function (s, x, y) {
+    s = lab(s);
+    const p = ready && !nomath(this.canvas) && (serif(this, String(s)) || parts(String(s), { axis: isAxis(this) }));
+    if (p) paint(this, p, x, y, stroke); else stroke.call(this, String(s).replace(/\$/g, ''), x, y);
+  };
+  CP.measureText = function (s) {
+    s = lab(s);
+    const p = ready && !nomath(this.canvas) && (serif(this, String(s)) || parts(String(s), { axis: isAxis(this) }));
+    if (!p) return measure.call(this, s);
+    const m = measure.call(this, 'x'), w = width(this, p, pxOf(this));
+    return { width: w, actualBoundingBoxLeft: 0, actualBoundingBoxRight: w, actualBoundingBoxAscent: m.actualBoundingBoxAscent, actualBoundingBoxDescent: m.actualBoundingBoxDescent, fontBoundingBoxAscent: m.fontBoundingBoxAscent, fontBoundingBoxDescent: m.fontBoundingBoxDescent };
+  };
+
+  /* SVG text of the native drawings */
+  const NS = 'http://www.w3.org/2000/svg', mc = document.createElement('canvas').getContext('2d'); mc.canvas.dataset.fontmin = 'off';
+  function mathNode(m, px, x, y, color, bold) {
+    const t = tex(m), g = document.createElementNS(NS, 'svg'), k = px * SC / 1000, vb = t.vb;
+    g.setAttribute('x', x); g.setAttribute('y', y + vb[1] * k); g.setAttribute('width', vb[2] * k); g.setAttribute('height', vb[3] * k);
+    g.setAttribute('viewBox', vb.join(' ')); g.setAttribute('overflow', 'visible'); g.setAttribute('class', 'mathlabel'); g.dataset.px = px;
+    g.innerHTML = t.svg.innerHTML; g.style.color = color;
+    if (bold) g.querySelectorAll('g[data-mml-node="math"]').forEach(q => { q.style.strokeWidth = '28'; });
+    return g;
+  }
+  function svgText(el, live) {
+    if (!el.firstElementChild) { const o = lab(el.textContent); if (o !== el.textContent) el.textContent = o; }
+    if (el.dataset.mj || el.closest('[data-nomath]') || el.closest('svg.mathlabel') || el.closest('mjx-container')) return;
+    let s = '';
+    el.childNodes.forEach(n => {
+      const t = n.textContent, b = n.getAttribute && (n.getAttribute('baseline-shift') || (n.style && n.style.baselineShift));
+      const dy = n.getAttribute && parseFloat(n.getAttribute('dy'));
+      s += b === 'sub' || (dy > 0 && n.getAttribute('font-size')) ? '_{' + toTex(t) + '}' : b === 'super' || (dy < 0 && n.getAttribute('font-size')) ? '^{' + toTex(t) + '}' : (n.nodeType === 1 && dy === dy && !n.getAttribute('font-size') ? t : t);
+    });
+    const cs = getComputedStyle(el), italic = cs.fontStyle === 'italic', px = parseFloat(cs.fontSize);
+    if (el.querySelector('tspan[x]')) return;                      /* a text of several lines */
+    let p = null;
+    if (/[_^]\{/.test(s) && !s.includes('$')) {                      /* tspans with sub- and superscripts */
+      const m = /^(.*?[\s]|)([^\s]*[_^]\{.*)$/s.exec(s);
+      if (italic || kind(s.replace(/[_^]\{[^}]*\}/g, '₁').trim()) !== 'W' || !/[A-Za-z]{3,}/.test(s.replace(/log|det|exp|max|min/g, ''))) p = [{ m: toTex(s) }];
+      else p = m ? [{ t: m[1] }, { m: toTex(m[2]) }].filter(q => q.m || q.t) : null;
+      if (p && p.some(q => q.m && !tex(q.m))) p = null;
+    } else p = parts(s, { italic });
+    if (!p) return;
+    el.dataset.mj = '1';
+    const bold = +cs.fontWeight >= 600; mc.font = `${cs.fontStyle} ${cs.fontWeight} ${px}px Carlito, sans-serif`;
+    const w = q => q.m ? tex(q.m).w * px : measure.call(mc, q.t).width;
+    const W = p.reduce((a, q) => a + w(q), 0), an = el.getAttribute('text-anchor') || cs.textAnchor;
+    const x = parseFloat(el.getAttribute('x')) || 0, y = parseFloat(el.getAttribute('y')) || 0;
+    let u = x - (an === 'middle' ? W / 2 : an === 'end' ? W : 0);
+    const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'mathtext');
+    const col = el.getAttribute('fill') || 'currentColor';
+    for (const a of ['transform', 'opacity']) if (el.getAttribute(a)) g.setAttribute(a, el.getAttribute(a));
+    for (const c of el.classList) if (c === 'step' || c === 'shown') g.classList.add(c);
+    p.forEach(q => {
+      if (q.m) g.append(mathNode(q.m, px, u, y, col, bold));
+      else { const t = el.cloneNode(false); t.removeAttribute('transform'); t.setAttribute('x', u); t.setAttribute('text-anchor', 'start'); t.textContent = q.t; t.style.whiteSpace = 'pre'; if (q.t) g.append(t); }
+      u += w(q);
+    });
+    if (!live) { el.replaceWith(g); return; }
+    /* a label of an interactive figure: the figure may write in it again, so it stays in the page, hidden */
+    if (el._mj) el._mj.remove();
+    el.after(g); el._mj = g; el.style.display = 'none';
+    if (!el._mo) { el._mo = new MutationObserver(() => { if (!el.isConnected) return; el._mj && el._mj.remove(); el._mj = null; el.style.display = ''; delete el.dataset.mj; svgText(el, true); });
+      el._mo.observe(el, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['x', 'y', 'fill', 'transform', 'opacity', 'text-anchor'] }); }
+  }
+
+  /* formulas written in HTML with <i>, <b>, <sub> and <sup>: a run of them becomes one formula */
+  const MT = '\\s\\d.,()|/=<>≤≥≈∝×·+\\-−‖∥⊤^\\[\\]α-ωΑ-Ωϵϕ∇∂∞', reMT = new RegExp('^(?:[' + MT + ']|log|exp|min|max|softmax|PMI)*$');
+  function rich(root) {
+    const el = n => n.nodeType === 1, tag = n => el(n) ? n.tagName : '';
+    const own = n => [...n.childNodes].filter(q => q.nodeType === 3).map(q => q.nodeValue).join('').trim();
+    const isM = n => el(n) ? (/^(SUB|SUP)$/.test(tag(n)) || (/^(I|EM)$/.test(tag(n)) && own(n).length <= 3) || (/^(B|STRONG)$/.test(tag(n)) && /^[A-Za-zα-ω]\u0302?$/.test(own(n)))) : n.nodeType === 3 && reMT.test(n.nodeValue);
+    const T = n => {
+      if (!el(n)) return toTex(n.nodeValue).replace(/,\s+/g, ',\\; ').replace(/PMI/g, '\\mathrm{PMI}').replace(/⊤/g, '\\top ');
+      const kids = [...n.childNodes].map(T).join('');
+      switch (tag(n)) {
+        case 'SUB': return '_{' + (/^[A-Za-z]{2,}$/.test(n.textContent) ? '\\text{' + n.textContent + '}' : kids) + '}';
+        case 'SUP': return '^{' + kids.replace(/^\s*\^?\{?\\top\s*\}?\s*$/, '\\top') + '}';
+        case 'B': case 'STRONG': { const t = own(n); return (/\u0302/.test(t) ? '\\hat{\\mathbf{' + t[0] + '}}' : /[A-Za-z]/.test(t) ? '\\mathbf{' + t + '}' : '\\boldsymbol{' + toTex(t) + '}') + [...n.children].map(T).join(''); }
+        default: return kids;
+      }
+    };
+    const P = new Set([...root.querySelectorAll('i, sub, sup, b')].filter(e => !e.closest('mjx-container, svg, .ctl-value, script, style, aside, .codeline')).map(e => e.parentElement).filter(e => !/^(I|B|SUB|SUP|EM|STRONG)$/.test(e.tagName)));
+    P.forEach(par => {
+      const kids = [...par.childNodes]; let i = 0;
+      while (i < kids.length) {
+        if (!isM(kids[i])) { i++; continue; }
+        let j = i; while (j + 1 < kids.length && isM(kids[j + 1])) j++;
+        let a = i, b = j; i = j + 1;
+        while (a <= b && !el(kids[a]) && !/[(|‖∥\[]\s*$|^\s*(log|exp)\s*$/.test(kids[a].nodeValue)) a++;
+        while (b >= a && !el(kids[b]) && !/^\s*[)|‖∥\]]/.test(kids[b].nodeValue)) b--;
+        const run = kids.slice(a, b + 1); if (!run.some(el)) continue;
+        if (/^(SUB|SUP)$/.test(tag(run[0]))) {          /* the base is the end of the text before it */
+          const q = run[0].previousSibling, m = q && q.nodeType === 3 && /(?:^|[\s(])([−-]?(?:log|[A-Za-zα-ωΑ-Ω]\u0302?|[\d.,]+(?:\s?[×·]\s?\d+)?)\)?)$/.exec(q.nodeValue);
+          if (!m) continue;
+          q.nodeValue = q.nodeValue.slice(0, q.nodeValue.length - m[1].length); const t = document.createTextNode(m[1]); run[0].before(t); run.unshift(t);
+        }
+        /* punctuation and spaces at the ends stay in the sentence */
+        let pre = '', post = ''; const f = run[0], l = run[run.length - 1];
+        if (!el(f)) { const m = /^(\s*[,.]?\s*)/.exec(f.nodeValue); pre = m[1]; f.nodeValue = f.nodeValue.slice(pre.length); }
+        if (!el(l)) { const m = /([\s,.]*)$/.exec(l.nodeValue); post = m[1]; l.nodeValue = l.nodeValue.slice(0, l.nodeValue.length - post.length); }
+        const m = run.map(T).join('');
+        if (!tex(m)) { console.warn('rich label', par.textContent, m); continue; }
+        if (window.DECKMATH_LOG) window.DECKMATH_LOG.push(['html ' + run.map(q => q.textContent).join(''), '$' + m + '$']);
+        const h = document.createElement('span'); h.className = 'mathhtml'; h.append(pre, MathJax.tex2svg(m, { display: false }), post);
+        run[0].before(h); run.forEach(q => q.remove());
+      }
+    });
+  }
+
+  /* labels in HTML: captions, controls, legends and readouts of the figures */
+  function html(root) {
+    if (!ready || !root || (root.closest && root.closest('[data-nomath]'))) return;
+    rich(root);
+    const W = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), L = [];
+    while (W.nextNode()) { const n = W.currentNode; if (n.nodeValue.trim() && !n.parentElement.closest('mjx-container, svg, script, style, aside, .codeline') && (/\$[^$]+\$/.test(n.nodeValue) || !n.parentElement.closest('.ro-v, .ctl-value'))) L.push(n); }
+    L.forEach(n => {
+      const o = lab(n.nodeValue); if (o !== n.nodeValue) n.nodeValue = o;
+      const p = parts(n.nodeValue, { italic: !!n.parentElement.closest('.ctl-name, .ro-k') && /^\s*[A-Za-z]\s*$/.test(n.nodeValue) }); if (!p) return;
+      const f = document.createElement('span'); f.className = 'mathhtml';
+      p.forEach(q => { if (q.m) { const e = MathJax.tex2svg(q.m, { display: false }); f.append(e); } else f.append(q.t); });
+      n.replaceWith(f);
+    });
+  }
+  const HT = '.cv-cap, .ctl-name, .ctl-mark, .seg-btn, .btn, .bench-legend, .readout, .wnote';
+  function figure(m) {
+    if (!ready) return;
+    /* a figure that shows one panel does not need its letter */
+    const caps = [...m.querySelectorAll('.cv-cap')].filter(c => c.offsetParent);
+    if (caps.length === 1) caps.forEach(c => { const n = c.firstChild; if (n && n.nodeType === 3) n.nodeValue = n.nodeValue.replace(/^\s*\([a-z]\)\s*/, ''); });
+    m.querySelectorAll(HT).forEach(html);
+    const texts = () => m.querySelectorAll('svg text').forEach(e => { if (!e.dataset.mj && !e.closest('g.mathtext')) try { svgText(e, true); } catch (x) { console.error('math label', e.textContent, x); } });
+    texts();
+    if (m.querySelector('svg:not(.mathlabel)') && !m.dataset.mo) { m.dataset.mo = '1'; let q = 0; new MutationObserver(() => { if (!q) { q = 1; requestAnimationFrame(() => { q = 0; texts(); }); } }).observe(m, { childList: true, subtree: true }); }
+    m.querySelectorAll('.readout, .bench-legend').forEach(r => {
+      if (r.dataset.mo) return; r.dataset.mo = '1';
+      const o = new MutationObserver(() => { o.disconnect(); html(r); o.observe(r, { childList: true }); });
+      o.observe(r, { childList: true });
+    });
+  }
+  function all() {
+    ready = true;
+    document.querySelectorAll('.slide svg text').forEach(e => { if (!e.closest('.wmount')) try { svgText(e); } catch (x) { console.error('math label', e.textContent, x); } });
+    document.querySelectorAll('.slide .wmount, .slide .wnote').forEach(b => b.classList.contains('wnote') ? html(b) : b.dataset.built && figure(b));
+  }
+  return { all, figure, split, toTex, html, get ready() { return ready; } };
+})();
+
 (function () {
   const stage = document.querySelector('.deckstage');
   const slides = [...document.querySelectorAll('.slide')];
@@ -7116,16 +7500,63 @@ window.DECKFW = { Plot, el, Bench, watch, onDrag };
       const f = (typeof WIDGETS !== 'undefined' ? WIDGETS : {})[m.dataset.w] || (window.DECKW || {})[m.dataset.w];
       if (!f) return;
       try { f(m); } catch (e) { console.error('widget', m.dataset.w, e); }
+      m.querySelectorAll('.ctl').forEach(c => { c.dataset.name = c.textContent.replace(/\s+/g, ' ').trim(); });
       const note = m.querySelector('.bench-note');
       const host = s.querySelector('.wnote');
       if (note && host && !host.textContent.trim()) host.textContent = note.textContent;
+      if (host) DECKMATH.html(host);
+      DECKMATH.figure(m);
+      /* data-init="R1": the figure starts with this option (several: "R1|New samples") */
+      (m.dataset.init || '').split('|').filter(Boolean).forEach(t => { const b = [...m.querySelectorAll('button')].find(x => x.textContent.trim() === t.trim()); if (b) b.click(); else console.error('data-init', m.dataset.w, t); });
+      /* data-start="shift s=2": a slider starts at this value (the name of the control, or its beginning) */
+      (m.dataset.start || '').split('|').filter(Boolean).forEach(t => {
+        const k = t.lastIndexOf('='), nm = t.slice(0, k).trim(), c = [...m.querySelectorAll('.ctl')].find(x => (x.dataset.name || x.textContent).replace(/\s+/g, ' ').trim().startsWith(nm)), r = c && c.querySelector('input[type="range"]');
+        if (r) { r.value = t.slice(k + 1); r.dispatchEvent(new Event('input', { bubbles: true })); } else console.error('data-start', m.dataset.w, t); });
+      /* data-hide="3,5": the controls that this slide does not use */
+      const ct = m.querySelector('.controls'); (m.dataset.hide || '').split(',').filter(Boolean).forEach(k => { const e = ct && ct.children[k - 1]; if (e) e.hidden = true; else console.error('data-hide', m.dataset.w, k); });
+      guide(s, m);
+      if (m.dataset.grow !== 'off') { grow(m); setTimeout(() => grow(m), 60); }
     });
+  }
+
+  /* a figure that leaves an empty band at the bottom of its stage: its canvases become taller (data-grow="off" turns it off).
+     Only for one row of panels with a height in pixels, and never taller than wide. */
+  function grow(m) {
+    const st = m.querySelector('.stage'); if (!st || !st.clientHeight) return;
+    const k = st.getBoundingClientRect().height / st.offsetHeight || 1, S = st.getBoundingClientRect();
+    const seen = [...st.querySelectorAll('canvas, svg:not(.mathlabel), table, textarea, input, p, span')].filter(e => e.getBoundingClientRect().height);
+    const bot = Math.max(S.top, ...seen.map(e => e.getBoundingClientRect().bottom)), free = (S.bottom - bot) / k - 16;
+    const cs = [...st.querySelectorAll('canvas')].filter(c => c.clientHeight && /px$/.test(c.style.height)); if (free < 30 || !cs.length) return;
+    const tops = cs.map(c => c.getBoundingClientRect().top), low = Math.max(...cs.map(c => c.getBoundingClientRect().bottom));
+    if (Math.max(...tops) - Math.min(...tops) > 60 * k || seen.some(e => e.tagName !== 'CANVAS' && e.getBoundingClientRect().top > low - 4)) return;   /* only one row of panels */
+    cs.forEach(c => { const h = parseFloat(c.style.height); c.style.height = Math.round(Math.max(h, Math.min(h + free, c.clientWidth * 0.98))) + 'px'; });
+    window.dispatchEvent(new Event('resize')); (window.DECK_REDRAW || []).forEach(f => { try { f(); } catch (e) { /* the figure is not ready */ } });
+  }
+
+  /* the guide of a figure: what to look at and what we learn. <div class="guide" data-in="KEY"> goes to the
+     column of the controls of that figure. A part with data-when="i" is shown only while option i of the first
+     selector of the figure is on. */
+  function guide(s, m) {
+    const g = s.querySelector(`.guide[data-in="${m.dataset.w}"]`), c = m.querySelector('.controls');
+    if (!g || !c) return;
+    if (g.dataset.at === 'stage') { m.querySelector('.stage').append(g); m.classList.add('guide-in-stage'); }   /* in the empty half of the figure */
+    else { c.append(g); c.parentElement.classList.add('has-guide'); }
+    const seg = m.querySelector('.seg'), when = [...g.querySelectorAll('[data-when]')];
+    if (!seg || !when.length) return;
+    const show = () => { const i = [...seg.children].findIndex(b => b.classList.contains('on')); when.forEach(w => { w.hidden = !w.dataset.when.split(' ').includes(String(i)); }); };
+    seg.addEventListener('click', () => setTimeout(show, 0)); show();
   }
 
   /* fragments */
   const steps = s => [...s.querySelectorAll('.step')];
   function shownCount(s) { return steps(s).filter(x => x.classList.contains('shown')).length; }
 
+  /* the line under a long title reaches its end */
+  function underline(s) {
+    const h = s.querySelector(':scope > h2'), r = s.querySelector(':scope > h2 + .rule'); if (!h || !r) return;
+    const g = document.createRange(); g.selectNodeContents(h);
+    const w = g.getBoundingClientRect().width / (window.DECK_SCALE || 1); r.style.minWidth = Math.round(w + 24) + 'px';
+  }
   function go(i, { atEnd = false } = {}) {
     i = Math.max(0, Math.min(N - 1, i));
     slides[cur].classList.remove('on');
@@ -7133,6 +7564,7 @@ window.DECKFW = { Plot, el, Bench, watch, onDrag };
     const s = slides[cur];
     s.classList.add('on');
     steps(s).forEach(x => x.classList.toggle('shown', atEnd));
+    underline(s);
     build(s);
     history.replaceState(null, '', '#' + (cur + 1));
     document.querySelector('.progress').style.width = ((cur + 1) / N * 100) + '%';
@@ -7253,6 +7685,13 @@ window.DECKFW = { Plot, el, Bench, watch, onDrag };
     (window.DECK_REDRAW || []).forEach(f => f());
   });
   window.addEventListener('afterprint', () => { slides.forEach((s, i) => s.classList.toggle('on', i === cur)); });
+
+  /* mathematics in the labels, when MathJax is ready */
+  const redraw = () => { if (typeof REDRAW !== 'undefined') REDRAW.forEach(f => f()); (window.DECK_REDRAW || []).forEach(f => f()); };
+  (function wait() {
+    if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(() => { DECKMATH.all(); redraw(); window.DECKMATH_READY = true; });
+    else setTimeout(wait, 60);
+  })();
 
   const h = parseInt((location.hash || '').slice(1), 10);
   slides.forEach(s => s.classList.remove('on'));

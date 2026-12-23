@@ -615,6 +615,34 @@ table.plain th { font-size: 16px; }
   --b1: #6F93DD; --b2: #A9C0EE; --b3: #DFAE55; --b4: #9DB8F0; --b5: #E58C86;
 }
 
+/* The guide of a figure (2026-12-22): what to look at, what happens, and the message to keep. In the column of
+   the controls (<div class="guide" data-in="KEY">) or in a column of the slide. */
+.guide { font: 400 17.5px/1.36 var(--sans); color: var(--ink-2); display: flex; flex-direction: column; gap: 9px; }
+.guide[data-in] { margin-top: 8px; }
+.controls > .guide:first-child { margin-top: 0; }
+.bench-body.has-guide .ctl-track:not(:has(.ctl-marks)) { height: 28px; }
+.stage > .guide { align-self: center; font-size: 20px; gap: 14px; padding: 0 26px 0 6px; } .stage > .guide h5 { font-size: 18px; } .stage > .guide .msg { padding: 12px 16px; }
+.bench-body.has-guide { grid-template-columns: minmax(0, 1fr) var(--guide, 280px) !important; } .bench-body.has-guide > .controls { display: var(--ctl-display, flex) !important; gap: 6px; padding-top: 10px; }
+.guide h5 { margin: 0 0 2px; font: 700 16px/1.3 var(--sans); color: var(--blue); letter-spacing: .01em; }
+.guide p { margin: 0; }
+.guide ul { margin: 0; padding-left: 1.05em; } .guide li { margin: 0 0 5px; } .guide li::marker { color: var(--blue); }
+.guide b { color: var(--ink); }
+.guide .msg, p.msg { background: color-mix(in srgb, var(--blue) 9%, transparent); border-radius: 6px; padding: 9px 12px; color: var(--ink); }
+.guide .msg { margin-top: 2px; }
+.content > p.msg { font: 400 21px/1.4 var(--sans); text-align: center; text-wrap: balance; margin: 14px auto 0; padding: 10px 24px; max-width: 1120px; flex: none; }
+[hidden] { display: none !important; }
+.wmount[data-nocode] .codeline, .wmount[data-noread] .readout { display: none; }
+.mathhtml { white-space: normal; } .mathhtml mjx-container { margin: 0 !important; } .cv-cap .mathhtml mjx-container { font-size: 112%; }
+
+/* an algorithm in words and mathematics (pseudocode). Python code uses .box.code */
+.box.algo { background: var(--gray-t); padding: 16px 22px; font-size: 21px; line-height: 1.35; }
+.box.algo .bt { color: var(--navy); margin-bottom: 10px; }
+.box.algo .al { margin: 7px 0; }
+.box.algo .i1 { padding-left: 30px; } .box.algo .i2 { padding-left: 60px; }
+.box.algo .k { font-weight: 700; color: var(--navy); }
+.box.algo .c { color: var(--muted); font-style: italic; font-size: 18px; margin-left: 14px; }
+.box.algo .al > .c:first-child { margin-left: 0; }
+
 /* Session 5: chips for the concept lists and a compact table. */
 .chips { display: flex; flex-wrap: wrap; gap: 8px 10px; }
 .chip { font: 400 18px/1.2 var(--mono); padding: 6px 12px; border-radius: 6px; background: var(--gray-t); color: var(--ink); }
@@ -624,7 +652,7 @@ table.plain th { font-size: 16px; }
 .eqbig { margin: 6px 0 10px; }
 
 </style>
-<script>window.MathJax = {"tex": {"inlineMath": [["\\(", "\\)"]], "displayMath": [["$$", "$$"]], "macros": {"xv": "\\mathbf{x}", "wv": "\\mathbf{w}", "Wm": "\\mathbf{W}", "gv": "\\mathbf{g}", "Hm": "\\mathbf{H}", "Xm": "\\mathbf{X}", "yv": "\\mathbf{y}", "zv": "\\mathbf{z}", "pv": "\\mathbf{p}", "uv": "\\mathbf{u}", "data": "\\mathcal{D}", "sig": "\\sigma", "Loss": "\\mathcal{L}", "R": "\\mathbb{R}", "E": "\\mathbb{E}", "given": "\\,|\\,", "argmin": "\\mathop{\\mathrm{arg\\,min}}", "ind": ["\\mathbb{1}\\!\\left[#1\\right]", 1], "cv": "\\mathbf{c}", "ch": "\\hat{\\mathbf{c}}", "yh": "\\hat{y}"}, "packages": {"[+]": ["boldsymbol"]}}, "svg": {"fontCache": "global", "scale": 1.0}, "options": {"skipHtmlTags": ["script", "noscript", "style", "textarea", "pre", "code"]}, "loader": {"load": ["[tex]/boldsymbol"]}};</script>
+<script>window.MathJax = {"tex": {"inlineMath": [["\\(", "\\)"]], "displayMath": [["$$", "$$"]], "macros": {"xv": "\\mathbf{x}", "wv": "\\mathbf{w}", "Wm": "\\mathbf{W}", "gv": "\\mathbf{g}", "Hm": "\\mathbf{H}", "Xm": "\\mathbf{X}", "yv": "\\mathbf{y}", "zv": "\\mathbf{z}", "pv": "\\mathbf{p}", "uv": "\\mathbf{u}", "data": "\\mathcal{D}", "sig": "\\sigma", "Loss": "\\mathcal{L}", "R": "\\mathbb{R}", "E": "\\mathbb{E}", "given": "\\,|\\,", "argmin": "\\mathop{\\mathrm{arg\\,min}}", "ind": ["\\mathbb{1}\\!\\left[#1\\right]", 1], "cv": "\\mathbf{c}", "ch": "\\hat{\\mathbf{c}}", "yh": "\\hat{y}"}, "packages": {"[+]": ["boldsymbol"]}}, "svg": {"fontCache": "none", "scale": 1.0}, "options": {"skipHtmlTags": ["script", "noscript", "style", "textarea", "pre", "code"]}, "loader": {"load": ["[tex]/boldsymbol"]}};</script>
 <script id="MathJax-script" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
 <style>.notes-panel, [data-a=notes] { display: none !important; }</style>
 </head>
@@ -651,7 +679,7 @@ table.plain th { font-size: 16px; }
 </section>
 
 <section class="slide" data-title="What post-hoc methods give" data-notes="ch05.html#sec-question" data-notes-label="5.1" data-section="Concepts">
-  <h2>What post-hoc methods give us</h2><div class="rule"></div>
+  <h2>Post-hoc methods explain, but they do not correct the model</h2><div class="rule"></div>
   <div class="content vc">
     <div class="cards k3">
       <div class="card"><h4>Saliency, gradients</h4><p>Which input pixels or features matter</p></div>
@@ -684,7 +712,7 @@ table.plain th { font-size: 16px; }
 </section>
 
 <section class="slide" data-title="Concepts after training: probes" data-notes="ch05.html#sec-cbm" data-notes-label="5.13" data-section="Concepts">
-  <h2>Concepts after training: linear probes</h2><div class="rule"></div>
+  <h2>Reading concepts after the training is not sufficient</h2><div class="rule"></div>
   <div class="content vc">
     <ul>
       <li>Train a standard model on \(\xv \to y\)</li>
@@ -707,14 +735,15 @@ table.plain th { font-size: 16px; }
 </section>
 
 <section class="slide" data-title="The model" data-section="CBMs">
-  <h2>The model</h2><div class="rule"></div>
+  <h2>The label is predicted only from the concepts</h2><div class="rule"></div>
   <div class="wnote"></div>
-  <div class="content"><div class="wmount" data-w="arch"></div></div>
+  <div class="content"><div class="wmount" data-w="arch"></div>
+    <div class="guide" data-in="arch"><div data-when="0"><h5>Standard</h5><p>From the image to the label. We do not know which concepts it uses</p></div><div data-when="1"><h5>CBM</h5><p>The label sees the image only through \(K\) concepts with a name</p></div><div data-when="2"><h5>Hybrid</h5><p>It adds a direct path \(s(\xv)\), for what the concepts do not say</p></div><p class="msg" data-when="0">It can only answer</p><p class="msg" data-when="1">We can read the concepts, and we can correct them</p><p class="msg" data-when="2">More accuracy, less control</p></div><!--g--></div>
   
 </section>
 
 <section class="slide" data-title="The data" data-section="CBMs">
-  <h2>The data: triplets</h2><div class="rule"></div>
+  <h2>The data have three parts: input, concepts and label</h2><div class="rule"></div>
   <div class="content vc">
     <div class="eqbig">$$\data = \bigl\{(\xv^{(i)}, \cv^{(i)}, y^{(i)})\bigr\}_{i=1}^{N}, \qquad \cv \in \{0,1\}^K$$</div>
     <ul>
@@ -745,7 +774,7 @@ table.plain th { font-size: 16px; }
 </section>
 
 <section class="slide" data-title="Two losses" data-section="CBMs">
-  <h2>Two losses</h2><div class="rule"></div>
+  <h2>Two losses: one for the concepts, one for the label</h2><div class="rule"></div>
   <div class="content vc">
     <div class="eqbig">$$\Loss_C = \frac1K\sum_{j=1}^{K} \mathrm{BCE}\bigl(\hat c_j, c_j\bigr), \qquad \Loss_Y = \mathrm{CE}\bigl(\yh, y\bigr)$$</div>
     <ul>
@@ -759,14 +788,15 @@ table.plain th { font-size: 16px; }
 </section>
 
 <section class="slide" data-title="Three ways to train" data-section="CBMs">
-  <h2>Three ways to train</h2><div class="rule"></div>
+  <h2>Three ways to train: independent, sequential or joint</h2><div class="rule"></div>
   <div class="wnote"></div>
-  <div class="content"><div class="wmount" data-w="train"></div></div>
+  <div class="content"><div class="wmount" data-w="train"></div>
+    <div class="guide" data-in="train"><div data-when="0"><h5>Independent</h5><p>\(f\) learns from the true concepts. In test it receives predicted ones</p></div><div data-when="1"><h5>Sequential</h5><p>First \(g\), then \(f\) with the predictions of \(g\)</p></div><div data-when="2"><h5>Joint</h5><p>One loss for both, so \(g\) can change the concepts to help the label</p></div><p class="msg" data-when="0">The best option to correct concepts by hand</p><p class="msg" data-when="1">\(f\) knows the errors that \(g\) makes</p><p class="msg" data-when="2">Usually the best accuracy, with a risk: Part 4</p></div><!--g--></div>
   
 </section>
 
 <section class="slide" data-title="Joint training: the weight" data-section="CBMs">
-  <h2>Joint training: the weight \(\lambda\)</h2><div class="rule"></div>
+  <h2>\(\lambda\) decides between label accuracy and good concepts</h2><div class="rule"></div>
   <div class="content vc">
     <div class="eqbig">$$\min_{f,g}\; \sum_i \Loss_Y\bigl(f(g(\xv^{(i)})), y^{(i)}\bigr) + \lambda \sum_i\sum_j \Loss_{C_j}\bigl(g_j(\xv^{(i)}), c_j^{(i)}\bigr)$$</div>
     <div class="cards k3 mt">
@@ -780,7 +810,7 @@ table.plain th { font-size: 16px; }
 </section>
 
 <section class="slide" data-title="What does f read" data-section="CBMs">
-  <h2>What the label predictor reads</h2><div class="rule"></div>
+  <h2>The label predictor can read 0 or 1, or a probability</h2><div class="rule"></div>
   <div class="content vc">
     <div class="cards k3">
       <div class="card"><div class="kick">hard</div><h4>\(\hat c_j \in \{0, 1\}\)</h4><p>Only presence or absence</p></div>
@@ -796,10 +826,11 @@ table.plain th { font-size: 16px; }
 </section>
 
 <section class="slide" data-title="Accuracy close to the black box" data-section="CBMs">
-  <h2>Accuracy: close to the black box</h2><div class="rule"></div>
+  <h2>With joint training, the bottleneck loses little accuracy</h2><div class="rule"></div>
   <div class="content vc">
     <div class="wmount wbars" data-w="bars" data-set="koh"></div>
     <p class="cite"><a href="https://proceedings.mlr.press/v119/koh20a.html" target="_blank" rel="noopener">Data: Koh et al., Concept bottleneck models, ICML 2020, Tables 1 and 2 (error bars as reported)</a></p>
+    <p class="msg">Label error: from 17.5% to 19.9%. Concept error: three times smaller than with a probe</p><!--m-->
   </div>
   
 </section>
@@ -813,7 +844,7 @@ table.plain th { font-size: 16px; }
 </section>
 
 <section class="slide" data-title="Test-time intervention" data-section="Interventions">
-  <h2>Test-time intervention</h2><div class="rule"></div>
+  <h2>An expert corrects a concept, and the label changes</h2><div class="rule"></div>
   <div class="content vc">
     <ol>
       <li>The model predicts \(\ch = g(\xv)\) and \(\yh = f(\ch)\)</li>
@@ -827,14 +858,15 @@ table.plain th { font-size: 16px; }
 </section>
 
 <section class="slide" data-title="Intervening on a toy model" data-section="Interventions">
-  <h2>Intervening on a toy model</h2><div class="rule"></div>
+  <h2>Two corrections turn the eagle into a penguin</h2><div class="rule"></div>
   <div class="wnote"></div>
-  <div class="content"><div class="wmount" data-w="intervene"></div></div>
+  <div class="content"><div class="wmount" data-w="intervene" data-nocode="1"></div>
+    <div class="guide" data-in="intervene"><div><h5>Penguin</h5><p>The model says “eagle”. Put “flies” at 0 and “swims” at 1, with a click</p></div><div><h5>Side channel</h5><p>With a large \(\alpha\), a correction has less effect</p></div><p class="msg">We correct the reason, and the answer changes</p></div><!--g--></div>
   
 </section>
 
 <section class="slide" data-title="Interventions in the paper" data-section="Interventions">
-  <h2>Interventions in the paper</h2><div class="rule"></div>
+  <h2>Two corrected concepts reduce the error from 0.4 to 0.3</h2><div class="rule"></div>
   <div class="content vc">
     <ul>
       <li>Knee x-rays: 2 corrected concepts cut the error from above 0.4 to about 0.3</li>
@@ -848,7 +880,7 @@ table.plain th { font-size: 16px; }
 </section>
 
 <section class="slide" data-title="Robustness to background shift" data-section="Interventions">
-  <h2>A side benefit: background shift</h2><div class="rule"></div>
+  <h2>The concepts do not depend on the background</h2><div class="rule"></div>
   <div class="content vc">
     <div class="cols c46">
       <div>
@@ -875,14 +907,15 @@ table.plain th { font-size: 16px; }
 </section>
 
 <section class="slide" data-title="Soft concepts can carry the label" data-notes="ch05.html#sec-leakage" data-notes-label="5.13.5" data-section="Leakage">
-  <h2>Soft concepts can carry the label</h2><div class="rule"></div>
+  <h2>The label can be hidden in the probabilities</h2><div class="rule"></div>
   <div class="wnote"></div>
-  <div class="content"><div class="wmount" data-w="leak"></div></div>
+  <div class="content"><div class="wmount" data-w="leak"></div>
+    <div class="guide" data-in="leak"><div><h5>Cat and dog</h5><p>They have the same two concepts, so \(f\) should not separate them</p></div><div><h5>Increase the pressure</h5><p>For cats, fur a little higher than tail. The label accuracy goes to 98%</p></div><div><h5>Hard</h5><p>With 0 or 1, the information disappears</p></div><p class="msg">Good accuracy for a wrong reason: this is leakage</p></div><!--g--></div>
   
 </section>
 
 <section class="slide" data-title="Why leakage hurts" data-section="Leakage">
-  <h2>Why leakage hurts</h2><div class="rule"></div>
+  <h2>With leakage, the explanation is not reliable</h2><div class="rule"></div>
   <div class="content vc">
     <ul>
       <li>\(\hat c_j = 0.9\) no longer just means "probably present"</li>
@@ -897,14 +930,15 @@ table.plain th { font-size: 16px; }
 </section>
 
 <section class="slide" data-title="Soft versus hard: evidence" data-section="Leakage">
-  <h2>Soft versus hard: the evidence</h2><div class="rule"></div>
+  <h2>The hard models have the concepts right</h2><div class="rule"></div>
   <div class="wnote"></div>
-  <div class="content"><div class="wmount" data-w="havasi"></div></div>
+  <div class="content"><div class="wmount" data-w="havasi"></div>
+    <div class="guide" data-in="havasi"><div><h5>Upper left</h5><p>Soft, \(\lambda = 0.01\): label 82%, and all the concepts right in 0.1% of the images</p></div><div><h5>Right</h5><p>Hard: 68% and 81%, with a similar label accuracy</p></div><p class="msg">A good label accuracy says nothing about the concepts</p></div><!--g--></div>
   
 </section>
 
 <section class="slide" data-title="Why hard models lag behind" data-section="Leakage">
-  <h2>Why hard models lag behind</h2><div class="rule"></div>
+  <h2>Hard models lose accuracy for two reasons</h2><div class="rule"></div>
   <div class="content vc">
     <div class="cards k2">
       <div class="card soft"><h4>Incomplete concepts</h4><p>The input has more label information than \(\cv\)</p>
@@ -918,7 +952,7 @@ table.plain th { font-size: 16px; }
 </section>
 
 <section class="slide" data-title="How complete is the concept set" data-notes="ch05.html#sec-cbmcomplete" data-notes-label="5.13.6" data-section="Leakage">
-  <h2>How complete is the concept set</h2><div class="rule"></div>
+  <h2>A number says how complete the concepts are</h2><div class="rule"></div>
   <div class="content vc">
     <div class="eqbig">$$C = \frac{I(y;\cv)}{I(y;\cv,\xv)}, \qquad 0 \le C \le 1$$</div>
     <ul>
@@ -931,7 +965,7 @@ table.plain th { font-size: 16px; }
 </section>
 
 <section class="slide" data-title="Two fixes" data-section="Leakage">
-  <h2>Two fixes for hard models</h2><div class="rule"></div>
+  <h2>Two solutions for hard models</h2><div class="rule"></div>
   <div class="content vc">
     <div class="cards k2">
       <div class="card"><div class="kick">incomplete concepts</div><h4>Side channel</h4><p>Learn extra latent concepts \(\zv\) next to \(\cv\)</p><p>\(p(y \mid \cv, \zv)\), \(\zv\) can be averaged out</p></div>
@@ -943,7 +977,7 @@ table.plain th { font-size: 16px; }
 </section>
 
 <section class="slide" data-title="A side channel, with care" data-section="Leakage">
-  <h2>A side channel, with care</h2><div class="rule"></div>
+  <h2>A side channel adds accuracy, and it can ignore the concepts</h2><div class="rule"></div>
   <div class="content vc">
     <ul>
       <li>A direct path \(\xv \to y\) recovers what the concepts miss</li>
@@ -956,7 +990,7 @@ table.plain th { font-size: 16px; }
 </section>
 
 <section class="slide" data-title="Concept bottlenecks today" data-section="Leakage">
-  <h2>Concept bottlenecks today</h2><div class="rule"></div>
+  <h2>Today: concepts as vectors, from text, and in generators</h2><div class="rule"></div>
   <div class="content vc">
     <div class="cards k4">
       <div class="card"><div class="glyph"><svg viewBox="0 0 120 64"><g fill="var(--blue-2)" fill-opacity=".25" stroke="var(--blue-2)" stroke-width="1.6"><rect x="10" y="8" width="30" height="12" rx="3"/><rect x="10" y="26" width="30" height="12" rx="3"/><rect x="10" y="44" width="30" height="12" rx="3"/></g><g fill="var(--b5)" fill-opacity=".25" stroke="var(--b5)" stroke-width="1.6"><rect x="46" y="8" width="30" height="12" rx="3"/><rect x="46" y="26" width="30" height="12" rx="3"/><rect x="46" y="44" width="30" height="12" rx="3"/></g><path d="M80,32 L100,32" stroke="var(--ink-2)" stroke-width="2"/><circle cx="106" cy="32" r="7" fill="var(--paper)" stroke="var(--ink-2)" stroke-width="2"/></svg></div>
@@ -986,7 +1020,7 @@ table.plain th { font-size: 16px; }
 </section>
 
 <section class="slide" data-title="The question" data-section="Project I">
-  <h2>The question</h2><div class="rule"></div>
+  <h2>Project I: what each model gains, and what it loses</h2><div class="rule"></div>
   <div class="content vc">
     <div class="cards k3">
       <div class="card soft"><h4>Accuracy</h4><p>How well \(y\) is predicted</p></div>
@@ -999,7 +1033,7 @@ table.plain th { font-size: 16px; }
 </section>
 
 <section class="slide" data-title="Two versions" data-section="Project I">
-  <h2>Two versions</h2><div class="rule"></div>
+  <h2>Two versions: clothes or faces</h2><div class="rule"></div>
   <div class="content vc">
     <div class="cards k2">
       <div class="card soft"><h4>Light: Fashion-MNIST</h4><p>70,000 images, 28&times;28, 10 classes</p><p>8 concepts &middot; own small CNN</p></div>
@@ -1015,14 +1049,16 @@ table.plain th { font-size: 16px; }
 </section>
 
 <section class="slide" data-title="Fashion-MNIST concepts" data-section="Project I">
-  <h2>Light version: eight concepts</h2><div class="rule"></div>
+  <h2>Light version: eight concepts for ten classes</h2><div class="rule"></div>
   <div class="wnote"></div>
-  <div class="content"><div class="wmount" data-w="fm"></div></div>
+  <div class="content"><div class="wmount" data-w="fm" data-noread="1"></div>
+    <p class="msg">Look for two classes with the same row</p><!--m-->
+  </div>
   
 </section>
 
 <section class="slide" data-title="What to expect in the light version" data-section="Project I">
-  <h2>What to expect in the light version</h2><div class="rule"></div>
+  <h2>Two classes have the same concepts: at most 90%</h2><div class="rule"></div>
   <div class="content vc">
     <div class="cards k2">
       <div class="card soft"><h4>Sneaker</h4><div class="chips"><span class="chip">1 1 1 0 0 0 0 1</span></div></div>
@@ -1039,7 +1075,7 @@ table.plain th { font-size: 16px; }
 </section>
 
 <section class="slide" data-title="CelebA concepts" data-section="Project I">
-  <h2>Heavy version: ten concepts</h2><div class="rule"></div>
+  <h2>Heavy version: ten attributes of a face, label “Smiling”</h2><div class="rule"></div>
   <div class="content vc">
     <p class="label">Label</p>
     <div class="chips"><span class="chip lab">Smiling</span></div>
@@ -1059,7 +1095,7 @@ table.plain th { font-size: 16px; }
 </section>
 
 <section class="slide" data-title="The four models" data-section="Project I">
-  <h2>The four models</h2><div class="rule"></div>
+  <h2>Four models with the same backbone</h2><div class="rule"></div>
   <div class="content vc">
     <div class="cards k4">
       <div class="card"><div class="kick">baseline</div><h4>\(\xv \to y\)</h4><p>The black box to beat</p></div>
@@ -1073,7 +1109,7 @@ table.plain th { font-size: 16px; }
 </section>
 
 <section class="slide" data-title="What to report" data-section="Project I">
-  <h2>What to report</h2><div class="rule"></div>
+  <h2>What to report for each model</h2><div class="rule"></div>
   <div class="content vc">
     <table class="plain">
       <tr><th>Model</th><th>On the test set</th></tr>
@@ -1088,14 +1124,15 @@ table.plain th { font-size: 16px; }
 </section>
 
 <section class="slide" data-title="Side-channel dropout" data-section="Project I">
-  <h2>Side-channel dropout</h2><div class="rule"></div>
+  <h2>Dropout on the side channel forces the use of concepts</h2><div class="rule"></div>
   <div class="wnote"></div>
-  <div class="content"><div class="wmount" data-w="scdrop"></div></div>
+  <div class="content"><div class="wmount" data-w="scdrop" data-nocode="1"></div>
+    <div class="guide" data-in="scdrop"><div><h5>Each row is an image</h5><p>With probability \(p\), it loses its side channel</p></div><div><h5>\(p = 0\)</h5><p>Nothing forces the model to use the concepts</p></div><div><h5>\(p\) near 1</h5><p>Almost a CBM</p></div><p class="msg">With \(p\) we choose between accuracy and control</p></div><!--g--></div>
   
 </section>
 
 <section class="slide" data-title="Interventions: what to measure" data-section="Project I">
-  <h2>Interventions: what to measure</h2><div class="rule"></div>
+  <h2>Two numbers measure the effect of each concept</h2><div class="rule"></div>
   <div class="content vc">
     <p>Flip each concept \(j\) on every test image, \(\hat c_j \to 1 - \hat c_j\)</p>
     <div class="eqbig">$$\Delta_j = \frac1N\sum_{i=1}^{N} \Bigl|\, p\bigl(\yh_i \mid \ch_i\bigr) - p\bigl(\yh_i \mid \ch_i^{(j)}\bigr) \Bigr| \qquad \rho_j = \frac1N\sum_{i=1}^{N} \mathbb{1}\bigl[\yh_i^{(j)} \ne \yh_i\bigr]$$</div>
@@ -1109,7 +1146,7 @@ table.plain th { font-size: 16px; }
 </section>
 
 <section class="slide" data-title="What to discuss" data-section="Project I">
-  <h2>What to discuss</h2><div class="rule"></div>
+  <h2>Questions to discuss in the report</h2><div class="rule"></div>
   <div class="content vc">
     <ul>
       <li>Accuracy versus interpretability versus steerability</li>
@@ -1123,7 +1160,7 @@ table.plain th { font-size: 16px; }
 </section>
 
 <section class="slide" data-title="Deliverables" data-section="Project I">
-  <h2>Deliverables</h2><div class="rule"></div>
+  <h2>What you deliver</h2><div class="rule"></div>
   <div class="content vc">
     <div class="cards k2">
       <div class="card soft"><h4>Code</h4><p>PyTorch: all models, training and evaluation scripts</p></div>
@@ -1178,7 +1215,7 @@ table.plain th { font-size: 16px; }
 window.DECK_IMG = {};
 window.DECK_LOGO = "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" class=\"uc3m-logo\" role=\"img\" aria-label=\"uc3m\" viewBox=\"0 0 737 223\"> <defs> <clipPath id=\"uc3mclip0\"> <path clip-rule=\"nonzero\" d=\"M 302 0.429688 L 464 0.429688 L 464 223 L 302 223 Z M 302 0.429688 \"/> </clipPath> <clipPath id=\"uc3mclip1\"> <path clip-rule=\"nonzero\" d=\"M 494 61 L 736.214844 61 L 736.214844 223 L 494 223 Z M 494 61 \"/> </clipPath> </defs> <path fill-rule=\"nonzero\" fill=\"currentColor\" fill-opacity=\"1\" d=\"M 277.261719 116.015625 C 268.222656 107.285156 255.890625 101.910156 242.320312 101.910156 C 220.003906 101.910156 201.847656 120.027344 201.847656 142.347656 C 201.847656 164.664062 219.941406 182.777344 242.261719 182.777344 C 255.90625 182.777344 268.203125 177.347656 277.261719 168.523438 L 277.261719 215.074219 C 266.710938 220.140625 254.75 222.980469 242.261719 222.980469 C 197.730469 222.980469 161.628906 186.878906 161.628906 142.347656 C 161.628906 97.8125 197.730469 61.710938 242.261719 61.710938 C 254.765625 61.710938 266.699219 64.558594 277.261719 69.636719 L 277.261719 116.015625 \"/> <path fill-rule=\"evenodd\" fill=\"currentColor\" fill-opacity=\"1\" d=\"M 100.828125 61.164062 L 100.828125 152.414062 C 100.828125 169.105469 87.269531 182.632812 70.582031 182.632812 C 53.894531 182.632812 40.363281 169.105469 40.363281 152.414062 L 40.363281 61.164062 L 0 61.164062 L 0 152.390625 C 0 191.386719 31.613281 223 70.605469 223 C 109.601562 223 141.273438 191.386719 141.273438 152.390625 L 141.273438 61.164062 L 100.828125 61.164062 \"/> <g clip-path=\"url(#uc3mclip0)\"> <path fill-rule=\"evenodd\" fill=\"currentColor\" fill-opacity=\"1\" d=\"M 378.386719 41.203125 L 355.066406 101.863281 L 383.261719 101.882812 L 382.6875 101.949219 C 405.007812 101.949219 423.042969 120.046875 423.042969 142.363281 C 423.042969 164.6875 404.949219 182.777344 382.628906 182.777344 C 360.308594 182.777344 342.214844 164.6875 342.214844 142.363281 L 302.023438 142.441406 C 302.023438 186.976562 338.097656 223 382.628906 223 C 427.164062 223 463.261719 186.898438 463.261719 142.363281 C 463.261719 107.945312 441.757812 78.566406 411.402344 66.996094 L 437.144531 0.429688 L 312.429688 0.734375 L 312.429688 41.164062 L 378.386719 41.203125 \"/> </g> <g clip-path=\"url(#uc3mclip1)\"> <path fill-rule=\"evenodd\" fill=\"currentColor\" fill-opacity=\"1\" d=\"M 620.027344 84.730469 C 608.027344 70.417969 590.015625 61.3125 569.878906 61.3125 C 556.691406 61.3125 544.472656 65.21875 534.203125 71.929688 L 534.355469 61.355469 L 494.09375 61.355469 L 494.09375 222.878906 L 534.355469 222.878906 L 534.535156 131.898438 C 534.535156 115.210938 548.003906 101.679688 564.695312 101.679688 C 581.382812 101.679688 594.84375 115.304688 594.84375 131.996094 L 594.84375 222.878906 L 635.328125 222.878906 L 635.339844 131.898438 C 635.339844 115.210938 648.8125 101.679688 665.5 101.679688 C 682.1875 101.679688 695.71875 115.210938 695.71875 131.898438 L 695.648438 222.878906 L 736.097656 222.878906 L 736.214844 126.683594 C 736.214844 90.457031 706.714844 61.3125 670.484375 61.3125 C 650.203125 61.3125 632.058594 70.273438 620.027344 84.730469 \"/> </g> </svg> ";
 </script>
-<script>window.DECK_META = {"footer": "Deep Learning &middot; Session 5"};</script>
+<script>window.DECK_META = {"footer": "Deep Learning &middot; Session 5", "labels": {}};</script>
 <script>
 /* generated by tools/make_data.py: Fashion-MNIST test images (MIT license, Zalando SE) and the toy model */
 window.S05 = {"fm":{"classes":["T-shirt/top","Trouser","Pullover","Dress","Coat","Sandal","Shirt","Sneaker","Bag","Ankle boot"],"concepts":["is_footwear","is_closed_footwear","is_footwear_or_bag","has_sleeves","has_collar","is_long_garment","is_outerwear_layer","is_legwear_or_footwear"],"table":[[0,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,1],[0,0,0,1,0,0,1,0],[0,0,0,1,0,1,0,0],[0,0,0,1,1,1,1,0],[1,0,1,0,0,0,0,1],[0,0,0,1,1,0,0,0],[1,1,1,0,0,0,0,1],[0,0,1,0,0,0,0,0],[1,1,1,0,0,0,0,1]],"thumbs":[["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"],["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"],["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"],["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"],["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"],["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"],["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"],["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"],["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"],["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"]]},"toy":{"classes":["cat","dog","eagle","penguin","shark","snake"],"concepts":["fur","feathers","scales","legs","flies","swims"],"table":[[1,0,0,1,0,0],[1,0,0,1,0,0],[0,1,0,1,1,0],[0,1,0,1,0,1],[0,0,1,0,0,1],[0,0,1,0,0,0]],"W":[[2.1782,-1.1769,-1.0,1.0013,-0.601,-0.8357],[2.1782,-1.1769,-1.0,1.0013,-0.601,-0.8357],[-1.3027,1.8515,-0.5499,0.5488,3.3331,-1.5615],[-1.1564,2.4202,-1.2692,1.2637,-1.5973,2.8344],[-0.3121,-1.3757,1.6872,-1.6878,-0.0202,3.996],[-1.5851,-0.5422,2.1319,-2.1273,-0.5137,-3.5977]],"b":[0.2716,0.2716,-0.6336,-1.6146,-0.8165,2.5216]}};
@@ -1400,7 +1437,7 @@ function noControls(b) {
    arch: standard network, concept bottleneck model, hybrid with a side channel
    -------------------------------------------------------------------------- */
 function wArch(mount) {
-  const b = Bench(mount, { title: 'Concept bottleneck', note: 'The same backbone with three heads. In a concept bottleneck model the label sees the input only through the K concepts.' });
+  const b = Bench(mount, { title: 'Concept bottleneck', note: 'The same backbone with three heads. In a concept bottleneck model the label sees the input only through the $K$ concepts.' });
   const h = svgHost(b);
   let mode = 'cbm';
   const K = 6, W = 920, H = 440;
@@ -1427,16 +1464,16 @@ function wArch(mount) {
       for (const y2 of yo) s += line(xf + 40, yc, mode === 'hyb' ? 700 - 18 : xo - 20, mode === 'hyb' ? yc : y2, 'var(--blue)', 1.4, .5);
       ys.forEach((y, j) => { s += unit(xh, y, 20, 'var(--blue-2)', 'c' + sub(j + 1), { op: 0.22 }); });
       s += T(xh, ys[0] - 34, 'concepts ĉ = g(x)', { a: 'middle', fs: 17, fill: 'var(--navy)', w: 700 });
-      s += T(xh + 30, ys[K - 1] + 30, 'L', { fs: 17, fill: 'var(--navy)', it: true }) + T(xh + 39, ys[K - 1] + 35, 'C', { fs: 12, fill: 'var(--navy)', it: true });
+      s += T(xh + 30, ys[K - 1] + 32, '$L_C$', { fs: 18, fill: 'var(--navy)' });
       const yb = yc + 158;
       if (mode !== 'hyb') s += `<path d="M184,${yb - 12} Q184,${yb} 199,${yb} L${xh + 10},${yb} Q${xh + 25},${yb} ${xh + 25},${yb - 12}" fill="none" stroke="var(--muted)" stroke-width="1.4"/>`;
       if (mode !== 'hyb') s += T((184 + xh + 25) / 2, yb + 22, 'g', { a: 'middle', it: true, fs: 20, fill: 'var(--muted)' });
       if (mode === 'hyb') {
         const ya = yc + 192;
-        s += `<path d="M330,${yc + 40} C360,${ya} 480,${ya} 560,${ya}" fill="none" stroke="var(--amber)" stroke-width="2.4"/>`;
+        s += `<path d="M345,${yc + 30} L345,${ya} L560,${ya}" fill="none" stroke="var(--amber)" stroke-width="2.4"/>`;
         s += box(560, ya - 22, 70, 44, 's', { it: true, fs: 22, col: 'var(--amber)' });
-        s += `<path d="M630,${ya} C700,${ya} 700,${yc + 40} 700,${yc + 20}" fill="none" stroke="var(--amber)" stroke-width="2.4"/>`;
-        s += T(714, ya + 6, 'side channel s(x)', { fs: 17, fill: 'var(--amber)', w: 700 });
+        s += `<path d="M630,${ya} L700,${ya} L700,${yc + 20}" fill="none" stroke="var(--amber)" stroke-width="2.4"/>`;
+        s += T(714, ya + 6, 'side channel $s(x)$', { fs: 17, fill: 'var(--amber)', w: 700 });
         s += `<circle cx="700" cy="${yc}" r="18" fill="var(--paper)" stroke="var(--ink-2)" stroke-width="2"/>` + T(700, yc + 7, '+', { a: 'middle', fs: 24 });
         for (const y2 of yo) s += line(718, yc, xo - 20, y2, 'var(--blue)', 1.4, .5);
       }
@@ -1445,14 +1482,14 @@ function wArch(mount) {
     s += T(xo + 34, yc + 7, 'ŷ', { fs: 24, it: true });
     s += T(xo, yo[0] - 34, 'label', { a: 'middle', fs: 17, fill: 'var(--muted)' });
     const cap = { std: 'ŷ = h(x): trained on the label only',
-      cbm: 'ŷ = f(ĉ), ĉ = g(x): the label sees x only through the concepts',
+      cbm: '$\\hat{y} = f(\\hat{c})$, $\\hat{c} = g(x)$: the label sees $x$ only through the concepts',
       hyb: 'ŷ = softmax( f(ĉ) + s(x) ): the concepts plus a direct path' }[mode];
     s += T(W / 2, H - 6, cap, { a: 'middle', fs: 19, fill: 'var(--ink-2)' });
     put(h, SVG(W, H, s));
     b.setReadout({
       std: [['trained on', 'y'], ['explained by', 'post-hoc methods'], ['intervention', 'no']],
-      cbm: [['trained on', 'c and y'], ['explained by', 'K named concepts'], ['intervention', 'yes']],
-      hyb: [['trained on', 'c and y'], ['explained by', 'concepts + s(x)'], ['intervention', 'partly']] }[mode]
+      cbm: [['trained on', '$c$ and $y$'], ['explained by', '$K$ named concepts'], ['intervention', 'yes']],
+      hyb: [['trained on', '$c$ and $y$'], ['explained by', 'concepts + s(x)'], ['intervention', 'partly']] }[mode]
       .map(([k, v]) => [k, v, 'live']));
     b.setCode({ std: 'logits = head(backbone(x))',
       cbm: 'c_logits = concept_head(backbone(x)); logits = label_head(torch.sigmoid(c_logits))',
@@ -1467,7 +1504,7 @@ function wArch(mount) {
    train: independent, sequential and joint training
    -------------------------------------------------------------------------- */
 function wTrain(mount) {
-  const b = Bench(mount, { title: 'Training a concept bottleneck model', note: 'What the label predictor f sees during training, and whether the label reaches g.' });
+  const b = Bench(mount, { title: 'Training a concept bottleneck model', note: 'What the label predictor $f$ sees during training, and whether the label reaches $g$.' });
   const h = svgHost(b);
   let mode = 'ind';
   const W = 920, H = 380;
@@ -1485,39 +1522,37 @@ function wTrain(mount) {
     s += unit(X.y, y, 30, 'var(--b5)', 'ŷ', { fs: 22 });
     s += arrow(X.f + 54, y, X.y - 34, y);
     /* the true concepts */
-    s += box(X.c - 40, 18, 80, 44, '', { col: 'var(--b3)', fill: 'var(--b3)', fop: .12 }) + T(X.c, 48, 'c (true)', { a: 'middle', fs: 17 });
+    s += box(X.c - 40, 18, 80, 44, '', { col: 'var(--b3)', fill: 'var(--b3)', fop: .12 }) + T(X.c, 48, '$c$ (true)', { a: 'middle', fs: 17 });
     s += line(X.c, 64, X.c, y - 34, 'var(--b3)', 2, .9, '5 4');
-    s += T(X.c + 10, 96, 'L', { it: true, fs: 17, fill: 'var(--b3)' }) + T(X.c + 19, 101, 'C', { it: true, fs: 12, fill: 'var(--b3)' });
-    s += box(X.y - 40, 18, 80, 44, '', { col: 'var(--b5)', fill: 'var(--b5)', fop: .12 }) + T(X.y, 48, 'y (true)', { a: 'middle', fs: 17 });
+    s += T(X.c + 10, 98, '$L_C$', { fs: 18, fill: 'var(--b3)' });
+    s += box(X.y - 40, 18, 80, 44, '', { col: 'var(--b5)', fill: 'var(--b5)', fop: .12 }) + T(X.y, 48, '$y$ (true)', { a: 'middle', fs: 17 });
     s += line(X.y, 64, X.y, y - 34, 'var(--b5)', 2, .9, '5 4');
-    s += T(X.y + 10, 96, 'L', { it: true, fs: 17, fill: 'var(--b5)' }) + T(X.y + 19, 101, 'Y', { it: true, fs: 12, fill: 'var(--b5)' });
+    s += T(X.y + 10, 98, '$L_Y$', { fs: 18, fill: 'var(--b5)' });
     if (mode === 'ind') {
       /* f is trained on the true c; ĉ feeds f only at test time */
-      s += `<path d="M${X.c + 42},40 C${X.f - 20},40 ${X.f},60 ${X.f},${y - 36}" fill="none" stroke="var(--b3)" stroke-width="2.6"/>`;
+      s += `<path d="M${X.c + 42},40 L${X.f},40 L${X.f},${y - 36}" fill="none" stroke="var(--b3)" stroke-width="2.6"/>`;
       s += `<path d="M${X.f - 7},${y - 46} L${X.f},${y - 34} L${X.f + 7},${y - 46} Z" fill="var(--b3)"/>`;
-      s += T(X.f + 60, 82, 'training: f(c)', { fs: 16, fill: 'var(--b3)', w: 700 });
+      s += T(X.f + 60, 82, 'training: $f(c)$', { fs: 16, fill: 'var(--b3)', w: 700 });
       s += arrow(X.c + 34, y, X.f - 54, y, 'var(--ink-2)', 2, '6 5') + T((X.c + X.f) / 2, y + 26, 'test only', { a: 'middle', fs: 15, fill: 'var(--muted)' });
     } else {
       s += arrow(X.c + 34, y, X.f - 54, y, 'var(--ink-2)', 2.4);
     }
     if (mode === 'joint') {
-      s += `<path d="M${X.y - 10},${y + 50} C${X.y - 60},${y + 110} ${X.g + 40},${y + 110} ${X.g},${y + 40}" fill="none" stroke="var(--b5)" stroke-width="2.2" stroke-dasharray="7 5"/>`;
-      s += `<path d="M${X.g - 6},${y + 52} L${X.g},${y + 38} L${X.g + 8},${y + 51} Z" fill="var(--b5)"/>`;
-      s += T((X.g + X.y) / 2, y + 112, 'the gradient of the label loss reaches g', { a: 'middle', fs: 16, fill: 'var(--b5)' });
+      s += `<path d="M${X.y},${y + 36} L${X.y},${y + 88} L${X.g},${y + 88} L${X.g},${y + 46}" fill="none" stroke="var(--b5)" stroke-width="2.2" stroke-dasharray="7 5"/>`;
+      s += `<path d="M${X.g - 7},${y + 50} L${X.g},${y + 36} L${X.g + 7},${y + 50} Z" fill="var(--b5)"/>`;
+      s += T((X.g + X.y) / 2, y + 112, 'the gradient of the label loss reaches $g$', { a: 'middle', fs: 16, fill: 'var(--b5)' });
     }
     if (mode === 'seq') s += T(X.g, y + 62, 'trained first, then fixed', { a: 'middle', fs: 15, fill: 'var(--muted)' });
     const eq = {
-      ind: ['ĝ = argmin Σ L_C(g(x), c)', 'f̂ = argmin Σ L_Y(f(c), y), on the true concepts'],
-      seq: ['ĝ = argmin Σ L_C(g(x), c)', 'f̂ = argmin Σ L_Y(f(ĝ(x)), y), on the predicted concepts'],
-      joint: ['ĝ, f̂ = argmin Σ [ L_Y(f(g(x)), y) + λ Σⱼ L_Cⱼ(g<tspan font-size="15" dy="4">j</tspan><tspan dy="-4">(x), c</tspan><tspan font-size="15" dy="4">j</tspan><tspan dy="-4">)</tspan> ]', 'λ → 0: a standard model; λ → ∞: sequential'] }[mode];
-    const subs = t => t.replace(/L_C(ⱼ?)/g, (m, j) => `L<tspan font-size="15" dy="4">C${j ? 'j' : ''}</tspan><tspan dy="-4"></tspan>`)
-      .replace(/L_Y/g, 'L<tspan font-size="15" dy="4">Y</tspan><tspan dy="-4"></tspan>');
-    s += T(W / 2, H - 46, subs(eq[0]), { a: 'middle', fs: 20 }) + T(W / 2, H - 14, subs(eq[1]), { a: 'middle', fs: 18, fill: 'var(--ink-2)' });
+      ind: ['$\\hat{g} = \\arg\\min \\sum L_C(g(x), c)$', '$\\hat{f} = \\arg\\min \\sum L_Y(f(c), y)$, on the true concepts'],
+      seq: ['$\\hat{g} = \\arg\\min \\sum L_C(g(x), c)$', '$\\hat{f} = \\arg\\min \\sum L_Y(f(\\hat{g}(x)), y)$, on the predicted concepts'],
+      joint: ['$\\hat{g}, \\hat{f} = \\arg\\min \\sum \\bigl[ L_Y(f(g(x)), y) + \\lambda \\sum_j L_{C_j}(g_j(x), c_j) \\bigr]$', '$\\lambda \\to 0$: a standard model. $\\lambda \\to \\infty$: sequential'] }[mode];
+    s += T(W / 2, H - 46, eq[0], { a: 'middle', fs: 20 }) + T(W / 2, H - 14, eq[1], { a: 'middle', fs: 18, fill: 'var(--ink-2)' });
     put(h, SVG(W, H, s));
     b.setReadout({
-      ind: [['f trained on', 'true c'], ['label reaches g', 'no'], ['f at test', 'ĉ (a shift)']],
-      seq: [['f trained on', 'ĉ = ĝ(x)'], ['label reaches g', 'no'], ['f at test', 'ĉ']],
-      joint: [['f trained on', 'ĉ = g(x), moving'], ['label reaches g', 'yes, weight 1/λ'], ['f at test', 'ĉ']] }[mode].map(([k, v]) => [k, v, 'live']));
+      ind: [['$f$ trained on', 'true $c$'], ['label reaches $g$', 'no'], ['$f$ at test', '$\\hat{c}$ (a shift)']],
+      seq: [['$f$ trained on', '$\\hat{c} = \\hat{g}(x)$'], ['label reaches $g$', 'no'], ['$f$ at test', '$\\hat{c}$']],
+      joint: [['$f$ trained on', '$\\hat{c} = g(x)$, moving'], ['label reaches $g$', 'yes, weight 1/λ'], ['$f$ at test', '$\\hat{c}$']] }[mode].map(([k, v]) => [k, v, 'live']));
     b.setCode({ ind: 'loss_g = bce(c_logits, c);  loss_f = ce(label_head(c), y)',
       seq: 'with torch.no_grad(): c_hat = torch.sigmoid(g(x))\nloss_f = ce(label_head(c_hat), y)',
       joint: 'loss = ce(label_head(torch.sigmoid(c_logits)), y) + lam * bce(c_logits, c)' }[mode].split('\n')[0]);
@@ -1537,7 +1572,7 @@ const PRESETS = {
   shark: { name: 'Shark photo', y: 4, c: [0.05, 0.04, 0.55, 0.30, 0.05, 0.93] },
 };
 function wIntervene(mount) {
-  const b = Bench(mount, { title: 'Test-time intervention', note: 'A click on a concept sets it to 1, then to 0, then back to the prediction. The label predictor f was trained on the true concepts.' });
+  const b = Bench(mount, { title: 'Test-time intervention', note: 'A click on a concept sets it to 1, then to 0, then back to the prediction. The label predictor $f$ was trained on the true concepts.' });
   const h = svgHost(b);
   const T0 = D.toy, K = 6;
   let pre = 'penguin', hard = false, alpha = 0, setv = Array(K).fill(null), flips = null;
@@ -1600,7 +1635,7 @@ function wIntervene(mount) {
   }
   b.toggle({ label: 'Input', value: pre, options: Object.keys(PRESETS).map(k => ({ label: PRESETS[k].name.split(' ')[0], value: k })),
     onChange: v => { pre = v; setv = Array(K).fill(null); flips = null; draw(); } });
-  b.toggle({ label: 'Concepts passed to f', value: 'soft', options: [{ label: 'Soft', value: 'soft' }, { label: 'Hard', value: 'hard' }],
+  b.toggle({ label: 'Concepts passed to $f$', value: 'soft', options: [{ label: 'Soft', value: 'soft' }, { label: 'Hard', value: 'hard' }],
     onChange: v => { hard = v === 'hard'; flips = null; draw(); } });
   b.slider({ label: 'Side channel weight α', min: 0, max: 2, step: 0.1, value: alpha, fmt: v => v.toFixed(1),
     onInput: v => { alpha = v; flips = null; draw(); } });
@@ -1636,11 +1671,11 @@ function wLeak(mount) {
     }
     s += line(X(0.5), Y(0.4), X(0.5), Y(1), 'var(--red)', 1.4, .8, '5 4') + line(X(0.4), Y(0.5), X(1), Y(0.5), 'var(--red)', 1.4, .8, '5 4');
     s += T(X(0.51), Y(0.42), 'threshold 0.5', { fs: 14, fill: 'var(--red)' });
-    s += T(x0 + 150, y0 + 48, 'ĉ<tspan font-size="15" dy="4">fur</tspan><tspan dy="-4"> = p(fur | x)</tspan>', { a: 'middle', fs: 17 });
-    s += T(30, Y(0.7), 'ĉ<tspan font-size="15" dy="4">tail</tspan>', { a: 'middle', fs: 17, extra: `transform="rotate(-90 30 ${Y(0.7)})"` });
+    s += T(x0 + 150, y0 + 48, '$\\hat{c}_{\\text{fur}} = p(\\text{fur} \\mid x)$', { a: 'middle', fs: 17 });
+    s += T(30, Y(0.7), '$\\hat{c}_{\\text{tail}}$', { a: 'middle', fs: 17, extra: `transform="rotate(-90 30 ${Y(0.7)})"` });
     if (view === 'soft') {
       s += line(X(0.4), Y(0.4), X(1), Y(1), 'var(--ink-2)', 1.6, .7, '8 5');
-      s += T(X(0.98), Y(0.995) - 6, 'f: fur > tail → cat', { a: 'end', fs: 14, fill: 'var(--ink-2)' });
+      s += T(X(0.98), Y(0.995) - 6, '$f$: fur > tail → cat', { a: 'end', fs: 14, fill: 'var(--ink-2)' });
       for (const q of P) s += `<circle cx="${X(q.fur)}" cy="${Y(q.tail)}" r="5" fill="${q.cat ? 'var(--petrol)' : 'var(--amber)'}" fill-opacity=".75"/>`;
     } else {
       s += `<circle cx="${X(1)}" cy="${Y(1)}" r="13" fill="var(--petrol)" fill-opacity=".6"/><circle cx="${X(1)}" cy="${Y(1)}" r="7" fill="var(--amber)" fill-opacity=".85"/>`;
@@ -1651,7 +1686,7 @@ function wLeak(mount) {
     const conc = P.filter(q => q.fur > 0.5 && q.tail > 0.5).length / P.length;
     const lab = view === 'soft' ? catOK / P.length : 0.5;
     const R = (y, k, v, col) => T(520, y, k, { fs: 19, fill: 'var(--ink-2)' }) + T(860, y, v, { a: 'end', fs: 22, w: 700, fill: col });
-    s += T(520, 70, { soft: 'f reads the soft probabilities', hard: 'f reads hard concepts (0 or 1)', int: 'after intervening: c set to the true (1, 1)' }[view], { fs: 18, w: 700, fill: 'var(--navy)' });
+    s += T(520, 70, { soft: '$f$ reads the soft probabilities', hard: '$f$ reads hard concepts (0 or 1)', int: 'after intervening: c set to the true (1, 1)' }[view], { fs: 18, w: 700, fill: 'var(--navy)' });
     s += R(130, 'concept accuracy (both correct)', pct(conc), 'var(--navy)');
     s += R(175, 'label accuracy, cat versus dog', pct(lab), lab > 0.75 ? 'var(--red)' : 'var(--navy)');
     s += `<circle cx="530" cy="232" r="6" fill="var(--petrol)"/>` + T(545, 238, 'cat', { fs: 17 }) + `<circle cx="610" cy="232" r="6" fill="var(--amber)"/>` + T(625, 238, 'dog', { fs: 17 });
@@ -1666,7 +1701,7 @@ function wLeak(mount) {
   }
   b.slider({ label: 'Label pressure ε (small λ)', min: 0, max: 0.08, step: 0.005, value: eps, fmt: v => v.toFixed(3),
     onInput: v => { eps = v; draw(); } });
-  b.toggle({ label: 'What f reads', value: view, options: [{ label: 'Soft', value: 'soft' }, { label: 'Hard', value: 'hard' }, { label: 'Intervened', value: 'int' }],
+  b.toggle({ label: 'What $f$ reads', value: view, options: [{ label: 'Soft', value: 'soft' }, { label: 'Hard', value: 'hard' }, { label: 'Intervened', value: 'int' }],
     onChange: v => { view = v; draw(); } });
   draw();
 }
@@ -1801,7 +1836,7 @@ function wFM(mount) {
    scdrop: side-channel dropout on a mini-batch
    -------------------------------------------------------------------------- */
 function wSCDrop(mount) {
-  const b = Bench(mount, { title: 'Side-channel dropout', note: 'For each sample the whole side channel is dropped with probability p. Those samples must be classified by f(ĉ) alone.' });
+  const b = Bench(mount, { title: 'Side-channel dropout', note: 'For each sample the whole side channel is dropped with probability $p$. Those samples must be classified by f(ĉ) alone.' });
   const h = svgHost(b);
   const PS = [0, 0.1, 0.3, 0.5, 0.7, 0.9];
   let pi = 3, phase = 'train', batch = 1, u = null;
@@ -1810,7 +1845,7 @@ function wSCDrop(mount) {
   function draw() {
     const p = PS[pi], W = 920, H = 400;
     const keep = u.map(v => phase === 'test' ? true : v >= p);
-    let s = T(W / 2, 26, phase === 'train' ? 'logits = f(ĉ) + m · s(x),   m ~ Bernoulli(1 − p), one draw per sample' : 'test: logits = f(ĉ) + s(x), or f(ĉ) alone to check the concept path', { a: 'middle', fs: 19, fill: 'var(--ink-2)' });
+    let s = T(W / 2, 26, phase === 'train' ? 'logits = $f(\\hat{c}) + m\\, s(x)$,   $m \\sim \\text{Bernoulli}(1 - p)$, one draw per sample' : 'test: logits = f(ĉ) + s(x), or f(ĉ) alone to check the concept path', { a: 'middle', fs: 19, fill: 'var(--ink-2)' });
     for (let i = 0; i < B; i++) {
       const col = i < 8 ? 0 : 1, row = i % 8, x = 40 + col * 450, y = 50 + row * 43;
       s += T(x, y + 26, '#' + (i + 1), { fs: 15, fill: 'var(--muted)', extra: 'font-variant-numeric="tabular-nums"' });
@@ -1870,7 +1905,8 @@ Object.assign(window.DECKW, { arch: wArch, train: wTrain, intervene: wIntervene,
       const F = floor(this.canvas);
       if (!F) { d.set.call(this, v); return; }
       d.set.call(this, String(v).replace(/(\d+(?:\.\d+)?)px/, (m, s) => {
-        s = +s; return (s < 20 ? Math.max(F, s + 2) : s) + 'px'; }));
+        s = +s; if (s < 11 && /serif 4|STIX|Georgia/i.test(v)) return Math.max(0.72 * F, s) + 'px';   /* a subscript drawn by the figure */
+        return (s < 20 ? Math.max(F, s + 2) : s) + 'px'; }));
     },
   });
 })();
@@ -1881,6 +1917,353 @@ Object.assign(window.DECKW, { arch: wArch, train: wTrain, intervene: wIntervene,
   const arc = CanvasRenderingContext2D.prototype.arc;
   CanvasRenderingContext2D.prototype.arc = function (x, y, r, a0, a1, ccw) { return arc.call(this, x, y, Math.max(0, r), a0, a1, ccw); };
 })();
+/* Mathematics in figures (2026-12-22): a variable is written as in an equation, also inside a diagram, an
+   axis title or a control. MathJax draws it, with the macros of the deck.
+     - "$...$" in any label (SVG text, canvas text, widget labels) is TeX.
+     - Without dollars, what is clearly mathematics is converted: Greek letters, sub- and superscripts, p(x),
+       x = 3, log p, a single letter as the title of an axis, italic letters in an SVG. Words stay words.
+     - data-nomath on an SVG text or on a figure turns the conversion off (letters that are data, not variables).
+   Until MathJax arrives, the labels are drawn as plain text. */
+const DECKMATH = (function () {
+  const GREEK = { α: 'alpha', β: 'beta', γ: 'gamma', δ: 'delta', ε: 'epsilon', ϵ: 'epsilon', ζ: 'zeta', η: 'eta', θ: 'theta', κ: 'kappa', λ: 'lambda',
+    μ: 'mu', µ: 'mu', ν: 'nu', ξ: 'xi', π: 'pi', ρ: 'rho', σ: 'sigma', τ: 'tau', φ: 'phi', ϕ: 'phi', χ: 'chi', ψ: 'psi', ω: 'omega',
+    Γ: 'Gamma', Δ: 'Delta', Θ: 'Theta', Λ: 'Lambda', Π: 'Pi', Σ: 'Sigma', Φ: 'Phi', Ψ: 'Psi', Ω: 'Omega', '∇': 'nabla', '∂': 'partial', '∞': 'infty', ℓ: 'ell' };
+  const SUB = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9', 'ₐ': 'a', 'ₑ': 'e', 'ₕ': 'h', 'ᵢ': 'i', 'ⱼ': 'j', 'ₖ': 'k', 'ₗ': 'l', 'ₘ': 'm', 'ₙ': 'n', 'ₒ': 'o', 'ₚ': 'p', 'ᵣ': 'r', 'ₛ': 's', 'ₜ': 't', 'ᵤ': 'u', 'ₓ': 'x', '₋': '-', '₊': '+' };
+  const SUPS = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-', '⁺': '+', 'ⁿ': 'n', 'ᵀ': '\\top', '⊤': '\\top', 'ᵗ': 't', 'ⁱ': 'i', 'ᵏ': 'k', '⁽': '(', '⁾': ')', 'ᵐ': 'm', 'ˡ': 'l', 'ᴸ': 'L', 'ʲ': 'j', 'ᴷ': 'K', '⁼': '=' };
+  const OPS = { '−': '-', '·': '\\cdot ', '×': '\\times ', '≈': '\\approx ', '≤': '\\le ', '≥': '\\ge ', '≠': '\\ne ', '…': '\\dots ', '→': '\\to ', '∘': '\\circ ', '∼': '\\sim ', '~': '\\sim ', '∈': '\\in ', '∑': '\\sum ', '√': '\\sqrt ', '∗': '*', '⊙': '\\odot ', '′': "'", '‖': '\\|', '∥': '\\|', '±': '\\pm ', '∝': '\\propto ', '∩': '\\cap ', '∪': '\\cup ', '⟨': '\\langle ', '⟩': '\\rangle ', '%': '\\%', '#': '\\#' };
+  const FN = /^(log|ln|exp|max|min|det|sin|cos|tanh|tan|sup|inf|arg)$/, FNRM = /^(tr|KL|softmax|sigmoid|softplus|ReLU|relu|diag|sign|argmax|argmin|Var|Cov|logit|JS|KDE|MSE|IoU)$/;
+  const gk = Object.keys(GREEK).join(''), sb = Object.keys(SUB).join(''), sp = Object.keys(SUPS).join('');
+  const reG = new RegExp('[' + gk + ']'), reS = new RegExp('[' + sb + sp + '\u0302\u0304\u0303]');
+  const reFun = /(^|[^A-Za-z])[A-Za-z]'?(_[A-Za-z0-9{}]+)?\([^()]{0,14}\)/, reSubA = /(^|[^A-Za-z])[A-Za-z]_([A-Za-z0-9]|\{)/, reVarNum = /^[a-z]\d{1,2}$/;
+  const reOp = /^[=+\-−·×/<>≤≥≈≠∼~→∘∈∗|:∩∪]+$/, reNum = /^[(\[|]?[−-]?[\d.,]+%?[)\]|]?[,;:]?$/;
+  const NOUN = /^\(?(weights?|vectors?|layers?|lags?|shifts?|sizes?|scales?|steps?|lengths?|index|indices|levels?|bias|constant|score|stride|padding|filters?|channels?|features|rates?|distance|distortion|components|units|slope|states?|temperature|codes?|codebook|latents?|observation|inputs?|outputs?|probability|matrix|marker|dimensions?|positions?|samples?|threshold|epochs?|blocks|heads|neighbors|clusters|modes|loss|image|data|noise|parameter|target|space)$/i;
+  const PLUR = /^(steps?|components|samples|numbers|words|blocks|layers|units|images|draws|classes|heads|features|positions|tokens|neighbors)[,;:.]?$/i;
+  const HAT = /[ĉĝĥĵŝŵŷẑâêîôûĈĜĤĴŜŴŶẐÂÊÎÔÛ]/g;
+  /* the kind of a word: M mathematics, V a single letter, F a function name, O operator, N number, W text */
+  function kind(w) {
+    w = w.replace(/ᾱ/g, 'α').replace(/′/g, "'").replace(/″/g, "''").replace(HAT, 'α').replace(/[A-Za-z][\u0302\u0304\u0303]/g, 'α').replace(/[\u{1D400}-\u{1D433}]/gu, 'α');
+    if (/^\([a-z]\)$/.test(w) || /^<\/?[a-z]+>$/.test(w)) return 'W';
+    if (/^[(|]*(alpha|beta|gamma|sigma|epsilon|theta|lambda|mu)_[a-z0-9]\)?,?$/.test(w)) return 'M';
+    if (/^[A-Za-z]\*[,)]?$/.test(w)) return 'M';
+    if (/[A-Za-z]{4,}/.test(w.replace(/softmax|sigmoid|argmax|argmin|logit/g, '')) && !/^[|(]*(log|exp|det|max|min)[\s|(]/.test(w)) return 'W';
+    if (FN.test(w) || FNRM.test(w)) return 'F';
+    if (/^\(?[A-Za-z]'?[),]?$/.test(w)) return 'V';
+    const letters = w.replace(/(log|exp|det|max|min|sin|cos|tanh|softmax|sigmoid|argmax|argmin|logit|diag|KL|tr)/g, '').replace(new RegExp('([' + gk + '])[a-z]{2,4}(?![a-z])', 'g'), '$1').match(/[A-Za-z]{2,}/g) || [];
+    const words = letters.filter(x => !reVarNum.test(x));
+    if (words.length && !/_/.test(w)) return 'W';
+    if (/^[−-]?‖[^‖]+‖[,;:.]?$/.test(w) || /^(\d+\/)?√(\d+|\([^()]*\))$/.test(w)) return 'M';
+    if (reG.test(w) || (reS.test(w) && /[A-Za-z\d]/.test(w)) || reFun.test(w) || reSubA.test(w)) return 'M';
+    if (reNum.test(w)) return 'N';
+    if (reOp.test(w) || w === '…') return 'O';
+    if (/^[A-Za-z\d.()|,'=+\-−·×/<>\[\]{}^]+$/.test(w) && /[A-Za-z]/.test(w) && /[=+−·×/|^]/.test(w)) return 'M';
+    if (reVarNum.test(w)) return 'V';
+    return 'W';
+  }
+  function toTex(s) {
+    let t = s.normalize('NFC').replace(/″/g, "''").replace(/([A-Za-z])\*(?=$|[\s,;:.)(])/g, '$1^{*} ');
+    t = t.replace(/(^|[^\\A-Za-z])(alpha|beta|gamma|sigma|epsilon|theta|lambda|mu)(?=_)/g, '$1\\$2 ');
+    t = t.replace(HAT, c => '\\hat{' + c.normalize('NFD')[0] + '}');
+    t = t.replace(/[\u{1D400}-\u{1D433}]/gu, c => '\\mathbf{' + String.fromCharCode(c.codePointAt(0) - 0x1D400 + (c.codePointAt(0) < 0x1D41A ? 65 : 71)) + '}');
+    t = t.replace(/(\d) ?x ?(?=\d)/g, '$1 × ').replace(/([‖∥])∞/g, '$1_∞');
+    t = t.replace(new RegExp('([' + gk.replace(/[∇∂∞ℓ]/g, '') + '])(max|min|out|in|ref|data|eff)(?![a-z])', 'g'), '$1_{\\text{$2}}');
+    t = t.replace(new RegExp('([' + gk.replace(/[∇∂∞]/g, '') + '])(\\d{1,2})(?![\\d.])', 'g'), '$1_{$2}');
+    t = t.replace(/¼/g, '1/4').replace(/½/g, '1/2').replace(/∅/g, '\\emptyset ');
+    t = t.replace(/ε/g, 'ϵ').replace(/([A-Za-zα-ω])\u0302/g, '\\hat{$1}').replace(/([A-Za-zα-ω])\u0304/g, '\\bar{$1}').replace(/([A-Za-zα-ω])\u0303/g, '\\tilde{$1}').replace(/x̂/g, '\\hat{x}').replace(/ŷ/g, '\\hat{y}').replace(/ẑ/g, '\\hat{z}').replace(/ᾱ/g, '\\bar\\alpha ').replace(/x̄/g, '\\bar{x}').replace(/ȳ/g, '\\bar{y}');
+    t = t.replace(new RegExp('[' + sb + ']+', 'g'), m => '_{' + [...m].map(c => SUB[c]).join('') + '}');
+    t = t.replace(new RegExp('[' + sp + ']+', 'g'), m => '^{' + [...m].map(c => SUPS[c]).join('') + '}');
+    t = t.replace(/\^(\d{2,})/g, '^{$1}').replace(/%/g, '\\%').replace(/√\(([^()]*)\)/g, '\\sqrt{$1}').replace(/√(\d+)/g, '\\sqrt{$1}');
+    t = [...t].map(c => GREEK[c] ? '\\' + GREEK[c] + ' ' : (c !== '%' && OPS[c]) || c).join('');
+    t = t.replace(/(^|[^\\A-Za-z{])(log|ln|exp|max|min|det|sin|cos|tanh|arg)(?![A-Za-z])/g, '$1\\$2 ');
+    t = t.replace(/(^|[^\\A-Za-z{])(tr|KL|softmax|sigmoid|ReLU|relu|diag|sign|argmax|argmin|Var|Cov|logit|JS|MSE|IoU)(?![A-Za-z])/g, '$1\\mathrm{$2}');
+    t = t.replace(/(^|[^\\A-Za-z{])([a-z])(\d{1,2})(?![\d.])/g, '$1$2_{$3}');
+    return t.replace(/_([A-Za-z]{2,})/g, '_{\\text{$1}}');
+  }
+  /* a label -> [{t: text} | {m: tex}], or null when there is no mathematics in it */
+  function split(s, { axis = false, italic = false } = {}) {
+    s = String(s);
+    if (s.includes('$')) {
+      const out = []; s.split(/\$([^$]+)\$/).forEach((p, i) => { if (p) out.push(i % 2 ? { m: p } : { t: p }); });
+      return out.some(x => x.m) ? out : null;
+    }
+    if (!/[A-Za-zα-ωΑ-Ω∇∂ϵϕ√]/.test(s)) return null;
+    s = s.replace(/tilde beta_/g, 'β\u0303_').replace(/\babar_t\b/g, 'ᾱₜ').replace(/\babar\b/g, 'ᾱ').replace(/\b([a-z])([12])\(t\)/g, (m, a, b) => a + '₀₁₂'[b] + '(t)');
+    if (/^\([a-z]\)$/.test(s.trim())) return null;
+    const w0 = s.split(/(\s+)/), w = [];
+    for (let q = 0; q < w0.length; q++) {            /* "P(y = 1 | x)" is one word */
+      let x = w0[q]; const open = y => (y.match(/\(/g) || []).length - (y.match(/\)/g) || []).length;
+      if (open(x) > 0 && !/[a-z]{3,}\($/.test(x) && /[A-Za-z]'?(_\w)?\(/.test(x)) {
+        let y = x, r = q; while (open(y) > 0 && r + 1 < w0.length && y.length < 34) y += w0[++r];
+        if (open(y) === 0 && !/[A-Za-z]{4,}/.test(y)) { x = y.replace(/\s+/g, ' '); q = r; }
+      }
+      w.push(x);
+    }
+    const K = w.map(x => /^\s*$/.test(x) ? 'S' : /\s/.test(x) ? 'M' : kind(x));
+    /* "recurrent weight w", "number of layers L": a letter after the name of a quantity is a variable */
+    for (let q = 0; q < w.length; q++) {
+      if (!/^[b-hj-zB-HJ-Z]'?[,;:.]?$/.test(w[q]) || !/[VW]/.test(K[q])) continue;
+      if (q > 1 && K[q - 2] === 'W' && NOUN.test(w[q - 2])) K[q] = 'M';
+      else if (q + 2 < w.length && K[q + 2] === 'W' && PLUR.test(w[q + 2]) && (q < 2 || K[q - 2] === 'W')) K[q] = 'M';      /* "over k steps", "N blocks" */
+    }
+    const words = K.filter(k => k !== 'S');
+    const out = []; let i = 0;
+    const push = o => { const l = out[out.length - 1]; if (o.t !== undefined && l && l.t !== undefined) l.t += o.t; else out.push(o); };
+    while (i < w.length) {
+      if (K[i] === 'W' || K[i] === 'S') { push({ t: w[i] }); i++; continue; }
+      let j = i; while (j + 1 < w.length && K[j + 1] !== 'W') j++;
+      while (j > i && K[j] === 'S') j--;
+      let a = i, b = j; const run = () => K.slice(a, b + 1);
+      const strong = r => r.includes('M') || /[VN]O[VN]/.test(r.filter(k => k !== 'S').join('')) && r.includes('V') || /FV/.test(r.filter(k => k !== 'S').join('')) || (axis && r.includes('V') && r.includes('O'));
+      const whole = words.every(k => k !== 'W');
+      const lone = whole && words.length === 1 && K[i] === 'V' && (axis || italic || /\d/.test(w[i]));
+      if (strong(run()) || lone || (italic && run().includes('V'))) {
+        /* numbers and single letters at the ends that belong to the sentence: "step 3", "a", "A" */
+        while (a < b && (K[a] === 'N' || K[a] === 'S') && !/[=<>≈]/.test(w[a + 2] || '') && a > 0) { push({ t: w[a] }); a++; }
+        while (a < b && /^[aAI]$/.test(w[a]) && K[a + 1] === 'S' && K[a + 2] !== 'O') { push({ t: w[a] + w[a + 1] }); a += 2; }
+        while (b > a && /^[aAI]$/.test(w[b]) && /[,;.]$/.test(w[b - 2] || '')) b -= 2;
+        let tail = ''; const last = w[b].match(/^(.*[^,;:.])([,;:.]+)$/); let str = w.slice(a, b + 1).map((x, q) => {
+          if (K[a + q] !== 'S') return x;
+          const l = K[a + q - 1], r = K[a + q + 1], lw = w[a + q - 1] || '';
+          const rw = w[a + q + 1] || '';
+          return l === 'O' || r === 'O' || l === 'F' || /(log|exp|det|max|min|sin|cos)$/.test(lw) || /^[x×]$/.test(rw) || /^[x×]$/.test(lw) ? ' ' : /[,;]$/.test(lw) ? '\\ ' : l === 'N' && r === 'N' || (l !== 'N' && r !== 'N' && !/^\(/.test(rw)) ? '\\,' : '\\ \\ ';
+        }).join('');
+        if (last && !/\($/.test(last[1])) { tail = last[2]; str = str.slice(0, -tail.length); }
+        push({ m: toTex(str) }); if (tail) push({ t: tail });
+      } else push({ t: w.slice(i, j + 1).join('') });
+      i = (typeof b === 'number' && b < j && out.length && out[out.length - 1] && b >= i ? b : j) + 1;
+    }
+    return out.some(x => x.m) ? out : null;
+  }
+  /* TeX -> {w, asc, desc (in em), paths} */
+  const cache = new Map(); let ready = false;
+  /* other names for the labels of a figure in this deck: "labels": {"NFE": "network evaluations"} in deck.json */
+  const lab = s => { const L = (window.DECK_META || {}).labels, k = String(s).trim(); return L && Object.prototype.hasOwnProperty.call(L, k) ? L[k] : s; };
+  const SC = 1.06;                                    /* the mathematical italic is a little smaller than Carlito */
+  function tex(m) {
+    if (cache.has(m)) return cache.get(m);
+    let r = null;
+    try {
+      const n = MathJax.tex2svg(m, { display: false }), sv = n.querySelector('svg');
+      if (!n.querySelector('[data-mml-node="merror"]')) {
+        const vb = sv.getAttribute('viewBox').split(/\s+/).map(Number), P = [];
+        const walk = (e, M) => {
+          const t = e.getAttribute && e.getAttribute('transform');
+          if (t) for (const q of t.matchAll(/(translate|scale|matrix)\(([^)]+)\)/g)) {
+            const v = q[2].split(/[ ,]+/).map(Number);
+            M = M.multiply(q[1] === 'translate' ? new DOMMatrix([1, 0, 0, 1, v[0], v[1] || 0]) : q[1] === 'scale' ? new DOMMatrix([v[0], 0, 0, v.length > 1 ? v[1] : v[0], 0, 0]) : new DOMMatrix(v));
+          }
+          const g = e.tagName;
+          if (g === 'path') P.push([new Path2D(e.getAttribute('d')), M]);
+          else if (g === 'use') { const d = document.getElementById((e.getAttribute('href') || e.getAttribute('xlink:href') || '').slice(1)); if (d) walk(d, M); }
+          else if (g === 'rect') { const p = new Path2D(); p.rect(+e.getAttribute('x') || 0, +e.getAttribute('y') || 0, +e.getAttribute('width'), +e.getAttribute('height')); P.push([p, M]); }
+          else if (g === 'svg' && e !== sv) { [...e.children].forEach(c => walk(c, M)); }
+          else if (g !== 'defs') [...e.children].forEach(c => walk(c, M));
+        };
+        walk(sv, new DOMMatrix());
+        r = { w: vb[2] / 1000 * SC, asc: -vb[1] / 1000 * SC, desc: (vb[3] + vb[1]) / 1000 * SC, P, vb, svg: sv };
+      }
+    } catch (e) { r = null; }
+    cache.set(m, r); return r;
+  }
+  const seen = new Map();
+  function parts(s, o) {                              /* cached split, only with MathJax ready and valid TeX */
+    if (!ready) return null;
+    const k = (o.axis ? 'x' : '') + (o.italic ? 'i' : '') + '|' + s;
+    if (!seen.has(k)) { let p = split(s, o); if (p && p.some(x => x.m && !tex(x.m))) p = null; seen.set(k, p); if (p && window.DECKMATH_LOG) window.DECKMATH_LOG.push([s, p.map(x => x.m ? '$' + x.m + '$' : x.t).join('')]); }
+    return seen.get(k);
+  }
+
+  /* pieces of a formula that a figure draws one by one in a serif font: each piece is typeset with TeX */
+  function serif(c, s) {
+    if (!ready || !/serif 4|STIX|Times|Georgia/i.test(c.font)) return null;
+    const bold = /\b(bold|[6-9]00)\b/.test(c.font), it = /italic/.test(c.font), k = 'serif' + (bold ? 'b' : '') + (it ? 'i' : '') + '|' + s;
+    if (!seen.has(k)) {
+      const t = s.trim(); let p = null, m = null;
+      const long = (t.match(/[A-Za-z]{3,}/g) || []).filter(w => !/^(log|exp|max|min|det|softmax|sigmoid|tanh|PMI|cos|sim)$/.test(w));
+      if (t && bold && /^[A-Za-zα-ωΑ-Ω]\u0302?$/.test(t)) m = /\u0302/.test(t) ? '\\hat{\\mathbf{' + t[0] + '}}' : /[A-Za-z]/.test(t) ? '\\mathbf{' + t + '}' : '\\boldsymbol{' + toTex(t) + '}';
+      else if (t && !bold && !long.length && /[^\s\d.]/.test(t) && (it || !/^[A-Za-z]{2}$/.test(t))) m = t === '⊤' ? '\\top' : it || !/^[A-Za-z]{2,}$/.test(t) ? toTex(t).replace(/PMI/g, '\\mathrm{PMI}').replace(/⊤/g, '\\top ') : '\\mathrm{' + t + '}';
+      else if (/^(keep|data|out|max|min)$/.test(t) && !bold && !it) m = '\\text{' + t + '}';
+      if (m && tex(m)) { p = [{ m }]; if (/^\s/.test(s)) p.unshift({ t: ' ' }); if (/\s$/.test(s)) p.push({ t: ' ' }); p.nobold = true; }
+      seen.set(k, p); if (p && window.DECKMATH_LOG) window.DECKMATH_LOG.push(['serif ' + s, '$' + m + '$']);
+    }
+    return seen.get(k);
+  }
+
+  /* canvas: fillText, strokeText and measureText */
+  const CP = CanvasRenderingContext2D.prototype, fill = CP.fillText, stroke = CP.strokeText, measure = CP.measureText;
+  const pxOf = c => +(/(\d+(?:\.\d+)?)px/.exec(c.font) || [0, 12])[1];
+  const nomath = cv => !!(cv && cv.closest && cv.closest('[data-nomath]'));
+  const isAxis = c => (c.textAlign === 'center' && c.textBaseline === 'bottom') || (c.textAlign === 'center' && c.textBaseline === 'top' && Math.abs(c.getTransform().b) > 0.1);
+  const width = (c, p, px) => p.reduce((a, x) => a + (x.m ? tex(x.m).w * px : measure.call(c, x.t).width), 0);
+  function paint(c, p, x, y, how) {
+    const px = pxOf(c), W = width(c, p, px), al = c.textAlign;
+    const yb = y + measure.call(c, 'H').actualBoundingBoxDescent;
+    let u = x - (al === 'center' ? W / 2 : al === 'right' || al === 'end' ? W : 0);
+    c.save(); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    for (const q of p) {
+      if (!q.m) { how.call(c, q.t, u, yb); u += measure.call(c, q.t).width; continue; }
+      const t = tex(q.m), k = px / 1000 * SC, bold = !p.nobold && /\b(bold|[6-9]00)\b/.test(c.font);
+      for (const [d, M] of t.P) {
+        c.save(); c.translate(u, yb); c.scale(k, k); c.transform(M.a, M.b, M.c, M.d, M.e, M.f);
+        if (how === stroke) { c.lineWidth = c.lineWidth / k; c.stroke(d); }
+        else { c.fill(d); if (bold) { c.strokeStyle = c.fillStyle; c.lineWidth = 28; c.stroke(d); } }
+        c.restore();
+      }
+      u += t.w * px;
+    }
+    c.restore();
+  }
+  CP.fillText = function (s, x, y, mw) {
+    s = lab(s);
+    const p = ready && !nomath(this.canvas) && (serif(this, String(s)) || parts(String(s), { axis: isAxis(this) }));
+    if (p) paint(this, p, x, y, fill); else mw === undefined ? fill.call(this, String(s).replace(/\$/g, ''), x, y) : fill.call(this, s, x, y, mw);
+  };
+  CP.strokeText = function (s, x, y) {
+    s = lab(s);
+    const p = ready && !nomath(this.canvas) && (serif(this, String(s)) || parts(String(s), { axis: isAxis(this) }));
+    if (p) paint(this, p, x, y, stroke); else stroke.call(this, String(s).replace(/\$/g, ''), x, y);
+  };
+  CP.measureText = function (s) {
+    s = lab(s);
+    const p = ready && !nomath(this.canvas) && (serif(this, String(s)) || parts(String(s), { axis: isAxis(this) }));
+    if (!p) return measure.call(this, s);
+    const m = measure.call(this, 'x'), w = width(this, p, pxOf(this));
+    return { width: w, actualBoundingBoxLeft: 0, actualBoundingBoxRight: w, actualBoundingBoxAscent: m.actualBoundingBoxAscent, actualBoundingBoxDescent: m.actualBoundingBoxDescent, fontBoundingBoxAscent: m.fontBoundingBoxAscent, fontBoundingBoxDescent: m.fontBoundingBoxDescent };
+  };
+
+  /* SVG text of the native drawings */
+  const NS = 'http://www.w3.org/2000/svg', mc = document.createElement('canvas').getContext('2d'); mc.canvas.dataset.fontmin = 'off';
+  function mathNode(m, px, x, y, color, bold) {
+    const t = tex(m), g = document.createElementNS(NS, 'svg'), k = px * SC / 1000, vb = t.vb;
+    g.setAttribute('x', x); g.setAttribute('y', y + vb[1] * k); g.setAttribute('width', vb[2] * k); g.setAttribute('height', vb[3] * k);
+    g.setAttribute('viewBox', vb.join(' ')); g.setAttribute('overflow', 'visible'); g.setAttribute('class', 'mathlabel'); g.dataset.px = px;
+    g.innerHTML = t.svg.innerHTML; g.style.color = color;
+    if (bold) g.querySelectorAll('g[data-mml-node="math"]').forEach(q => { q.style.strokeWidth = '28'; });
+    return g;
+  }
+  function svgText(el, live) {
+    if (!el.firstElementChild) { const o = lab(el.textContent); if (o !== el.textContent) el.textContent = o; }
+    if (el.dataset.mj || el.closest('[data-nomath]') || el.closest('svg.mathlabel') || el.closest('mjx-container')) return;
+    let s = '';
+    el.childNodes.forEach(n => {
+      const t = n.textContent, b = n.getAttribute && (n.getAttribute('baseline-shift') || (n.style && n.style.baselineShift));
+      const dy = n.getAttribute && parseFloat(n.getAttribute('dy'));
+      s += b === 'sub' || (dy > 0 && n.getAttribute('font-size')) ? '_{' + toTex(t) + '}' : b === 'super' || (dy < 0 && n.getAttribute('font-size')) ? '^{' + toTex(t) + '}' : (n.nodeType === 1 && dy === dy && !n.getAttribute('font-size') ? t : t);
+    });
+    const cs = getComputedStyle(el), italic = cs.fontStyle === 'italic', px = parseFloat(cs.fontSize);
+    if (el.querySelector('tspan[x]')) return;                      /* a text of several lines */
+    let p = null;
+    if (/[_^]\{/.test(s) && !s.includes('$')) {                      /* tspans with sub- and superscripts */
+      const m = /^(.*?[\s]|)([^\s]*[_^]\{.*)$/s.exec(s);
+      if (italic || kind(s.replace(/[_^]\{[^}]*\}/g, '₁').trim()) !== 'W' || !/[A-Za-z]{3,}/.test(s.replace(/log|det|exp|max|min/g, ''))) p = [{ m: toTex(s) }];
+      else p = m ? [{ t: m[1] }, { m: toTex(m[2]) }].filter(q => q.m || q.t) : null;
+      if (p && p.some(q => q.m && !tex(q.m))) p = null;
+    } else p = parts(s, { italic });
+    if (!p) return;
+    el.dataset.mj = '1';
+    const bold = +cs.fontWeight >= 600; mc.font = `${cs.fontStyle} ${cs.fontWeight} ${px}px Carlito, sans-serif`;
+    const w = q => q.m ? tex(q.m).w * px : measure.call(mc, q.t).width;
+    const W = p.reduce((a, q) => a + w(q), 0), an = el.getAttribute('text-anchor') || cs.textAnchor;
+    const x = parseFloat(el.getAttribute('x')) || 0, y = parseFloat(el.getAttribute('y')) || 0;
+    let u = x - (an === 'middle' ? W / 2 : an === 'end' ? W : 0);
+    const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'mathtext');
+    const col = el.getAttribute('fill') || 'currentColor';
+    for (const a of ['transform', 'opacity']) if (el.getAttribute(a)) g.setAttribute(a, el.getAttribute(a));
+    for (const c of el.classList) if (c === 'step' || c === 'shown') g.classList.add(c);
+    p.forEach(q => {
+      if (q.m) g.append(mathNode(q.m, px, u, y, col, bold));
+      else { const t = el.cloneNode(false); t.removeAttribute('transform'); t.setAttribute('x', u); t.setAttribute('text-anchor', 'start'); t.textContent = q.t; t.style.whiteSpace = 'pre'; if (q.t) g.append(t); }
+      u += w(q);
+    });
+    if (!live) { el.replaceWith(g); return; }
+    /* a label of an interactive figure: the figure may write in it again, so it stays in the page, hidden */
+    if (el._mj) el._mj.remove();
+    el.after(g); el._mj = g; el.style.display = 'none';
+    if (!el._mo) { el._mo = new MutationObserver(() => { if (!el.isConnected) return; el._mj && el._mj.remove(); el._mj = null; el.style.display = ''; delete el.dataset.mj; svgText(el, true); });
+      el._mo.observe(el, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['x', 'y', 'fill', 'transform', 'opacity', 'text-anchor'] }); }
+  }
+
+  /* formulas written in HTML with <i>, <b>, <sub> and <sup>: a run of them becomes one formula */
+  const MT = '\\s\\d.,()|/=<>≤≥≈∝×·+\\-−‖∥⊤^\\[\\]α-ωΑ-Ωϵϕ∇∂∞', reMT = new RegExp('^(?:[' + MT + ']|log|exp|min|max|softmax|PMI)*$');
+  function rich(root) {
+    const el = n => n.nodeType === 1, tag = n => el(n) ? n.tagName : '';
+    const own = n => [...n.childNodes].filter(q => q.nodeType === 3).map(q => q.nodeValue).join('').trim();
+    const isM = n => el(n) ? (/^(SUB|SUP)$/.test(tag(n)) || (/^(I|EM)$/.test(tag(n)) && own(n).length <= 3) || (/^(B|STRONG)$/.test(tag(n)) && /^[A-Za-zα-ω]\u0302?$/.test(own(n)))) : n.nodeType === 3 && reMT.test(n.nodeValue);
+    const T = n => {
+      if (!el(n)) return toTex(n.nodeValue).replace(/,\s+/g, ',\\; ').replace(/PMI/g, '\\mathrm{PMI}').replace(/⊤/g, '\\top ');
+      const kids = [...n.childNodes].map(T).join('');
+      switch (tag(n)) {
+        case 'SUB': return '_{' + (/^[A-Za-z]{2,}$/.test(n.textContent) ? '\\text{' + n.textContent + '}' : kids) + '}';
+        case 'SUP': return '^{' + kids.replace(/^\s*\^?\{?\\top\s*\}?\s*$/, '\\top') + '}';
+        case 'B': case 'STRONG': { const t = own(n); return (/\u0302/.test(t) ? '\\hat{\\mathbf{' + t[0] + '}}' : /[A-Za-z]/.test(t) ? '\\mathbf{' + t + '}' : '\\boldsymbol{' + toTex(t) + '}') + [...n.children].map(T).join(''); }
+        default: return kids;
+      }
+    };
+    const P = new Set([...root.querySelectorAll('i, sub, sup, b')].filter(e => !e.closest('mjx-container, svg, .ctl-value, script, style, aside, .codeline')).map(e => e.parentElement).filter(e => !/^(I|B|SUB|SUP|EM|STRONG)$/.test(e.tagName)));
+    P.forEach(par => {
+      const kids = [...par.childNodes]; let i = 0;
+      while (i < kids.length) {
+        if (!isM(kids[i])) { i++; continue; }
+        let j = i; while (j + 1 < kids.length && isM(kids[j + 1])) j++;
+        let a = i, b = j; i = j + 1;
+        while (a <= b && !el(kids[a]) && !/[(|‖∥\[]\s*$|^\s*(log|exp)\s*$/.test(kids[a].nodeValue)) a++;
+        while (b >= a && !el(kids[b]) && !/^\s*[)|‖∥\]]/.test(kids[b].nodeValue)) b--;
+        const run = kids.slice(a, b + 1); if (!run.some(el)) continue;
+        if (/^(SUB|SUP)$/.test(tag(run[0]))) {          /* the base is the end of the text before it */
+          const q = run[0].previousSibling, m = q && q.nodeType === 3 && /(?:^|[\s(])([−-]?(?:log|[A-Za-zα-ωΑ-Ω]\u0302?|[\d.,]+(?:\s?[×·]\s?\d+)?)\)?)$/.exec(q.nodeValue);
+          if (!m) continue;
+          q.nodeValue = q.nodeValue.slice(0, q.nodeValue.length - m[1].length); const t = document.createTextNode(m[1]); run[0].before(t); run.unshift(t);
+        }
+        /* punctuation and spaces at the ends stay in the sentence */
+        let pre = '', post = ''; const f = run[0], l = run[run.length - 1];
+        if (!el(f)) { const m = /^(\s*[,.]?\s*)/.exec(f.nodeValue); pre = m[1]; f.nodeValue = f.nodeValue.slice(pre.length); }
+        if (!el(l)) { const m = /([\s,.]*)$/.exec(l.nodeValue); post = m[1]; l.nodeValue = l.nodeValue.slice(0, l.nodeValue.length - post.length); }
+        const m = run.map(T).join('');
+        if (!tex(m)) { console.warn('rich label', par.textContent, m); continue; }
+        if (window.DECKMATH_LOG) window.DECKMATH_LOG.push(['html ' + run.map(q => q.textContent).join(''), '$' + m + '$']);
+        const h = document.createElement('span'); h.className = 'mathhtml'; h.append(pre, MathJax.tex2svg(m, { display: false }), post);
+        run[0].before(h); run.forEach(q => q.remove());
+      }
+    });
+  }
+
+  /* labels in HTML: captions, controls, legends and readouts of the figures */
+  function html(root) {
+    if (!ready || !root || (root.closest && root.closest('[data-nomath]'))) return;
+    rich(root);
+    const W = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), L = [];
+    while (W.nextNode()) { const n = W.currentNode; if (n.nodeValue.trim() && !n.parentElement.closest('mjx-container, svg, script, style, aside, .codeline') && (/\$[^$]+\$/.test(n.nodeValue) || !n.parentElement.closest('.ro-v, .ctl-value'))) L.push(n); }
+    L.forEach(n => {
+      const o = lab(n.nodeValue); if (o !== n.nodeValue) n.nodeValue = o;
+      const p = parts(n.nodeValue, { italic: !!n.parentElement.closest('.ctl-name, .ro-k') && /^\s*[A-Za-z]\s*$/.test(n.nodeValue) }); if (!p) return;
+      const f = document.createElement('span'); f.className = 'mathhtml';
+      p.forEach(q => { if (q.m) { const e = MathJax.tex2svg(q.m, { display: false }); f.append(e); } else f.append(q.t); });
+      n.replaceWith(f);
+    });
+  }
+  const HT = '.cv-cap, .ctl-name, .ctl-mark, .seg-btn, .btn, .bench-legend, .readout, .wnote';
+  function figure(m) {
+    if (!ready) return;
+    /* a figure that shows one panel does not need its letter */
+    const caps = [...m.querySelectorAll('.cv-cap')].filter(c => c.offsetParent);
+    if (caps.length === 1) caps.forEach(c => { const n = c.firstChild; if (n && n.nodeType === 3) n.nodeValue = n.nodeValue.replace(/^\s*\([a-z]\)\s*/, ''); });
+    m.querySelectorAll(HT).forEach(html);
+    const texts = () => m.querySelectorAll('svg text').forEach(e => { if (!e.dataset.mj && !e.closest('g.mathtext')) try { svgText(e, true); } catch (x) { console.error('math label', e.textContent, x); } });
+    texts();
+    if (m.querySelector('svg:not(.mathlabel)') && !m.dataset.mo) { m.dataset.mo = '1'; let q = 0; new MutationObserver(() => { if (!q) { q = 1; requestAnimationFrame(() => { q = 0; texts(); }); } }).observe(m, { childList: true, subtree: true }); }
+    m.querySelectorAll('.readout, .bench-legend').forEach(r => {
+      if (r.dataset.mo) return; r.dataset.mo = '1';
+      const o = new MutationObserver(() => { o.disconnect(); html(r); o.observe(r, { childList: true }); });
+      o.observe(r, { childList: true });
+    });
+  }
+  function all() {
+    ready = true;
+    document.querySelectorAll('.slide svg text').forEach(e => { if (!e.closest('.wmount')) try { svgText(e); } catch (x) { console.error('math label', e.textContent, x); } });
+    document.querySelectorAll('.slide .wmount, .slide .wnote').forEach(b => b.classList.contains('wnote') ? html(b) : b.dataset.built && figure(b));
+  }
+  return { all, figure, split, toTex, html, get ready() { return ready; } };
+})();
+
 (function () {
   const stage = document.querySelector('.deckstage');
   const slides = [...document.querySelectorAll('.slide')];
@@ -1954,16 +2337,63 @@ Object.assign(window.DECKW, { arch: wArch, train: wTrain, intervene: wIntervene,
       const f = (typeof WIDGETS !== 'undefined' ? WIDGETS : {})[m.dataset.w] || (window.DECKW || {})[m.dataset.w];
       if (!f) return;
       try { f(m); } catch (e) { console.error('widget', m.dataset.w, e); }
+      m.querySelectorAll('.ctl').forEach(c => { c.dataset.name = c.textContent.replace(/\s+/g, ' ').trim(); });
       const note = m.querySelector('.bench-note');
       const host = s.querySelector('.wnote');
       if (note && host && !host.textContent.trim()) host.textContent = note.textContent;
+      if (host) DECKMATH.html(host);
+      DECKMATH.figure(m);
+      /* data-init="R1": the figure starts with this option (several: "R1|New samples") */
+      (m.dataset.init || '').split('|').filter(Boolean).forEach(t => { const b = [...m.querySelectorAll('button')].find(x => x.textContent.trim() === t.trim()); if (b) b.click(); else console.error('data-init', m.dataset.w, t); });
+      /* data-start="shift s=2": a slider starts at this value (the name of the control, or its beginning) */
+      (m.dataset.start || '').split('|').filter(Boolean).forEach(t => {
+        const k = t.lastIndexOf('='), nm = t.slice(0, k).trim(), c = [...m.querySelectorAll('.ctl')].find(x => (x.dataset.name || x.textContent).replace(/\s+/g, ' ').trim().startsWith(nm)), r = c && c.querySelector('input[type="range"]');
+        if (r) { r.value = t.slice(k + 1); r.dispatchEvent(new Event('input', { bubbles: true })); } else console.error('data-start', m.dataset.w, t); });
+      /* data-hide="3,5": the controls that this slide does not use */
+      const ct = m.querySelector('.controls'); (m.dataset.hide || '').split(',').filter(Boolean).forEach(k => { const e = ct && ct.children[k - 1]; if (e) e.hidden = true; else console.error('data-hide', m.dataset.w, k); });
+      guide(s, m);
+      if (m.dataset.grow !== 'off') { grow(m); setTimeout(() => grow(m), 60); }
     });
+  }
+
+  /* a figure that leaves an empty band at the bottom of its stage: its canvases become taller (data-grow="off" turns it off).
+     Only for one row of panels with a height in pixels, and never taller than wide. */
+  function grow(m) {
+    const st = m.querySelector('.stage'); if (!st || !st.clientHeight) return;
+    const k = st.getBoundingClientRect().height / st.offsetHeight || 1, S = st.getBoundingClientRect();
+    const seen = [...st.querySelectorAll('canvas, svg:not(.mathlabel), table, textarea, input, p, span')].filter(e => e.getBoundingClientRect().height);
+    const bot = Math.max(S.top, ...seen.map(e => e.getBoundingClientRect().bottom)), free = (S.bottom - bot) / k - 16;
+    const cs = [...st.querySelectorAll('canvas')].filter(c => c.clientHeight && /px$/.test(c.style.height)); if (free < 30 || !cs.length) return;
+    const tops = cs.map(c => c.getBoundingClientRect().top), low = Math.max(...cs.map(c => c.getBoundingClientRect().bottom));
+    if (Math.max(...tops) - Math.min(...tops) > 60 * k || seen.some(e => e.tagName !== 'CANVAS' && e.getBoundingClientRect().top > low - 4)) return;   /* only one row of panels */
+    cs.forEach(c => { const h = parseFloat(c.style.height); c.style.height = Math.round(Math.max(h, Math.min(h + free, c.clientWidth * 0.98))) + 'px'; });
+    window.dispatchEvent(new Event('resize')); (window.DECK_REDRAW || []).forEach(f => { try { f(); } catch (e) { /* the figure is not ready */ } });
+  }
+
+  /* the guide of a figure: what to look at and what we learn. <div class="guide" data-in="KEY"> goes to the
+     column of the controls of that figure. A part with data-when="i" is shown only while option i of the first
+     selector of the figure is on. */
+  function guide(s, m) {
+    const g = s.querySelector(`.guide[data-in="${m.dataset.w}"]`), c = m.querySelector('.controls');
+    if (!g || !c) return;
+    if (g.dataset.at === 'stage') { m.querySelector('.stage').append(g); m.classList.add('guide-in-stage'); }   /* in the empty half of the figure */
+    else { c.append(g); c.parentElement.classList.add('has-guide'); }
+    const seg = m.querySelector('.seg'), when = [...g.querySelectorAll('[data-when]')];
+    if (!seg || !when.length) return;
+    const show = () => { const i = [...seg.children].findIndex(b => b.classList.contains('on')); when.forEach(w => { w.hidden = !w.dataset.when.split(' ').includes(String(i)); }); };
+    seg.addEventListener('click', () => setTimeout(show, 0)); show();
   }
 
   /* fragments */
   const steps = s => [...s.querySelectorAll('.step')];
   function shownCount(s) { return steps(s).filter(x => x.classList.contains('shown')).length; }
 
+  /* the line under a long title reaches its end */
+  function underline(s) {
+    const h = s.querySelector(':scope > h2'), r = s.querySelector(':scope > h2 + .rule'); if (!h || !r) return;
+    const g = document.createRange(); g.selectNodeContents(h);
+    const w = g.getBoundingClientRect().width / (window.DECK_SCALE || 1); r.style.minWidth = Math.round(w + 24) + 'px';
+  }
   function go(i, { atEnd = false } = {}) {
     i = Math.max(0, Math.min(N - 1, i));
     slides[cur].classList.remove('on');
@@ -1971,6 +2401,7 @@ Object.assign(window.DECKW, { arch: wArch, train: wTrain, intervene: wIntervene,
     const s = slides[cur];
     s.classList.add('on');
     steps(s).forEach(x => x.classList.toggle('shown', atEnd));
+    underline(s);
     build(s);
     history.replaceState(null, '', '#' + (cur + 1));
     document.querySelector('.progress').style.width = ((cur + 1) / N * 100) + '%';
@@ -2091,6 +2522,13 @@ Object.assign(window.DECKW, { arch: wArch, train: wTrain, intervene: wIntervene,
     (window.DECK_REDRAW || []).forEach(f => f());
   });
   window.addEventListener('afterprint', () => { slides.forEach((s, i) => s.classList.toggle('on', i === cur)); });
+
+  /* mathematics in the labels, when MathJax is ready */
+  const redraw = () => { if (typeof REDRAW !== 'undefined') REDRAW.forEach(f => f()); (window.DECK_REDRAW || []).forEach(f => f()); };
+  (function wait() {
+    if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(() => { DECKMATH.all(); redraw(); window.DECKMATH_READY = true; });
+    else setTimeout(wait, 60);
+  })();
 
   const h = parseInt((location.hash || '').slice(1), 10);
   slides.forEach(s => s.classList.remove('on'));

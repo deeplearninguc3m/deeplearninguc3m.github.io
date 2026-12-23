@@ -615,6 +615,34 @@ table.plain th { font-size: 16px; }
   --b1: #6F93DD; --b2: #A9C0EE; --b3: #DFAE55; --b4: #9DB8F0; --b5: #E58C86;
 }
 
+/* The guide of a figure (2026-12-22): what to look at, what happens, and the message to keep. In the column of
+   the controls (<div class="guide" data-in="KEY">) or in a column of the slide. */
+.guide { font: 400 17.5px/1.36 var(--sans); color: var(--ink-2); display: flex; flex-direction: column; gap: 9px; }
+.guide[data-in] { margin-top: 8px; }
+.controls > .guide:first-child { margin-top: 0; }
+.bench-body.has-guide .ctl-track:not(:has(.ctl-marks)) { height: 28px; }
+.stage > .guide { align-self: center; font-size: 20px; gap: 14px; padding: 0 26px 0 6px; } .stage > .guide h5 { font-size: 18px; } .stage > .guide .msg { padding: 12px 16px; }
+.bench-body.has-guide { grid-template-columns: minmax(0, 1fr) var(--guide, 280px) !important; } .bench-body.has-guide > .controls { display: var(--ctl-display, flex) !important; gap: 6px; padding-top: 10px; }
+.guide h5 { margin: 0 0 2px; font: 700 16px/1.3 var(--sans); color: var(--blue); letter-spacing: .01em; }
+.guide p { margin: 0; }
+.guide ul { margin: 0; padding-left: 1.05em; } .guide li { margin: 0 0 5px; } .guide li::marker { color: var(--blue); }
+.guide b { color: var(--ink); }
+.guide .msg, p.msg { background: color-mix(in srgb, var(--blue) 9%, transparent); border-radius: 6px; padding: 9px 12px; color: var(--ink); }
+.guide .msg { margin-top: 2px; }
+.content > p.msg { font: 400 21px/1.4 var(--sans); text-align: center; text-wrap: balance; margin: 14px auto 0; padding: 10px 24px; max-width: 1120px; flex: none; }
+[hidden] { display: none !important; }
+.wmount[data-nocode] .codeline, .wmount[data-noread] .readout { display: none; }
+.mathhtml { white-space: normal; } .mathhtml mjx-container { margin: 0 !important; } .cv-cap .mathhtml mjx-container { font-size: 112%; }
+
+/* an algorithm in words and mathematics (pseudocode). Python code uses .box.code */
+.box.algo { background: var(--gray-t); padding: 16px 22px; font-size: 21px; line-height: 1.35; }
+.box.algo .bt { color: var(--navy); margin-bottom: 10px; }
+.box.algo .al { margin: 7px 0; }
+.box.algo .i1 { padding-left: 30px; } .box.algo .i2 { padding-left: 60px; }
+.box.algo .k { font-weight: 700; color: var(--navy); }
+.box.algo .c { color: var(--muted); font-style: italic; font-size: 18px; margin-left: 14px; }
+.box.algo .al > .c:first-child { margin-left: 0; }
+
 /* Session 12: spacing and table style; figure adjustments for Chapter 10 */
 .content p.mt, .content div.mt, .content ul.mt, .content table.mt { margin-top: 14px; }
 .content p.mtl, .content div.mtl, .content ul.mtl { margin-top: 26px; }
@@ -628,7 +656,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 .wmount[data-w^="ch10_"] .codeline { display: none; }
 .wmount[data-w="ch10_kvcache"] .stage > :nth-child(3) { display: none; }
 .wmount[data-w="ch10_bpe"] .stage > :nth-child(3) { display: none; }
-.wmount[data-w="ch10_bpe"] .wD-list { max-height: 190px; }
+.wmount[data-w="ch10_bpe"] .wD-list { max-height: 142px; }
 .wmount[data-w="ch10_bert"] .stage > :nth-child(n+3) { display: none; }
 .wmount[data-w="ch10_bert"] .controls > .ctl:nth-child(2) { display: none; }
 .wmount[data-w="ch10_series"] .readout { display: none; }
@@ -642,9 +670,11 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 .wmount[data-w="ch10_charatt"] .wC-pane table td, .wmount[data-w="ch10_charatt"] .wC-pane table th { padding: 1px 3px; }
 .wmount[data-w="ch10_bpe"] .controls > .ctl:nth-child(3) { display: none; }
 .slide.title .ack { margin-top: 34px; max-width: 900px; font: 400 17px/1.45 var(--sans); color: var(--muted); }
+.wmount[data-w="ch10_bert"] .readout { display: none; }
+.wmount[data-w="ch10_bpe"] .readout { display: none; }
 
 </style>
-<script>window.MathJax = {"tex": {"inlineMath": [["\\(", "\\)"]], "displayMath": [["$$", "$$"]], "macros": {"xv": "\\mathbf{x}", "wv": "\\mathbf{w}", "Wm": "\\mathbf{W}", "gv": "\\mathbf{g}", "Hm": "\\mathbf{H}", "Xm": "\\mathbf{X}", "yv": "\\mathbf{y}", "zv": "\\mathbf{z}", "pv": "\\mathbf{p}", "uv": "\\mathbf{u}", "data": "\\mathcal{D}", "sig": "\\sigma", "Loss": "\\mathcal{L}", "R": "\\mathbb{R}", "E": "\\mathbb{E}", "given": "\\mid", "argmin": "\\mathop{\\mathrm{arg\\,min}}", "ind": ["\\mathbb{1}\\!\\left[#1\\right]", 1], "hv": "\\mathbf{h}", "bv": "\\mathbf{b}", "cv": "\\mathbf{c}", "fv": "\\mathbf{f}", "iv": "\\mathbf{i}", "ov": "\\mathbf{o}", "rv": "\\mathbf{r}", "dv": "\\boldsymbol{\\delta}", "Qm": "\\mathbf{Q}", "Am": "\\mathbf{A}", "Bm": "\\mathbf{B}", "Cm": "\\mathbf{C}", "Lam": "\\boldsymbol{\\Lambda}", "diag": "\\operatorname{diag}", "softmax": "\\operatorname{softmax}", "kv": "\\mathbf{k}", "qv": "\\mathbf{q}", "vv": "\\mathbf{v}", "sv": "\\mathbf{s}", "Km": "\\mathbf{K}", "Vm": "\\mathbf{V}", "Pm": "\\mathbf{P}", "Um": "\\mathbf{U}", "av": "\\mathbf{a}", "Idm": "\\mathbf{I}", "Var": "\\operatorname{Var}"}, "packages": {"[+]": ["boldsymbol"]}}, "svg": {"fontCache": "global", "scale": 1.0}, "options": {"skipHtmlTags": ["script", "noscript", "style", "textarea", "pre", "code"]}, "loader": {"load": ["[tex]/boldsymbol"]}};</script>
+<script>window.MathJax = {"tex": {"inlineMath": [["\\(", "\\)"]], "displayMath": [["$$", "$$"]], "macros": {"xv": "\\mathbf{x}", "wv": "\\mathbf{w}", "Wm": "\\mathbf{W}", "gv": "\\mathbf{g}", "Hm": "\\mathbf{H}", "Xm": "\\mathbf{X}", "yv": "\\mathbf{y}", "zv": "\\mathbf{z}", "pv": "\\mathbf{p}", "uv": "\\mathbf{u}", "data": "\\mathcal{D}", "sig": "\\sigma", "Loss": "\\mathcal{L}", "R": "\\mathbb{R}", "E": "\\mathbb{E}", "given": "\\mid", "argmin": "\\mathop{\\mathrm{arg\\,min}}", "ind": ["\\mathbb{1}\\!\\left[#1\\right]", 1], "hv": "\\mathbf{h}", "bv": "\\mathbf{b}", "cv": "\\mathbf{c}", "fv": "\\mathbf{f}", "iv": "\\mathbf{i}", "ov": "\\mathbf{o}", "rv": "\\mathbf{r}", "dv": "\\boldsymbol{\\delta}", "Qm": "\\mathbf{Q}", "Am": "\\mathbf{A}", "Bm": "\\mathbf{B}", "Cm": "\\mathbf{C}", "Lam": "\\boldsymbol{\\Lambda}", "diag": "\\operatorname{diag}", "softmax": "\\operatorname{softmax}", "kv": "\\mathbf{k}", "qv": "\\mathbf{q}", "vv": "\\mathbf{v}", "sv": "\\mathbf{s}", "Km": "\\mathbf{K}", "Vm": "\\mathbf{V}", "Pm": "\\mathbf{P}", "Um": "\\mathbf{U}", "av": "\\mathbf{a}", "Idm": "\\mathbf{I}", "Var": "\\operatorname{Var}"}, "packages": {"[+]": ["boldsymbol"]}}, "svg": {"fontCache": "none", "scale": 1.0}, "options": {"skipHtmlTags": ["script", "noscript", "style", "textarea", "pre", "code"]}, "loader": {"load": ["[tex]/boldsymbol"]}};</script>
 <script id="MathJax-script" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
 <style>.notes-panel, [data-a=notes] { display: none !important; }</style>
 </head>
@@ -664,7 +694,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Three arrangements" data-section="Introduction" data-notes="ch10.html#sec-families" data-notes-label="10.6">
-  <h2>One block, three arrangements</h2><div class="rule"></div>
+  <h2>One block, three types of model</h2><div class="rule"></div>
   <div class="content vc">
     <!-- svg:families --><svg viewBox="0 0 960 390" style="width:960px;max-width:100%;display:block;margin:0 auto" role="img" aria-label="The three arrangements of the transformer: encoder only, decoder only and encoder-decoder"><defs><marker id="fma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink-2)"/></marker><marker id="fmr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker></defs><g font-family="Carlito"><text x="170" y="30" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)" >Encoder only</text><text x="170" y="56" text-anchor="middle" font-size="18" font-weight="400" fill="var(--muted)" >BERT</text><rect x="60" y="190" width="220" height="110" rx="6" fill="var(--paper)"/><rect x="60" y="190" width="220" height="110" rx="6" fill="var(--petrol)" fill-opacity="0.22" stroke="var(--petrol)" stroke-width="1.6"/><text x="170" y="238" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" >L blocks</text><text x="170" y="266" text-anchor="middle" font-size="17" font-weight="400" fill="var(--muted)" >no mask</text><line x1="170" y1="350" x2="170" y2="302" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#fma)"/><text x="170" y="372" text-anchor="middle" font-size="18" font-weight="400" fill="var(--muted)" >tokens</text><line x1="170" y1="188" x2="170" y2="140" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#fma)"/><rect x="60" y="96" width="220" height="42" rx="6" fill="var(--paper)"/><rect x="60" y="96" width="220" height="42" rx="6" fill="var(--amber)" fill-opacity="0.22" stroke="var(--amber)" stroke-width="1.6"/><text x="170.0" y="122.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >vectors of the tokens</text><text x="490" y="30" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)" >Decoder only</text><text x="490" y="56" text-anchor="middle" font-size="18" font-weight="400" fill="var(--muted)" >GPT</text><rect x="380" y="190" width="220" height="110" rx="6" fill="var(--paper)"/><rect x="380" y="190" width="220" height="110" rx="6" fill="var(--blue)" fill-opacity="0.22" stroke="var(--blue)" stroke-width="1.6"/><text x="490" y="238" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" >L blocks</text><text x="490" y="266" text-anchor="middle" font-size="17" font-weight="400" fill="var(--muted)" >causal mask</text><line x1="490" y1="350" x2="490" y2="302" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#fma)"/><text x="490" y="372" text-anchor="middle" font-size="18" font-weight="400" fill="var(--muted)" >tokens</text><line x1="490" y1="188" x2="490" y2="140" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#fma)"/><rect x="380" y="96" width="220" height="42" rx="6" fill="var(--paper)"/><rect x="380" y="96" width="220" height="42" rx="6" fill="var(--amber)" fill-opacity="0.22" stroke="var(--amber)" stroke-width="1.6"/><text x="490.0" y="122.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >next-token probabilities</text><text x="810" y="30" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)" >Encoder–decoder</text><text x="810" y="56" text-anchor="middle" font-size="18" font-weight="400" fill="var(--muted)" >T5, the original transformer</text><rect x="700" y="190" width="220" height="110" rx="6" fill="var(--paper)"/><rect x="700" y="190" width="220" height="110" rx="6" fill="var(--petrol)" fill-opacity="0.22" stroke="var(--petrol)" stroke-width="1.6"/><text x="810" y="238" text-anchor="middle" font-size="20" font-weight="400" fill="var(--ink)" >L blocks</text><text x="810" y="266" text-anchor="middle" font-size="17" font-weight="400" fill="var(--muted)" >encoder, then decoder</text><line x1="810" y1="350" x2="810" y2="302" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#fma)"/><text x="810" y="372" text-anchor="middle" font-size="18" font-weight="400" fill="var(--muted)" >tokens</text><line x1="810" y1="188" x2="810" y2="140" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#fma)"/><rect x="700" y="96" width="220" height="42" rx="6" fill="var(--paper)"/><rect x="700" y="96" width="220" height="42" rx="6" fill="var(--amber)" fill-opacity="0.22" stroke="var(--amber)" stroke-width="1.6"/><text x="810.0" y="122.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >output sequence</text><line x1="340" y1="20" x2="340" y2="380" stroke="var(--rule)" stroke-width="1.4"/><line x1="660" y1="20" x2="660" y2="380" stroke="var(--rule)" stroke-width="1.4"/></g></svg><!-- /svg -->
   </div>
@@ -680,7 +710,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Next-token prediction" data-section="Language models" data-notes="ch10.html#sec-nexttoken" data-notes-label="10.4">
-  <h2>Next-token prediction</h2><div class="rule"></div>
+  <h2>A language model predicts the next token</h2><div class="rule"></div>
   <div class="content vc">
     <div class="eqbig">$$\mathcal{L} = -\frac{1}{n}\sum_{t=1}^{n} \log p\bigl(x_{t+1} \given x_{\le t}\bigr)$$</div>
     <div class="cards k3 mt">
@@ -694,7 +724,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Tasks in the input" data-section="Language models" data-notes="ch10.html#sec-nexttoken" data-notes-label="10.4">
-  <h2>Tasks written in the input</h2><div class="rule"></div>
+  <h2>With a large model, we write the task in the input</h2><div class="rule"></div>
   <div class="content vc">
     <div class="cards k2">
       <div class="card soft"><h4>GPT-2 (2019)</h4><p>Summarizes or translates when the task is written in its input</p><p class="small">No change of the weights</p></div>
@@ -706,7 +736,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="A character transformer" data-section="Language models" data-notes="ch10.html#sec-alice" data-notes-label="10.4">
-  <h2>A character transformer for Alice</h2><div class="rule"></div>
+  <h2>With the same size, the LSTM wins on a small text</h2><div class="rule"></div>
   <div class="content vc">
     <table class="ex">
       <tr><th>model</th><th>parameters</th><th>validation, bits per character</th></tr>
@@ -723,21 +753,23 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Alice, live" data-section="Language models" data-notes="ch10.html#sec-alice" data-notes-label="10.4">
-  <h2>Training curves and the use of context</h2><div class="rule"></div>
+  <h2>The transformer uses a longer context than the LSTM</h2><div class="rule"></div>
   <div class="wnote"></div>
-  <div class="content"><div class="wmount" data-w="ch10_char"></div></div>
+  <div class="content"><div class="wmount" data-w="ch10_char"></div>
+    <div class="guide" data-in="ch10_char"><div><h5>Upper right</h5><p>The LSTM stops improving after about 8 characters, the transformer after about 32</p></div><div><h5>Below</h5><p>The color is the surprise of the model at each character</p></div><p class="msg">Attention reaches any earlier character in one step</p></div><!--g--></div>
   
 </section>
 
 <section class="slide" data-title="Heads, live" data-section="Language models" data-notes="ch10.html#sec-alice" data-notes-label="10.4">
-  <h2>What two heads of the first block do</h2><div class="rule"></div>
+  <h2>Some heads have a clear role</h2><div class="rule"></div>
   <div class="wnote"></div>
-  <div class="content"><div class="wmount" data-w="ch10_charatt"></div></div>
+  <div class="content"><div class="wmount" data-w="ch10_charatt" data-hide="3"></div>
+    <div class="guide" data-in="ch10_charatt"><div><h5>Block 1, head 1</h5><p>It looks at the previous character: 0.99 of the weight</p></div><div><h5>Block 1, head 3</h5><p>It looks at the current word: 0.94</p></div><p class="msg">Nobody asked for these roles. The other heads are difficult to describe</p></div><!--g--></div>
   
 </section>
 
 <section class="slide" data-title="Generating text" data-section="Language models" data-notes="ch10.html#sec-sampling" data-notes-label="10.4">
-  <h2>Generating text</h2><div class="rule"></div>
+  <h2>Temperature and top-\(p\) control the variety of the text</h2><div class="rule"></div>
   <div class="content vc">
     <div class="cards k2">
       <div class="card"><h4>Greedy</h4><p>The most probable token: repetitive text</p></div>
@@ -754,30 +786,33 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Sampling, live" data-section="Language models" data-notes="ch10.html#sec-sampling" data-notes-label="10.4">
-  <h2>Temperature and top-\(p\), live</h2><div class="rule"></div>
+  <h2>Low temperature: repeated text. High: varied, with errors</h2><div class="rule"></div>
   <div class="wnote"></div>
-  <div class="content"><div class="wmount" data-w="ch10_sampling"></div></div>
+  <div class="content"><div class="wmount" data-w="ch10_sampling"></div>
+    <p class="msg">With \(T = 0.5\), “d” has probability 0.55. With \(T = 2\), 0.22</p><!--m-->
+  </div>
   
 </section>
 
 <section class="slide" data-title="The key-value cache" data-section="Language models" data-notes="ch10.html#sec-kvcache" data-notes-label="10.4">
-  <h2>Fast generation: the key-value cache</h2><div class="rule"></div>
+  <h2>The cache: we compute only the new token</h2><div class="rule"></div>
   <div class="content vc">
-    <!-- svg:kvcache --><svg viewBox="0 0 980 345" style="width:980px;max-width:100%;display:block;margin:0 auto" role="img" aria-label="Key-value cache: the keys and values of earlier tokens are stored, the new token computes its query, key and value only"><defs><marker id="kva" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink-2)"/></marker><marker id="kvr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker></defs><g font-family="Carlito"><rect x="120" y="250" width="90" height="40" rx="6" fill="var(--paper)"/><rect x="120" y="250" width="90" height="40" rx="6" fill="var(--slate)" fill-opacity="0.15" stroke="var(--slate)" stroke-width="1.6"/><text x="165.0" y="276.3" text-anchor="middle" font-size="18" font-weight="400" fill="var(--ink)" >al</text><rect x="120" y="160" width="40" height="70" rx="6" fill="var(--paper)"/><rect x="120" y="160" width="40" height="70" rx="6" fill="var(--amber)" fill-opacity="0.22" stroke="var(--amber)" stroke-width="1.6"/><text x="140.0" y="200.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >k</text><rect x="168" y="160" width="40" height="70" rx="6" fill="var(--paper)"/><rect x="168" y="160" width="40" height="70" rx="6" fill="var(--amber)" fill-opacity="0.22" stroke="var(--amber)" stroke-width="1.6"/><text x="188.0" y="200.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >v</text><rect x="230" y="250" width="90" height="40" rx="6" fill="var(--paper)"/><rect x="230" y="250" width="90" height="40" rx="6" fill="var(--slate)" fill-opacity="0.15" stroke="var(--slate)" stroke-width="1.6"/><text x="275.0" y="276.3" text-anchor="middle" font-size="18" font-weight="400" fill="var(--ink)" >ic</text><rect x="230" y="160" width="40" height="70" rx="6" fill="var(--paper)"/><rect x="230" y="160" width="40" height="70" rx="6" fill="var(--amber)" fill-opacity="0.22" stroke="var(--amber)" stroke-width="1.6"/><text x="250.0" y="200.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >k</text><rect x="278" y="160" width="40" height="70" rx="6" fill="var(--paper)"/><rect x="278" y="160" width="40" height="70" rx="6" fill="var(--amber)" fill-opacity="0.22" stroke="var(--amber)" stroke-width="1.6"/><text x="298.0" y="200.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >v</text><rect x="340" y="250" width="90" height="40" rx="6" fill="var(--paper)"/><rect x="340" y="250" width="90" height="40" rx="6" fill="var(--slate)" fill-opacity="0.15" stroke="var(--slate)" stroke-width="1.6"/><text x="385.0" y="276.3" text-anchor="middle" font-size="18" font-weight="400" fill="var(--ink)" >e␣</text><rect x="340" y="160" width="40" height="70" rx="6" fill="var(--paper)"/><rect x="340" y="160" width="40" height="70" rx="6" fill="var(--amber)" fill-opacity="0.22" stroke="var(--amber)" stroke-width="1.6"/><text x="360.0" y="200.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >k</text><rect x="388" y="160" width="40" height="70" rx="6" fill="var(--paper)"/><rect x="388" y="160" width="40" height="70" rx="6" fill="var(--amber)" fill-opacity="0.22" stroke="var(--amber)" stroke-width="1.6"/><text x="408.0" y="200.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >v</text><rect x="450" y="250" width="90" height="40" rx="6" fill="var(--paper)"/><rect x="450" y="250" width="90" height="40" rx="6" fill="var(--slate)" fill-opacity="0.15" stroke="var(--slate)" stroke-width="1.6"/><text x="495.0" y="276.3" text-anchor="middle" font-size="18" font-weight="400" fill="var(--ink)" >w</text><rect x="450" y="160" width="40" height="70" rx="6" fill="var(--paper)"/><rect x="450" y="160" width="40" height="70" rx="6" fill="var(--amber)" fill-opacity="0.22" stroke="var(--amber)" stroke-width="1.6"/><text x="470.0" y="200.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >k</text><rect x="498" y="160" width="40" height="70" rx="6" fill="var(--paper)"/><rect x="498" y="160" width="40" height="70" rx="6" fill="var(--amber)" fill-opacity="0.22" stroke="var(--amber)" stroke-width="1.6"/><text x="518.0" y="200.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >v</text><rect x="560" y="250" width="90" height="40" rx="6" fill="var(--paper)"/><rect x="560" y="250" width="90" height="40" rx="6" fill="var(--slate)" fill-opacity="0.3" stroke="var(--slate)" stroke-width="1.6"/><text x="605.0" y="276.3" text-anchor="middle" font-size="18" font-weight="400" fill="var(--ink)" >a</text><rect x="560" y="160" width="40" height="70" rx="6" fill="var(--paper)"/><rect x="560" y="160" width="40" height="70" rx="6" fill="var(--red)" fill-opacity="0.22" stroke="var(--red)" stroke-width="1.6"/><text x="580.0" y="200.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >k</text><rect x="608" y="160" width="40" height="70" rx="6" fill="var(--paper)"/><rect x="608" y="160" width="40" height="70" rx="6" fill="var(--red)" fill-opacity="0.22" stroke="var(--red)" stroke-width="1.6"/><text x="628.0" y="200.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >v</text><rect x="108" y="148" width="436" height="94" rx="8" fill="none" stroke="var(--amber)" stroke-width="2" stroke-dasharray="7 5"/><text x="326" y="136" text-anchor="middle" font-size="18" font-weight="400" fill="var(--amber)" >cache: keys and values of the earlier tokens, kept</text><rect x="564" y="70" width="82" height="40" rx="6" fill="var(--paper)"/><rect x="564" y="70" width="82" height="40" rx="6" fill="var(--red)" fill-opacity="0.22" stroke="var(--red)" stroke-width="1.6"/><text x="605.0" y="96.3" text-anchor="middle" font-size="18" font-weight="400" fill="var(--ink)" >q</text><line x1="605" y1="158" x2="605" y2="112" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#kva)"/><text x="670" y="95" text-anchor="start" font-size="18" font-weight="400" fill="var(--muted)" >only the new token: one row of attention</text><text x="40" y="330" text-anchor="start" font-size="19" font-weight="400" fill="var(--ink)" >Per block and step: d² + t d, instead of t d² + t² d for the whole prefix</text></g></svg><!-- /svg -->
+    <!-- svg:kvcache --><svg viewBox="0 0 980 345" style="width:980px;max-width:100%;display:block;margin:0 auto" role="img" aria-label="Key-value cache: the keys and values of earlier tokens are stored, the new token computes its query, key and value only"><defs><marker id="kva" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink-2)"/></marker><marker id="kvr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker></defs><g font-family="Carlito"><rect x="120" y="250" width="90" height="40" rx="6" fill="var(--paper)"/><rect x="120" y="250" width="90" height="40" rx="6" fill="var(--slate)" fill-opacity="0.15" stroke="var(--slate)" stroke-width="1.6"/><text x="165.0" y="276.3" text-anchor="middle" font-size="18" font-weight="400" fill="var(--ink)" >al</text><rect x="120" y="160" width="40" height="70" rx="6" fill="var(--paper)"/><rect x="120" y="160" width="40" height="70" rx="6" fill="var(--amber)" fill-opacity="0.22" stroke="var(--amber)" stroke-width="1.6"/><text x="140.0" y="200.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >$\mathbf{k}$</text><rect x="168" y="160" width="40" height="70" rx="6" fill="var(--paper)"/><rect x="168" y="160" width="40" height="70" rx="6" fill="var(--amber)" fill-opacity="0.22" stroke="var(--amber)" stroke-width="1.6"/><text x="188.0" y="200.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >$\mathbf{v}$</text><rect x="230" y="250" width="90" height="40" rx="6" fill="var(--paper)"/><rect x="230" y="250" width="90" height="40" rx="6" fill="var(--slate)" fill-opacity="0.15" stroke="var(--slate)" stroke-width="1.6"/><text x="275.0" y="276.3" text-anchor="middle" font-size="18" font-weight="400" fill="var(--ink)" >ic</text><rect x="230" y="160" width="40" height="70" rx="6" fill="var(--paper)"/><rect x="230" y="160" width="40" height="70" rx="6" fill="var(--amber)" fill-opacity="0.22" stroke="var(--amber)" stroke-width="1.6"/><text x="250.0" y="200.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >$\mathbf{k}$</text><rect x="278" y="160" width="40" height="70" rx="6" fill="var(--paper)"/><rect x="278" y="160" width="40" height="70" rx="6" fill="var(--amber)" fill-opacity="0.22" stroke="var(--amber)" stroke-width="1.6"/><text x="298.0" y="200.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >$\mathbf{v}$</text><rect x="340" y="250" width="90" height="40" rx="6" fill="var(--paper)"/><rect x="340" y="250" width="90" height="40" rx="6" fill="var(--slate)" fill-opacity="0.15" stroke="var(--slate)" stroke-width="1.6"/><text x="385.0" y="276.3" text-anchor="middle" font-size="18" font-weight="400" fill="var(--ink)" >e␣</text><rect x="340" y="160" width="40" height="70" rx="6" fill="var(--paper)"/><rect x="340" y="160" width="40" height="70" rx="6" fill="var(--amber)" fill-opacity="0.22" stroke="var(--amber)" stroke-width="1.6"/><text x="360.0" y="200.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >$\mathbf{k}$</text><rect x="388" y="160" width="40" height="70" rx="6" fill="var(--paper)"/><rect x="388" y="160" width="40" height="70" rx="6" fill="var(--amber)" fill-opacity="0.22" stroke="var(--amber)" stroke-width="1.6"/><text x="408.0" y="200.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >$\mathbf{v}$</text><rect x="450" y="250" width="90" height="40" rx="6" fill="var(--paper)"/><rect x="450" y="250" width="90" height="40" rx="6" fill="var(--slate)" fill-opacity="0.15" stroke="var(--slate)" stroke-width="1.6"/><text x="495.0" y="276.3" text-anchor="middle" font-size="18" font-weight="400" fill="var(--ink)" >w</text><rect x="450" y="160" width="40" height="70" rx="6" fill="var(--paper)"/><rect x="450" y="160" width="40" height="70" rx="6" fill="var(--amber)" fill-opacity="0.22" stroke="var(--amber)" stroke-width="1.6"/><text x="470.0" y="200.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >$\mathbf{k}$</text><rect x="498" y="160" width="40" height="70" rx="6" fill="var(--paper)"/><rect x="498" y="160" width="40" height="70" rx="6" fill="var(--amber)" fill-opacity="0.22" stroke="var(--amber)" stroke-width="1.6"/><text x="518.0" y="200.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >$\mathbf{v}$</text><rect x="560" y="250" width="90" height="40" rx="6" fill="var(--paper)"/><rect x="560" y="250" width="90" height="40" rx="6" fill="var(--slate)" fill-opacity="0.3" stroke="var(--slate)" stroke-width="1.6"/><text x="605.0" y="276.3" text-anchor="middle" font-size="18" font-weight="400" fill="var(--ink)" >a</text><rect x="560" y="160" width="40" height="70" rx="6" fill="var(--paper)"/><rect x="560" y="160" width="40" height="70" rx="6" fill="var(--red)" fill-opacity="0.22" stroke="var(--red)" stroke-width="1.6"/><text x="580.0" y="200.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >$\mathbf{k}$</text><rect x="608" y="160" width="40" height="70" rx="6" fill="var(--paper)"/><rect x="608" y="160" width="40" height="70" rx="6" fill="var(--red)" fill-opacity="0.22" stroke="var(--red)" stroke-width="1.6"/><text x="628.0" y="200.95" text-anchor="middle" font-size="17" font-weight="400" fill="var(--ink)" >$\mathbf{v}$</text><rect x="108" y="148" width="436" height="94" rx="8" fill="none" stroke="var(--amber)" stroke-width="2" stroke-dasharray="7 5"/><text x="326" y="136" text-anchor="middle" font-size="18" font-weight="400" fill="var(--amber)" >cache: keys and values of the earlier tokens, kept</text><rect x="564" y="70" width="82" height="40" rx="6" fill="var(--paper)"/><rect x="564" y="70" width="82" height="40" rx="6" fill="var(--red)" fill-opacity="0.22" stroke="var(--red)" stroke-width="1.6"/><text x="605.0" y="96.3" text-anchor="middle" font-size="18" font-weight="400" fill="var(--ink)" >$\mathbf{q}$</text><line x1="605" y1="158" x2="605" y2="112" stroke="var(--ink-2)" stroke-width="1.8" marker-end="url(#kva)"/><text x="670" y="95" text-anchor="start" font-size="18" font-weight="400" fill="var(--muted)" >only the new token: one row of attention</text><text x="40" y="330" text-anchor="start" font-size="19" font-weight="400" fill="var(--ink)" >Per block and step: $d^2 + t\,d$, instead of $t\,d^2 + t^2 d$ for the whole prefix</text></g></svg><!-- /svg -->
     <p class="center mt step">Memory: \(2Ld\) numbers per token. \(L = 32\), \(d = 4096\), 4096 tokens: about 2.1 GB per sequence</p>
   </div>
   
 </section>
 
 <section class="slide" data-title="KV cache, live" data-section="Language models" data-notes="ch10.html#sec-kvcache" data-notes-label="10.4">
-  <h2>The cache, measured on this computer</h2><div class="rule"></div>
+  <h2>With the cache, the time per token grows very little</h2><div class="rule"></div>
   <div class="wnote"></div>
-  <div class="content"><div class="wmount" data-w="ch10_kvcache"></div></div>
+  <div class="content"><div class="wmount" data-w="ch10_kvcache"></div>
+    <div class="guide" data-in="ch10_kvcache"><div><h5>Without the cache</h5><p>Each step repeats all the previous work, so it becomes slower</p></div><div><h5>With the cache</h5><p>127 tokens in Python: 125 ms, not 376</p></div><p class="msg">The text is the same, and we gain more with longer texts</p></div><!--g--></div>
   
 </section>
 
 <section class="slide" data-title="Scaling" data-section="Language models" data-notes="ch10.html#sec-scaling-laws" data-notes-label="10.4">
-  <h2>Scaling</h2><div class="rule"></div>
+  <h2>The loss falls smoothly with parameters, data and computation</h2><div class="rule"></div>
   <div class="content vc">
     <div class="cards k3">
       <div class="card"><h4>Power laws</h4><p>Loss falls smoothly with parameters \(N\), tokens \(D\), compute</p><p class="small">Kaplan et al., 2020</p></div>
@@ -798,7 +833,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Words, characters, subwords" data-section="Tokens" data-notes="ch10.html#sec-units" data-notes-label="10.5">
-  <h2>Words, characters or subwords?</h2><div class="rule"></div>
+  <h2>Subwords: frequent words complete, rare words in pieces</h2><div class="rule"></div>
   <div class="content vc">
     <div class="cards k3">
       <div class="card"><h4>Words</h4><p>Large and never complete: 125,354 distinct words in 5 M words of text8</p></div>
@@ -811,7 +846,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Byte-pair encoding" data-section="Tokens" data-notes="ch10.html#sec-bpealgo" data-notes-label="10.5">
-  <h2>Byte-pair encoding</h2><div class="rule"></div>
+  <h2>BPE joins the most frequent pair, again and again</h2><div class="rule"></div>
   <div class="content vc">
     <p class="center">Corpus: low ×5, lower ×2, newest ×6, widest ×3 &nbsp;(each word ends in <code>&lt;/w&gt;</code>)</p>
     <table class="ex mt">
@@ -825,9 +860,10 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="BPE on text8, live" data-section="Tokens" data-notes="ch10.html#sec-bpetext8" data-notes-label="10.5">
-  <h2>Byte-pair encoding of text8</h2><div class="rule"></div>
+  <h2>After 1,000 merges, a word needs two tokens on average</h2><div class="rule"></div>
   <div class="wnote"></div>
-  <div class="content"><div class="wmount" data-w="ch10_bpe"></div></div>
+  <div class="content"><div class="wmount" data-w="ch10_bpe" data-hide="3,4"></div>
+    <div class="guide" data-in="ch10_bpe"><div><h5>Move to 6,000 merges</h5><p>78% of the words are one token</p></div><p class="msg">The pieces follow the frequency, not the grammar</p></div><!--g--></div>
   
 </section>
 
@@ -840,7 +876,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Transfer learning in NLP" data-section="BERT" data-notes="ch10.html#sec-bert" data-notes-label="10.6">
-  <h2>Transfer learning in NLP</h2><div class="rule"></div>
+  <h2>First pretrain without labels, then fine-tune on the task</h2><div class="rule"></div>
   <div class="content vc">
     <div class="cards k2">
       <div class="card soft"><h4>1. Pretrain</h4><p>A large model, on a large unlabeled text</p><p class="small">Self-supervised: the targets come from the text</p></div>
@@ -852,7 +888,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="BERT inputs and sizes" data-section="BERT" data-notes="ch10.html#sec-mlm" data-notes-label="10.6">
-  <h2>BERT: input and architecture</h2><div class="rule"></div>
+  <h2>BERT is an encoder: each token sees both sides</h2><div class="rule"></div>
   <div class="content vc">
     <p class="center mono" style="font-size:22px">[CLS] the dog barked [SEP] it was hungry [SEP]</p>
     <p class="center mt">Input vector = token + position + segment embedding</p>
@@ -867,7 +903,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Masked-token prediction" data-section="BERT" data-notes="ch10.html#sec-mlm" data-notes-label="10.6">
-  <h2>Pretraining: masked-token prediction</h2><div class="rule"></div>
+  <h2>BERT learns to fill in the hidden words</h2><div class="rule"></div>
   <div class="content vc">
     <p class="center mono" style="font-size:22px">the capital of france is <span class="hl">[MASK]</span> &nbsp;→&nbsp; predict the original token</p>
     <div class="cards k3 mt">
@@ -881,7 +917,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="A tiny BERT" data-section="BERT" data-notes="ch10.html#sec-tinybert" data-notes-label="10.6">
-  <h2>A tiny BERT pretrained on text8</h2><div class="rule"></div>
+  <h2>Our tiny BERT knows the type of word, not the facts</h2><div class="rule"></div>
   <div class="content vc">
     <p class="center small">\(d = 128\), \(L = 4\), 6,032 subword tokens, 1.6 M parameters &middot; masked tokens correct: 13.6% (first run), 27.3% (second run)</p>
     <table class="ex mt" style="font-size:19px">
@@ -897,7 +933,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Fine-tuning" data-section="BERT" data-notes="ch10.html#sec-finetune" data-notes-label="10.6">
-  <h2>Fine-tuning: a classifier on [CLS]</h2><div class="rule"></div>
+  <h2>At our small scale, pretraining does not help</h2><div class="rule"></div>
   <div class="content vc">
     <div class="eqbig">$$p(y \given \text{text}) = \softmax\bigl(\Wm\,\hv_{[\mathrm{CLS}]} + \mathbf{b}\bigr), \qquad \text{all weights trained}$$</div>
     <table class="ex mt">
@@ -912,14 +948,16 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Fine-tuning, live" data-section="BERT" data-notes="ch10.html#sec-finetune" data-notes-label="10.6">
-  <h2>Pretraining and fine-tuning the tiny BERT</h2><div class="rule"></div>
+  <h2>The simplest model is the best with these reviews</h2><div class="rule"></div>
   <div class="wnote"></div>
-  <div class="content"><div class="wmount" data-w="ch10_bert"></div></div>
+  <div class="content"><div class="wmount" data-w="ch10_bert"></div>
+    <p class="msg">TF-IDF and logistic regression: 87.5%. Always compare with a simple model</p><!--m-->
+  </div>
   
 </section>
 
 <section class="slide" data-title="Using pretrained models" data-section="BERT" data-notes="ch10.html#sec-families" data-notes-label="10.6">
-  <h2>Using a pretrained model, and assistants</h2><div class="rule"></div>
+  <h2>After pretraining: a classifier or an assistant</h2><div class="rule"></div>
   <div class="content vc">
     <div class="cards k3">
       <div class="card"><h4>Feature-based</h4><p>Weights fixed, vectors feed another model</p></div>
@@ -945,7 +983,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Forecasting transformer" data-section="Beyond text" data-notes="ch10.html#sec-forecast" data-notes-label="10.7">
-  <h2>Forecasting a time series</h2><div class="rule"></div>
+  <h2>A transformer can forecast the quantiles of a series</h2><div class="rule"></div>
   <div class="content vc">
     <div class="cards k3">
       <div class="card"><h4>Tokens</h4><p>Time steps: one week of hourly values + the next day</p></div>
@@ -959,14 +997,15 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Forecasting, live" data-section="Beyond text" data-notes="ch10.html#sec-forecast" data-notes-label="10.7">
-  <h2>Forecasts and attention by lag</h2><div class="rule"></div>
+  <h2>A head finds the daily and weekly periods</h2><div class="rule"></div>
   <div class="wnote"></div>
-  <div class="content"><div class="wmount" data-w="ch10_series"></div></div>
+  <div class="content"><div class="wmount" data-w="ch10_series" data-hide="2,3"></div>
+    <div class="guide" data-in="ch10_series"><div><h5>Left</h5><p>The error of the median is 0.35. Repeating the day before: 0.97</p></div><div><h5>Right</h5><p>Peaks at every multiple of 24 hours</p></div><p class="msg">Nobody gave the periods to the model</p></div><!--g--></div>
   
 </section>
 
 <section class="slide" data-title="Temporal Fusion Transformer" data-section="Beyond text" data-notes="ch10.html#sec-forecast" data-notes-label="10.7">
-  <h2>The Temporal Fusion Transformer</h2><div class="rule"></div>
+  <h2>TFT: a transformer with many parts for forecasting</h2><div class="rule"></div>
   <div class="content vc">
     <div class="cards k3">
       <div class="card"><h4>Variable selection</h4><p>Softmax weights over the input variables</p></div>
@@ -982,7 +1021,7 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="Vision transformer" data-section="Beyond text" data-notes="ch10.html#sec-vit" data-notes-label="10.7">
-  <h2>The vision transformer</h2><div class="rule"></div>
+  <h2>The vision transformer reads an image as a list of patches</h2><div class="rule"></div>
   <div class="content vc">
     <div class="cards k4">
       <div class="card soft"><h4>Patches</h4><p>\(P \times P\) pixels each, \(N = HW/P^2\)</p></div>
@@ -999,14 +1038,15 @@ table.ex th { color: var(--ink-2); font-weight: 600; }
 </section>
 
 <section class="slide" data-title="ViT, live" data-section="Beyond text" data-notes="ch10.html#sec-vit" data-notes-label="10.7">
-  <h2>A vision transformer on the shapes of session 4</h2><div class="rule"></div>
+  <h2>A vision transformer must learn that a shape can move</h2><div class="rule"></div>
   <div class="wnote"></div>
-  <div class="content"><div class="wmount" data-w="ch10_vit"></div></div>
+  <div class="content"><div class="wmount" data-w="ch10_vit" data-hide="4,5,6,7"></div>
+    <div class="guide" data-in="ch10_vit"><div><h5>Trained in columns 0 to 4</h5><p>In other columns: CNN 96%, ViT 40%</p></div><p class="msg">The CNN has this property by design. The ViT needs examples</p></div><!--g--></div>
   
 </section>
 
 <section class="slide" data-title="PyTorch and Hugging Face" data-section="Beyond text" data-notes="ch10.html#sec-pytorch" data-notes-label="10.8">
-  <h2>Generation in PyTorch, pretrained models</h2><div class="rule"></div>
+  <h2>Sampling with temperature and top-\(p\) in PyTorch</h2><div class="rule"></div>
   <div class="content vc">
     <div class="box code"><div class="bt">Sampling with temperature and top-p</div>
 @torch.no_grad()
@@ -1064,7 +1104,7 @@ def generate(model, idx, n_new, temperature=1.0, top_p=0.9):
 window.DECK_IMG = {};
 window.DECK_LOGO = "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" class=\"uc3m-logo\" role=\"img\" aria-label=\"uc3m\" viewBox=\"0 0 737 223\"> <defs> <clipPath id=\"uc3mclip0\"> <path clip-rule=\"nonzero\" d=\"M 302 0.429688 L 464 0.429688 L 464 223 L 302 223 Z M 302 0.429688 \"/> </clipPath> <clipPath id=\"uc3mclip1\"> <path clip-rule=\"nonzero\" d=\"M 494 61 L 736.214844 61 L 736.214844 223 L 494 223 Z M 494 61 \"/> </clipPath> </defs> <path fill-rule=\"nonzero\" fill=\"currentColor\" fill-opacity=\"1\" d=\"M 277.261719 116.015625 C 268.222656 107.285156 255.890625 101.910156 242.320312 101.910156 C 220.003906 101.910156 201.847656 120.027344 201.847656 142.347656 C 201.847656 164.664062 219.941406 182.777344 242.261719 182.777344 C 255.90625 182.777344 268.203125 177.347656 277.261719 168.523438 L 277.261719 215.074219 C 266.710938 220.140625 254.75 222.980469 242.261719 222.980469 C 197.730469 222.980469 161.628906 186.878906 161.628906 142.347656 C 161.628906 97.8125 197.730469 61.710938 242.261719 61.710938 C 254.765625 61.710938 266.699219 64.558594 277.261719 69.636719 L 277.261719 116.015625 \"/> <path fill-rule=\"evenodd\" fill=\"currentColor\" fill-opacity=\"1\" d=\"M 100.828125 61.164062 L 100.828125 152.414062 C 100.828125 169.105469 87.269531 182.632812 70.582031 182.632812 C 53.894531 182.632812 40.363281 169.105469 40.363281 152.414062 L 40.363281 61.164062 L 0 61.164062 L 0 152.390625 C 0 191.386719 31.613281 223 70.605469 223 C 109.601562 223 141.273438 191.386719 141.273438 152.390625 L 141.273438 61.164062 L 100.828125 61.164062 \"/> <g clip-path=\"url(#uc3mclip0)\"> <path fill-rule=\"evenodd\" fill=\"currentColor\" fill-opacity=\"1\" d=\"M 378.386719 41.203125 L 355.066406 101.863281 L 383.261719 101.882812 L 382.6875 101.949219 C 405.007812 101.949219 423.042969 120.046875 423.042969 142.363281 C 423.042969 164.6875 404.949219 182.777344 382.628906 182.777344 C 360.308594 182.777344 342.214844 164.6875 342.214844 142.363281 L 302.023438 142.441406 C 302.023438 186.976562 338.097656 223 382.628906 223 C 427.164062 223 463.261719 186.898438 463.261719 142.363281 C 463.261719 107.945312 441.757812 78.566406 411.402344 66.996094 L 437.144531 0.429688 L 312.429688 0.734375 L 312.429688 41.164062 L 378.386719 41.203125 \"/> </g> <g clip-path=\"url(#uc3mclip1)\"> <path fill-rule=\"evenodd\" fill=\"currentColor\" fill-opacity=\"1\" d=\"M 620.027344 84.730469 C 608.027344 70.417969 590.015625 61.3125 569.878906 61.3125 C 556.691406 61.3125 544.472656 65.21875 534.203125 71.929688 L 534.355469 61.355469 L 494.09375 61.355469 L 494.09375 222.878906 L 534.355469 222.878906 L 534.535156 131.898438 C 534.535156 115.210938 548.003906 101.679688 564.695312 101.679688 C 581.382812 101.679688 594.84375 115.304688 594.84375 131.996094 L 594.84375 222.878906 L 635.328125 222.878906 L 635.339844 131.898438 C 635.339844 115.210938 648.8125 101.679688 665.5 101.679688 C 682.1875 101.679688 695.71875 115.210938 695.71875 131.898438 L 695.648438 222.878906 L 736.097656 222.878906 L 736.214844 126.683594 C 736.214844 90.457031 706.714844 61.3125 670.484375 61.3125 C 650.203125 61.3125 632.058594 70.273438 620.027344 84.730469 \"/> </g> </svg> ";
 </script>
-<script>window.DECK_META = {"footer": "Deep Learning &middot; Session 12"};</script>
+<script>window.DECK_META = {"footer": "Deep Learning &middot; Session 12", "labels": {}};</script>
 <script>
 /* Figures of Chapter 10 of the lecture notes, extracted with extract_widgets.py and wrapped
    in a function scope so that several chapters can live in one deck. Each figure is registered
@@ -7034,7 +7074,8 @@ window.DECKFW = { Plot, el, Bench, watch, onDrag };
       const F = floor(this.canvas);
       if (!F) { d.set.call(this, v); return; }
       d.set.call(this, String(v).replace(/(\d+(?:\.\d+)?)px/, (m, s) => {
-        s = +s; return (s < 20 ? Math.max(F, s + 2) : s) + 'px'; }));
+        s = +s; if (s < 11 && /serif 4|STIX|Georgia/i.test(v)) return Math.max(0.72 * F, s) + 'px';   /* a subscript drawn by the figure */
+        return (s < 20 ? Math.max(F, s + 2) : s) + 'px'; }));
     },
   });
 })();
@@ -7045,6 +7086,353 @@ window.DECKFW = { Plot, el, Bench, watch, onDrag };
   const arc = CanvasRenderingContext2D.prototype.arc;
   CanvasRenderingContext2D.prototype.arc = function (x, y, r, a0, a1, ccw) { return arc.call(this, x, y, Math.max(0, r), a0, a1, ccw); };
 })();
+/* Mathematics in figures (2026-12-22): a variable is written as in an equation, also inside a diagram, an
+   axis title or a control. MathJax draws it, with the macros of the deck.
+     - "$...$" in any label (SVG text, canvas text, widget labels) is TeX.
+     - Without dollars, what is clearly mathematics is converted: Greek letters, sub- and superscripts, p(x),
+       x = 3, log p, a single letter as the title of an axis, italic letters in an SVG. Words stay words.
+     - data-nomath on an SVG text or on a figure turns the conversion off (letters that are data, not variables).
+   Until MathJax arrives, the labels are drawn as plain text. */
+const DECKMATH = (function () {
+  const GREEK = { α: 'alpha', β: 'beta', γ: 'gamma', δ: 'delta', ε: 'epsilon', ϵ: 'epsilon', ζ: 'zeta', η: 'eta', θ: 'theta', κ: 'kappa', λ: 'lambda',
+    μ: 'mu', µ: 'mu', ν: 'nu', ξ: 'xi', π: 'pi', ρ: 'rho', σ: 'sigma', τ: 'tau', φ: 'phi', ϕ: 'phi', χ: 'chi', ψ: 'psi', ω: 'omega',
+    Γ: 'Gamma', Δ: 'Delta', Θ: 'Theta', Λ: 'Lambda', Π: 'Pi', Σ: 'Sigma', Φ: 'Phi', Ψ: 'Psi', Ω: 'Omega', '∇': 'nabla', '∂': 'partial', '∞': 'infty', ℓ: 'ell' };
+  const SUB = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9', 'ₐ': 'a', 'ₑ': 'e', 'ₕ': 'h', 'ᵢ': 'i', 'ⱼ': 'j', 'ₖ': 'k', 'ₗ': 'l', 'ₘ': 'm', 'ₙ': 'n', 'ₒ': 'o', 'ₚ': 'p', 'ᵣ': 'r', 'ₛ': 's', 'ₜ': 't', 'ᵤ': 'u', 'ₓ': 'x', '₋': '-', '₊': '+' };
+  const SUPS = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-', '⁺': '+', 'ⁿ': 'n', 'ᵀ': '\\top', '⊤': '\\top', 'ᵗ': 't', 'ⁱ': 'i', 'ᵏ': 'k', '⁽': '(', '⁾': ')', 'ᵐ': 'm', 'ˡ': 'l', 'ᴸ': 'L', 'ʲ': 'j', 'ᴷ': 'K', '⁼': '=' };
+  const OPS = { '−': '-', '·': '\\cdot ', '×': '\\times ', '≈': '\\approx ', '≤': '\\le ', '≥': '\\ge ', '≠': '\\ne ', '…': '\\dots ', '→': '\\to ', '∘': '\\circ ', '∼': '\\sim ', '~': '\\sim ', '∈': '\\in ', '∑': '\\sum ', '√': '\\sqrt ', '∗': '*', '⊙': '\\odot ', '′': "'", '‖': '\\|', '∥': '\\|', '±': '\\pm ', '∝': '\\propto ', '∩': '\\cap ', '∪': '\\cup ', '⟨': '\\langle ', '⟩': '\\rangle ', '%': '\\%', '#': '\\#' };
+  const FN = /^(log|ln|exp|max|min|det|sin|cos|tanh|tan|sup|inf|arg)$/, FNRM = /^(tr|KL|softmax|sigmoid|softplus|ReLU|relu|diag|sign|argmax|argmin|Var|Cov|logit|JS|KDE|MSE|IoU)$/;
+  const gk = Object.keys(GREEK).join(''), sb = Object.keys(SUB).join(''), sp = Object.keys(SUPS).join('');
+  const reG = new RegExp('[' + gk + ']'), reS = new RegExp('[' + sb + sp + '\u0302\u0304\u0303]');
+  const reFun = /(^|[^A-Za-z])[A-Za-z]'?(_[A-Za-z0-9{}]+)?\([^()]{0,14}\)/, reSubA = /(^|[^A-Za-z])[A-Za-z]_([A-Za-z0-9]|\{)/, reVarNum = /^[a-z]\d{1,2}$/;
+  const reOp = /^[=+\-−·×/<>≤≥≈≠∼~→∘∈∗|:∩∪]+$/, reNum = /^[(\[|]?[−-]?[\d.,]+%?[)\]|]?[,;:]?$/;
+  const NOUN = /^\(?(weights?|vectors?|layers?|lags?|shifts?|sizes?|scales?|steps?|lengths?|index|indices|levels?|bias|constant|score|stride|padding|filters?|channels?|features|rates?|distance|distortion|components|units|slope|states?|temperature|codes?|codebook|latents?|observation|inputs?|outputs?|probability|matrix|marker|dimensions?|positions?|samples?|threshold|epochs?|blocks|heads|neighbors|clusters|modes|loss|image|data|noise|parameter|target|space)$/i;
+  const PLUR = /^(steps?|components|samples|numbers|words|blocks|layers|units|images|draws|classes|heads|features|positions|tokens|neighbors)[,;:.]?$/i;
+  const HAT = /[ĉĝĥĵŝŵŷẑâêîôûĈĜĤĴŜŴŶẐÂÊÎÔÛ]/g;
+  /* the kind of a word: M mathematics, V a single letter, F a function name, O operator, N number, W text */
+  function kind(w) {
+    w = w.replace(/ᾱ/g, 'α').replace(/′/g, "'").replace(/″/g, "''").replace(HAT, 'α').replace(/[A-Za-z][\u0302\u0304\u0303]/g, 'α').replace(/[\u{1D400}-\u{1D433}]/gu, 'α');
+    if (/^\([a-z]\)$/.test(w) || /^<\/?[a-z]+>$/.test(w)) return 'W';
+    if (/^[(|]*(alpha|beta|gamma|sigma|epsilon|theta|lambda|mu)_[a-z0-9]\)?,?$/.test(w)) return 'M';
+    if (/^[A-Za-z]\*[,)]?$/.test(w)) return 'M';
+    if (/[A-Za-z]{4,}/.test(w.replace(/softmax|sigmoid|argmax|argmin|logit/g, '')) && !/^[|(]*(log|exp|det|max|min)[\s|(]/.test(w)) return 'W';
+    if (FN.test(w) || FNRM.test(w)) return 'F';
+    if (/^\(?[A-Za-z]'?[),]?$/.test(w)) return 'V';
+    const letters = w.replace(/(log|exp|det|max|min|sin|cos|tanh|softmax|sigmoid|argmax|argmin|logit|diag|KL|tr)/g, '').replace(new RegExp('([' + gk + '])[a-z]{2,4}(?![a-z])', 'g'), '$1').match(/[A-Za-z]{2,}/g) || [];
+    const words = letters.filter(x => !reVarNum.test(x));
+    if (words.length && !/_/.test(w)) return 'W';
+    if (/^[−-]?‖[^‖]+‖[,;:.]?$/.test(w) || /^(\d+\/)?√(\d+|\([^()]*\))$/.test(w)) return 'M';
+    if (reG.test(w) || (reS.test(w) && /[A-Za-z\d]/.test(w)) || reFun.test(w) || reSubA.test(w)) return 'M';
+    if (reNum.test(w)) return 'N';
+    if (reOp.test(w) || w === '…') return 'O';
+    if (/^[A-Za-z\d.()|,'=+\-−·×/<>\[\]{}^]+$/.test(w) && /[A-Za-z]/.test(w) && /[=+−·×/|^]/.test(w)) return 'M';
+    if (reVarNum.test(w)) return 'V';
+    return 'W';
+  }
+  function toTex(s) {
+    let t = s.normalize('NFC').replace(/″/g, "''").replace(/([A-Za-z])\*(?=$|[\s,;:.)(])/g, '$1^{*} ');
+    t = t.replace(/(^|[^\\A-Za-z])(alpha|beta|gamma|sigma|epsilon|theta|lambda|mu)(?=_)/g, '$1\\$2 ');
+    t = t.replace(HAT, c => '\\hat{' + c.normalize('NFD')[0] + '}');
+    t = t.replace(/[\u{1D400}-\u{1D433}]/gu, c => '\\mathbf{' + String.fromCharCode(c.codePointAt(0) - 0x1D400 + (c.codePointAt(0) < 0x1D41A ? 65 : 71)) + '}');
+    t = t.replace(/(\d) ?x ?(?=\d)/g, '$1 × ').replace(/([‖∥])∞/g, '$1_∞');
+    t = t.replace(new RegExp('([' + gk.replace(/[∇∂∞ℓ]/g, '') + '])(max|min|out|in|ref|data|eff)(?![a-z])', 'g'), '$1_{\\text{$2}}');
+    t = t.replace(new RegExp('([' + gk.replace(/[∇∂∞]/g, '') + '])(\\d{1,2})(?![\\d.])', 'g'), '$1_{$2}');
+    t = t.replace(/¼/g, '1/4').replace(/½/g, '1/2').replace(/∅/g, '\\emptyset ');
+    t = t.replace(/ε/g, 'ϵ').replace(/([A-Za-zα-ω])\u0302/g, '\\hat{$1}').replace(/([A-Za-zα-ω])\u0304/g, '\\bar{$1}').replace(/([A-Za-zα-ω])\u0303/g, '\\tilde{$1}').replace(/x̂/g, '\\hat{x}').replace(/ŷ/g, '\\hat{y}').replace(/ẑ/g, '\\hat{z}').replace(/ᾱ/g, '\\bar\\alpha ').replace(/x̄/g, '\\bar{x}').replace(/ȳ/g, '\\bar{y}');
+    t = t.replace(new RegExp('[' + sb + ']+', 'g'), m => '_{' + [...m].map(c => SUB[c]).join('') + '}');
+    t = t.replace(new RegExp('[' + sp + ']+', 'g'), m => '^{' + [...m].map(c => SUPS[c]).join('') + '}');
+    t = t.replace(/\^(\d{2,})/g, '^{$1}').replace(/%/g, '\\%').replace(/√\(([^()]*)\)/g, '\\sqrt{$1}').replace(/√(\d+)/g, '\\sqrt{$1}');
+    t = [...t].map(c => GREEK[c] ? '\\' + GREEK[c] + ' ' : (c !== '%' && OPS[c]) || c).join('');
+    t = t.replace(/(^|[^\\A-Za-z{])(log|ln|exp|max|min|det|sin|cos|tanh|arg)(?![A-Za-z])/g, '$1\\$2 ');
+    t = t.replace(/(^|[^\\A-Za-z{])(tr|KL|softmax|sigmoid|ReLU|relu|diag|sign|argmax|argmin|Var|Cov|logit|JS|MSE|IoU)(?![A-Za-z])/g, '$1\\mathrm{$2}');
+    t = t.replace(/(^|[^\\A-Za-z{])([a-z])(\d{1,2})(?![\d.])/g, '$1$2_{$3}');
+    return t.replace(/_([A-Za-z]{2,})/g, '_{\\text{$1}}');
+  }
+  /* a label -> [{t: text} | {m: tex}], or null when there is no mathematics in it */
+  function split(s, { axis = false, italic = false } = {}) {
+    s = String(s);
+    if (s.includes('$')) {
+      const out = []; s.split(/\$([^$]+)\$/).forEach((p, i) => { if (p) out.push(i % 2 ? { m: p } : { t: p }); });
+      return out.some(x => x.m) ? out : null;
+    }
+    if (!/[A-Za-zα-ωΑ-Ω∇∂ϵϕ√]/.test(s)) return null;
+    s = s.replace(/tilde beta_/g, 'β\u0303_').replace(/\babar_t\b/g, 'ᾱₜ').replace(/\babar\b/g, 'ᾱ').replace(/\b([a-z])([12])\(t\)/g, (m, a, b) => a + '₀₁₂'[b] + '(t)');
+    if (/^\([a-z]\)$/.test(s.trim())) return null;
+    const w0 = s.split(/(\s+)/), w = [];
+    for (let q = 0; q < w0.length; q++) {            /* "P(y = 1 | x)" is one word */
+      let x = w0[q]; const open = y => (y.match(/\(/g) || []).length - (y.match(/\)/g) || []).length;
+      if (open(x) > 0 && !/[a-z]{3,}\($/.test(x) && /[A-Za-z]'?(_\w)?\(/.test(x)) {
+        let y = x, r = q; while (open(y) > 0 && r + 1 < w0.length && y.length < 34) y += w0[++r];
+        if (open(y) === 0 && !/[A-Za-z]{4,}/.test(y)) { x = y.replace(/\s+/g, ' '); q = r; }
+      }
+      w.push(x);
+    }
+    const K = w.map(x => /^\s*$/.test(x) ? 'S' : /\s/.test(x) ? 'M' : kind(x));
+    /* "recurrent weight w", "number of layers L": a letter after the name of a quantity is a variable */
+    for (let q = 0; q < w.length; q++) {
+      if (!/^[b-hj-zB-HJ-Z]'?[,;:.]?$/.test(w[q]) || !/[VW]/.test(K[q])) continue;
+      if (q > 1 && K[q - 2] === 'W' && NOUN.test(w[q - 2])) K[q] = 'M';
+      else if (q + 2 < w.length && K[q + 2] === 'W' && PLUR.test(w[q + 2]) && (q < 2 || K[q - 2] === 'W')) K[q] = 'M';      /* "over k steps", "N blocks" */
+    }
+    const words = K.filter(k => k !== 'S');
+    const out = []; let i = 0;
+    const push = o => { const l = out[out.length - 1]; if (o.t !== undefined && l && l.t !== undefined) l.t += o.t; else out.push(o); };
+    while (i < w.length) {
+      if (K[i] === 'W' || K[i] === 'S') { push({ t: w[i] }); i++; continue; }
+      let j = i; while (j + 1 < w.length && K[j + 1] !== 'W') j++;
+      while (j > i && K[j] === 'S') j--;
+      let a = i, b = j; const run = () => K.slice(a, b + 1);
+      const strong = r => r.includes('M') || /[VN]O[VN]/.test(r.filter(k => k !== 'S').join('')) && r.includes('V') || /FV/.test(r.filter(k => k !== 'S').join('')) || (axis && r.includes('V') && r.includes('O'));
+      const whole = words.every(k => k !== 'W');
+      const lone = whole && words.length === 1 && K[i] === 'V' && (axis || italic || /\d/.test(w[i]));
+      if (strong(run()) || lone || (italic && run().includes('V'))) {
+        /* numbers and single letters at the ends that belong to the sentence: "step 3", "a", "A" */
+        while (a < b && (K[a] === 'N' || K[a] === 'S') && !/[=<>≈]/.test(w[a + 2] || '') && a > 0) { push({ t: w[a] }); a++; }
+        while (a < b && /^[aAI]$/.test(w[a]) && K[a + 1] === 'S' && K[a + 2] !== 'O') { push({ t: w[a] + w[a + 1] }); a += 2; }
+        while (b > a && /^[aAI]$/.test(w[b]) && /[,;.]$/.test(w[b - 2] || '')) b -= 2;
+        let tail = ''; const last = w[b].match(/^(.*[^,;:.])([,;:.]+)$/); let str = w.slice(a, b + 1).map((x, q) => {
+          if (K[a + q] !== 'S') return x;
+          const l = K[a + q - 1], r = K[a + q + 1], lw = w[a + q - 1] || '';
+          const rw = w[a + q + 1] || '';
+          return l === 'O' || r === 'O' || l === 'F' || /(log|exp|det|max|min|sin|cos)$/.test(lw) || /^[x×]$/.test(rw) || /^[x×]$/.test(lw) ? ' ' : /[,;]$/.test(lw) ? '\\ ' : l === 'N' && r === 'N' || (l !== 'N' && r !== 'N' && !/^\(/.test(rw)) ? '\\,' : '\\ \\ ';
+        }).join('');
+        if (last && !/\($/.test(last[1])) { tail = last[2]; str = str.slice(0, -tail.length); }
+        push({ m: toTex(str) }); if (tail) push({ t: tail });
+      } else push({ t: w.slice(i, j + 1).join('') });
+      i = (typeof b === 'number' && b < j && out.length && out[out.length - 1] && b >= i ? b : j) + 1;
+    }
+    return out.some(x => x.m) ? out : null;
+  }
+  /* TeX -> {w, asc, desc (in em), paths} */
+  const cache = new Map(); let ready = false;
+  /* other names for the labels of a figure in this deck: "labels": {"NFE": "network evaluations"} in deck.json */
+  const lab = s => { const L = (window.DECK_META || {}).labels, k = String(s).trim(); return L && Object.prototype.hasOwnProperty.call(L, k) ? L[k] : s; };
+  const SC = 1.06;                                    /* the mathematical italic is a little smaller than Carlito */
+  function tex(m) {
+    if (cache.has(m)) return cache.get(m);
+    let r = null;
+    try {
+      const n = MathJax.tex2svg(m, { display: false }), sv = n.querySelector('svg');
+      if (!n.querySelector('[data-mml-node="merror"]')) {
+        const vb = sv.getAttribute('viewBox').split(/\s+/).map(Number), P = [];
+        const walk = (e, M) => {
+          const t = e.getAttribute && e.getAttribute('transform');
+          if (t) for (const q of t.matchAll(/(translate|scale|matrix)\(([^)]+)\)/g)) {
+            const v = q[2].split(/[ ,]+/).map(Number);
+            M = M.multiply(q[1] === 'translate' ? new DOMMatrix([1, 0, 0, 1, v[0], v[1] || 0]) : q[1] === 'scale' ? new DOMMatrix([v[0], 0, 0, v.length > 1 ? v[1] : v[0], 0, 0]) : new DOMMatrix(v));
+          }
+          const g = e.tagName;
+          if (g === 'path') P.push([new Path2D(e.getAttribute('d')), M]);
+          else if (g === 'use') { const d = document.getElementById((e.getAttribute('href') || e.getAttribute('xlink:href') || '').slice(1)); if (d) walk(d, M); }
+          else if (g === 'rect') { const p = new Path2D(); p.rect(+e.getAttribute('x') || 0, +e.getAttribute('y') || 0, +e.getAttribute('width'), +e.getAttribute('height')); P.push([p, M]); }
+          else if (g === 'svg' && e !== sv) { [...e.children].forEach(c => walk(c, M)); }
+          else if (g !== 'defs') [...e.children].forEach(c => walk(c, M));
+        };
+        walk(sv, new DOMMatrix());
+        r = { w: vb[2] / 1000 * SC, asc: -vb[1] / 1000 * SC, desc: (vb[3] + vb[1]) / 1000 * SC, P, vb, svg: sv };
+      }
+    } catch (e) { r = null; }
+    cache.set(m, r); return r;
+  }
+  const seen = new Map();
+  function parts(s, o) {                              /* cached split, only with MathJax ready and valid TeX */
+    if (!ready) return null;
+    const k = (o.axis ? 'x' : '') + (o.italic ? 'i' : '') + '|' + s;
+    if (!seen.has(k)) { let p = split(s, o); if (p && p.some(x => x.m && !tex(x.m))) p = null; seen.set(k, p); if (p && window.DECKMATH_LOG) window.DECKMATH_LOG.push([s, p.map(x => x.m ? '$' + x.m + '$' : x.t).join('')]); }
+    return seen.get(k);
+  }
+
+  /* pieces of a formula that a figure draws one by one in a serif font: each piece is typeset with TeX */
+  function serif(c, s) {
+    if (!ready || !/serif 4|STIX|Times|Georgia/i.test(c.font)) return null;
+    const bold = /\b(bold|[6-9]00)\b/.test(c.font), it = /italic/.test(c.font), k = 'serif' + (bold ? 'b' : '') + (it ? 'i' : '') + '|' + s;
+    if (!seen.has(k)) {
+      const t = s.trim(); let p = null, m = null;
+      const long = (t.match(/[A-Za-z]{3,}/g) || []).filter(w => !/^(log|exp|max|min|det|softmax|sigmoid|tanh|PMI|cos|sim)$/.test(w));
+      if (t && bold && /^[A-Za-zα-ωΑ-Ω]\u0302?$/.test(t)) m = /\u0302/.test(t) ? '\\hat{\\mathbf{' + t[0] + '}}' : /[A-Za-z]/.test(t) ? '\\mathbf{' + t + '}' : '\\boldsymbol{' + toTex(t) + '}';
+      else if (t && !bold && !long.length && /[^\s\d.]/.test(t) && (it || !/^[A-Za-z]{2}$/.test(t))) m = t === '⊤' ? '\\top' : it || !/^[A-Za-z]{2,}$/.test(t) ? toTex(t).replace(/PMI/g, '\\mathrm{PMI}').replace(/⊤/g, '\\top ') : '\\mathrm{' + t + '}';
+      else if (/^(keep|data|out|max|min)$/.test(t) && !bold && !it) m = '\\text{' + t + '}';
+      if (m && tex(m)) { p = [{ m }]; if (/^\s/.test(s)) p.unshift({ t: ' ' }); if (/\s$/.test(s)) p.push({ t: ' ' }); p.nobold = true; }
+      seen.set(k, p); if (p && window.DECKMATH_LOG) window.DECKMATH_LOG.push(['serif ' + s, '$' + m + '$']);
+    }
+    return seen.get(k);
+  }
+
+  /* canvas: fillText, strokeText and measureText */
+  const CP = CanvasRenderingContext2D.prototype, fill = CP.fillText, stroke = CP.strokeText, measure = CP.measureText;
+  const pxOf = c => +(/(\d+(?:\.\d+)?)px/.exec(c.font) || [0, 12])[1];
+  const nomath = cv => !!(cv && cv.closest && cv.closest('[data-nomath]'));
+  const isAxis = c => (c.textAlign === 'center' && c.textBaseline === 'bottom') || (c.textAlign === 'center' && c.textBaseline === 'top' && Math.abs(c.getTransform().b) > 0.1);
+  const width = (c, p, px) => p.reduce((a, x) => a + (x.m ? tex(x.m).w * px : measure.call(c, x.t).width), 0);
+  function paint(c, p, x, y, how) {
+    const px = pxOf(c), W = width(c, p, px), al = c.textAlign;
+    const yb = y + measure.call(c, 'H').actualBoundingBoxDescent;
+    let u = x - (al === 'center' ? W / 2 : al === 'right' || al === 'end' ? W : 0);
+    c.save(); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    for (const q of p) {
+      if (!q.m) { how.call(c, q.t, u, yb); u += measure.call(c, q.t).width; continue; }
+      const t = tex(q.m), k = px / 1000 * SC, bold = !p.nobold && /\b(bold|[6-9]00)\b/.test(c.font);
+      for (const [d, M] of t.P) {
+        c.save(); c.translate(u, yb); c.scale(k, k); c.transform(M.a, M.b, M.c, M.d, M.e, M.f);
+        if (how === stroke) { c.lineWidth = c.lineWidth / k; c.stroke(d); }
+        else { c.fill(d); if (bold) { c.strokeStyle = c.fillStyle; c.lineWidth = 28; c.stroke(d); } }
+        c.restore();
+      }
+      u += t.w * px;
+    }
+    c.restore();
+  }
+  CP.fillText = function (s, x, y, mw) {
+    s = lab(s);
+    const p = ready && !nomath(this.canvas) && (serif(this, String(s)) || parts(String(s), { axis: isAxis(this) }));
+    if (p) paint(this, p, x, y, fill); else mw === undefined ? fill.call(this, String(s).replace(/\$/g, ''), x, y) : fill.call(this, s, x, y, mw);
+  };
+  CP.strokeText = function (s, x, y) {
+    s = lab(s);
+    const p = ready && !nomath(this.canvas) && (serif(this, String(s)) || parts(String(s), { axis: isAxis(this) }));
+    if (p) paint(this, p, x, y, stroke); else stroke.call(this, String(s).replace(/\$/g, ''), x, y);
+  };
+  CP.measureText = function (s) {
+    s = lab(s);
+    const p = ready && !nomath(this.canvas) && (serif(this, String(s)) || parts(String(s), { axis: isAxis(this) }));
+    if (!p) return measure.call(this, s);
+    const m = measure.call(this, 'x'), w = width(this, p, pxOf(this));
+    return { width: w, actualBoundingBoxLeft: 0, actualBoundingBoxRight: w, actualBoundingBoxAscent: m.actualBoundingBoxAscent, actualBoundingBoxDescent: m.actualBoundingBoxDescent, fontBoundingBoxAscent: m.fontBoundingBoxAscent, fontBoundingBoxDescent: m.fontBoundingBoxDescent };
+  };
+
+  /* SVG text of the native drawings */
+  const NS = 'http://www.w3.org/2000/svg', mc = document.createElement('canvas').getContext('2d'); mc.canvas.dataset.fontmin = 'off';
+  function mathNode(m, px, x, y, color, bold) {
+    const t = tex(m), g = document.createElementNS(NS, 'svg'), k = px * SC / 1000, vb = t.vb;
+    g.setAttribute('x', x); g.setAttribute('y', y + vb[1] * k); g.setAttribute('width', vb[2] * k); g.setAttribute('height', vb[3] * k);
+    g.setAttribute('viewBox', vb.join(' ')); g.setAttribute('overflow', 'visible'); g.setAttribute('class', 'mathlabel'); g.dataset.px = px;
+    g.innerHTML = t.svg.innerHTML; g.style.color = color;
+    if (bold) g.querySelectorAll('g[data-mml-node="math"]').forEach(q => { q.style.strokeWidth = '28'; });
+    return g;
+  }
+  function svgText(el, live) {
+    if (!el.firstElementChild) { const o = lab(el.textContent); if (o !== el.textContent) el.textContent = o; }
+    if (el.dataset.mj || el.closest('[data-nomath]') || el.closest('svg.mathlabel') || el.closest('mjx-container')) return;
+    let s = '';
+    el.childNodes.forEach(n => {
+      const t = n.textContent, b = n.getAttribute && (n.getAttribute('baseline-shift') || (n.style && n.style.baselineShift));
+      const dy = n.getAttribute && parseFloat(n.getAttribute('dy'));
+      s += b === 'sub' || (dy > 0 && n.getAttribute('font-size')) ? '_{' + toTex(t) + '}' : b === 'super' || (dy < 0 && n.getAttribute('font-size')) ? '^{' + toTex(t) + '}' : (n.nodeType === 1 && dy === dy && !n.getAttribute('font-size') ? t : t);
+    });
+    const cs = getComputedStyle(el), italic = cs.fontStyle === 'italic', px = parseFloat(cs.fontSize);
+    if (el.querySelector('tspan[x]')) return;                      /* a text of several lines */
+    let p = null;
+    if (/[_^]\{/.test(s) && !s.includes('$')) {                      /* tspans with sub- and superscripts */
+      const m = /^(.*?[\s]|)([^\s]*[_^]\{.*)$/s.exec(s);
+      if (italic || kind(s.replace(/[_^]\{[^}]*\}/g, '₁').trim()) !== 'W' || !/[A-Za-z]{3,}/.test(s.replace(/log|det|exp|max|min/g, ''))) p = [{ m: toTex(s) }];
+      else p = m ? [{ t: m[1] }, { m: toTex(m[2]) }].filter(q => q.m || q.t) : null;
+      if (p && p.some(q => q.m && !tex(q.m))) p = null;
+    } else p = parts(s, { italic });
+    if (!p) return;
+    el.dataset.mj = '1';
+    const bold = +cs.fontWeight >= 600; mc.font = `${cs.fontStyle} ${cs.fontWeight} ${px}px Carlito, sans-serif`;
+    const w = q => q.m ? tex(q.m).w * px : measure.call(mc, q.t).width;
+    const W = p.reduce((a, q) => a + w(q), 0), an = el.getAttribute('text-anchor') || cs.textAnchor;
+    const x = parseFloat(el.getAttribute('x')) || 0, y = parseFloat(el.getAttribute('y')) || 0;
+    let u = x - (an === 'middle' ? W / 2 : an === 'end' ? W : 0);
+    const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'mathtext');
+    const col = el.getAttribute('fill') || 'currentColor';
+    for (const a of ['transform', 'opacity']) if (el.getAttribute(a)) g.setAttribute(a, el.getAttribute(a));
+    for (const c of el.classList) if (c === 'step' || c === 'shown') g.classList.add(c);
+    p.forEach(q => {
+      if (q.m) g.append(mathNode(q.m, px, u, y, col, bold));
+      else { const t = el.cloneNode(false); t.removeAttribute('transform'); t.setAttribute('x', u); t.setAttribute('text-anchor', 'start'); t.textContent = q.t; t.style.whiteSpace = 'pre'; if (q.t) g.append(t); }
+      u += w(q);
+    });
+    if (!live) { el.replaceWith(g); return; }
+    /* a label of an interactive figure: the figure may write in it again, so it stays in the page, hidden */
+    if (el._mj) el._mj.remove();
+    el.after(g); el._mj = g; el.style.display = 'none';
+    if (!el._mo) { el._mo = new MutationObserver(() => { if (!el.isConnected) return; el._mj && el._mj.remove(); el._mj = null; el.style.display = ''; delete el.dataset.mj; svgText(el, true); });
+      el._mo.observe(el, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['x', 'y', 'fill', 'transform', 'opacity', 'text-anchor'] }); }
+  }
+
+  /* formulas written in HTML with <i>, <b>, <sub> and <sup>: a run of them becomes one formula */
+  const MT = '\\s\\d.,()|/=<>≤≥≈∝×·+\\-−‖∥⊤^\\[\\]α-ωΑ-Ωϵϕ∇∂∞', reMT = new RegExp('^(?:[' + MT + ']|log|exp|min|max|softmax|PMI)*$');
+  function rich(root) {
+    const el = n => n.nodeType === 1, tag = n => el(n) ? n.tagName : '';
+    const own = n => [...n.childNodes].filter(q => q.nodeType === 3).map(q => q.nodeValue).join('').trim();
+    const isM = n => el(n) ? (/^(SUB|SUP)$/.test(tag(n)) || (/^(I|EM)$/.test(tag(n)) && own(n).length <= 3) || (/^(B|STRONG)$/.test(tag(n)) && /^[A-Za-zα-ω]\u0302?$/.test(own(n)))) : n.nodeType === 3 && reMT.test(n.nodeValue);
+    const T = n => {
+      if (!el(n)) return toTex(n.nodeValue).replace(/,\s+/g, ',\\; ').replace(/PMI/g, '\\mathrm{PMI}').replace(/⊤/g, '\\top ');
+      const kids = [...n.childNodes].map(T).join('');
+      switch (tag(n)) {
+        case 'SUB': return '_{' + (/^[A-Za-z]{2,}$/.test(n.textContent) ? '\\text{' + n.textContent + '}' : kids) + '}';
+        case 'SUP': return '^{' + kids.replace(/^\s*\^?\{?\\top\s*\}?\s*$/, '\\top') + '}';
+        case 'B': case 'STRONG': { const t = own(n); return (/\u0302/.test(t) ? '\\hat{\\mathbf{' + t[0] + '}}' : /[A-Za-z]/.test(t) ? '\\mathbf{' + t + '}' : '\\boldsymbol{' + toTex(t) + '}') + [...n.children].map(T).join(''); }
+        default: return kids;
+      }
+    };
+    const P = new Set([...root.querySelectorAll('i, sub, sup, b')].filter(e => !e.closest('mjx-container, svg, .ctl-value, script, style, aside, .codeline')).map(e => e.parentElement).filter(e => !/^(I|B|SUB|SUP|EM|STRONG)$/.test(e.tagName)));
+    P.forEach(par => {
+      const kids = [...par.childNodes]; let i = 0;
+      while (i < kids.length) {
+        if (!isM(kids[i])) { i++; continue; }
+        let j = i; while (j + 1 < kids.length && isM(kids[j + 1])) j++;
+        let a = i, b = j; i = j + 1;
+        while (a <= b && !el(kids[a]) && !/[(|‖∥\[]\s*$|^\s*(log|exp)\s*$/.test(kids[a].nodeValue)) a++;
+        while (b >= a && !el(kids[b]) && !/^\s*[)|‖∥\]]/.test(kids[b].nodeValue)) b--;
+        const run = kids.slice(a, b + 1); if (!run.some(el)) continue;
+        if (/^(SUB|SUP)$/.test(tag(run[0]))) {          /* the base is the end of the text before it */
+          const q = run[0].previousSibling, m = q && q.nodeType === 3 && /(?:^|[\s(])([−-]?(?:log|[A-Za-zα-ωΑ-Ω]\u0302?|[\d.,]+(?:\s?[×·]\s?\d+)?)\)?)$/.exec(q.nodeValue);
+          if (!m) continue;
+          q.nodeValue = q.nodeValue.slice(0, q.nodeValue.length - m[1].length); const t = document.createTextNode(m[1]); run[0].before(t); run.unshift(t);
+        }
+        /* punctuation and spaces at the ends stay in the sentence */
+        let pre = '', post = ''; const f = run[0], l = run[run.length - 1];
+        if (!el(f)) { const m = /^(\s*[,.]?\s*)/.exec(f.nodeValue); pre = m[1]; f.nodeValue = f.nodeValue.slice(pre.length); }
+        if (!el(l)) { const m = /([\s,.]*)$/.exec(l.nodeValue); post = m[1]; l.nodeValue = l.nodeValue.slice(0, l.nodeValue.length - post.length); }
+        const m = run.map(T).join('');
+        if (!tex(m)) { console.warn('rich label', par.textContent, m); continue; }
+        if (window.DECKMATH_LOG) window.DECKMATH_LOG.push(['html ' + run.map(q => q.textContent).join(''), '$' + m + '$']);
+        const h = document.createElement('span'); h.className = 'mathhtml'; h.append(pre, MathJax.tex2svg(m, { display: false }), post);
+        run[0].before(h); run.forEach(q => q.remove());
+      }
+    });
+  }
+
+  /* labels in HTML: captions, controls, legends and readouts of the figures */
+  function html(root) {
+    if (!ready || !root || (root.closest && root.closest('[data-nomath]'))) return;
+    rich(root);
+    const W = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), L = [];
+    while (W.nextNode()) { const n = W.currentNode; if (n.nodeValue.trim() && !n.parentElement.closest('mjx-container, svg, script, style, aside, .codeline') && (/\$[^$]+\$/.test(n.nodeValue) || !n.parentElement.closest('.ro-v, .ctl-value'))) L.push(n); }
+    L.forEach(n => {
+      const o = lab(n.nodeValue); if (o !== n.nodeValue) n.nodeValue = o;
+      const p = parts(n.nodeValue, { italic: !!n.parentElement.closest('.ctl-name, .ro-k') && /^\s*[A-Za-z]\s*$/.test(n.nodeValue) }); if (!p) return;
+      const f = document.createElement('span'); f.className = 'mathhtml';
+      p.forEach(q => { if (q.m) { const e = MathJax.tex2svg(q.m, { display: false }); f.append(e); } else f.append(q.t); });
+      n.replaceWith(f);
+    });
+  }
+  const HT = '.cv-cap, .ctl-name, .ctl-mark, .seg-btn, .btn, .bench-legend, .readout, .wnote';
+  function figure(m) {
+    if (!ready) return;
+    /* a figure that shows one panel does not need its letter */
+    const caps = [...m.querySelectorAll('.cv-cap')].filter(c => c.offsetParent);
+    if (caps.length === 1) caps.forEach(c => { const n = c.firstChild; if (n && n.nodeType === 3) n.nodeValue = n.nodeValue.replace(/^\s*\([a-z]\)\s*/, ''); });
+    m.querySelectorAll(HT).forEach(html);
+    const texts = () => m.querySelectorAll('svg text').forEach(e => { if (!e.dataset.mj && !e.closest('g.mathtext')) try { svgText(e, true); } catch (x) { console.error('math label', e.textContent, x); } });
+    texts();
+    if (m.querySelector('svg:not(.mathlabel)') && !m.dataset.mo) { m.dataset.mo = '1'; let q = 0; new MutationObserver(() => { if (!q) { q = 1; requestAnimationFrame(() => { q = 0; texts(); }); } }).observe(m, { childList: true, subtree: true }); }
+    m.querySelectorAll('.readout, .bench-legend').forEach(r => {
+      if (r.dataset.mo) return; r.dataset.mo = '1';
+      const o = new MutationObserver(() => { o.disconnect(); html(r); o.observe(r, { childList: true }); });
+      o.observe(r, { childList: true });
+    });
+  }
+  function all() {
+    ready = true;
+    document.querySelectorAll('.slide svg text').forEach(e => { if (!e.closest('.wmount')) try { svgText(e); } catch (x) { console.error('math label', e.textContent, x); } });
+    document.querySelectorAll('.slide .wmount, .slide .wnote').forEach(b => b.classList.contains('wnote') ? html(b) : b.dataset.built && figure(b));
+  }
+  return { all, figure, split, toTex, html, get ready() { return ready; } };
+})();
+
 (function () {
   const stage = document.querySelector('.deckstage');
   const slides = [...document.querySelectorAll('.slide')];
@@ -7118,16 +7506,63 @@ window.DECKFW = { Plot, el, Bench, watch, onDrag };
       const f = (typeof WIDGETS !== 'undefined' ? WIDGETS : {})[m.dataset.w] || (window.DECKW || {})[m.dataset.w];
       if (!f) return;
       try { f(m); } catch (e) { console.error('widget', m.dataset.w, e); }
+      m.querySelectorAll('.ctl').forEach(c => { c.dataset.name = c.textContent.replace(/\s+/g, ' ').trim(); });
       const note = m.querySelector('.bench-note');
       const host = s.querySelector('.wnote');
       if (note && host && !host.textContent.trim()) host.textContent = note.textContent;
+      if (host) DECKMATH.html(host);
+      DECKMATH.figure(m);
+      /* data-init="R1": the figure starts with this option (several: "R1|New samples") */
+      (m.dataset.init || '').split('|').filter(Boolean).forEach(t => { const b = [...m.querySelectorAll('button')].find(x => x.textContent.trim() === t.trim()); if (b) b.click(); else console.error('data-init', m.dataset.w, t); });
+      /* data-start="shift s=2": a slider starts at this value (the name of the control, or its beginning) */
+      (m.dataset.start || '').split('|').filter(Boolean).forEach(t => {
+        const k = t.lastIndexOf('='), nm = t.slice(0, k).trim(), c = [...m.querySelectorAll('.ctl')].find(x => (x.dataset.name || x.textContent).replace(/\s+/g, ' ').trim().startsWith(nm)), r = c && c.querySelector('input[type="range"]');
+        if (r) { r.value = t.slice(k + 1); r.dispatchEvent(new Event('input', { bubbles: true })); } else console.error('data-start', m.dataset.w, t); });
+      /* data-hide="3,5": the controls that this slide does not use */
+      const ct = m.querySelector('.controls'); (m.dataset.hide || '').split(',').filter(Boolean).forEach(k => { const e = ct && ct.children[k - 1]; if (e) e.hidden = true; else console.error('data-hide', m.dataset.w, k); });
+      guide(s, m);
+      if (m.dataset.grow !== 'off') { grow(m); setTimeout(() => grow(m), 60); }
     });
+  }
+
+  /* a figure that leaves an empty band at the bottom of its stage: its canvases become taller (data-grow="off" turns it off).
+     Only for one row of panels with a height in pixels, and never taller than wide. */
+  function grow(m) {
+    const st = m.querySelector('.stage'); if (!st || !st.clientHeight) return;
+    const k = st.getBoundingClientRect().height / st.offsetHeight || 1, S = st.getBoundingClientRect();
+    const seen = [...st.querySelectorAll('canvas, svg:not(.mathlabel), table, textarea, input, p, span')].filter(e => e.getBoundingClientRect().height);
+    const bot = Math.max(S.top, ...seen.map(e => e.getBoundingClientRect().bottom)), free = (S.bottom - bot) / k - 16;
+    const cs = [...st.querySelectorAll('canvas')].filter(c => c.clientHeight && /px$/.test(c.style.height)); if (free < 30 || !cs.length) return;
+    const tops = cs.map(c => c.getBoundingClientRect().top), low = Math.max(...cs.map(c => c.getBoundingClientRect().bottom));
+    if (Math.max(...tops) - Math.min(...tops) > 60 * k || seen.some(e => e.tagName !== 'CANVAS' && e.getBoundingClientRect().top > low - 4)) return;   /* only one row of panels */
+    cs.forEach(c => { const h = parseFloat(c.style.height); c.style.height = Math.round(Math.max(h, Math.min(h + free, c.clientWidth * 0.98))) + 'px'; });
+    window.dispatchEvent(new Event('resize')); (window.DECK_REDRAW || []).forEach(f => { try { f(); } catch (e) { /* the figure is not ready */ } });
+  }
+
+  /* the guide of a figure: what to look at and what we learn. <div class="guide" data-in="KEY"> goes to the
+     column of the controls of that figure. A part with data-when="i" is shown only while option i of the first
+     selector of the figure is on. */
+  function guide(s, m) {
+    const g = s.querySelector(`.guide[data-in="${m.dataset.w}"]`), c = m.querySelector('.controls');
+    if (!g || !c) return;
+    if (g.dataset.at === 'stage') { m.querySelector('.stage').append(g); m.classList.add('guide-in-stage'); }   /* in the empty half of the figure */
+    else { c.append(g); c.parentElement.classList.add('has-guide'); }
+    const seg = m.querySelector('.seg'), when = [...g.querySelectorAll('[data-when]')];
+    if (!seg || !when.length) return;
+    const show = () => { const i = [...seg.children].findIndex(b => b.classList.contains('on')); when.forEach(w => { w.hidden = !w.dataset.when.split(' ').includes(String(i)); }); };
+    seg.addEventListener('click', () => setTimeout(show, 0)); show();
   }
 
   /* fragments */
   const steps = s => [...s.querySelectorAll('.step')];
   function shownCount(s) { return steps(s).filter(x => x.classList.contains('shown')).length; }
 
+  /* the line under a long title reaches its end */
+  function underline(s) {
+    const h = s.querySelector(':scope > h2'), r = s.querySelector(':scope > h2 + .rule'); if (!h || !r) return;
+    const g = document.createRange(); g.selectNodeContents(h);
+    const w = g.getBoundingClientRect().width / (window.DECK_SCALE || 1); r.style.minWidth = Math.round(w + 24) + 'px';
+  }
   function go(i, { atEnd = false } = {}) {
     i = Math.max(0, Math.min(N - 1, i));
     slides[cur].classList.remove('on');
@@ -7135,6 +7570,7 @@ window.DECKFW = { Plot, el, Bench, watch, onDrag };
     const s = slides[cur];
     s.classList.add('on');
     steps(s).forEach(x => x.classList.toggle('shown', atEnd));
+    underline(s);
     build(s);
     history.replaceState(null, '', '#' + (cur + 1));
     document.querySelector('.progress').style.width = ((cur + 1) / N * 100) + '%';
@@ -7255,6 +7691,13 @@ window.DECKFW = { Plot, el, Bench, watch, onDrag };
     (window.DECK_REDRAW || []).forEach(f => f());
   });
   window.addEventListener('afterprint', () => { slides.forEach((s, i) => s.classList.toggle('on', i === cur)); });
+
+  /* mathematics in the labels, when MathJax is ready */
+  const redraw = () => { if (typeof REDRAW !== 'undefined') REDRAW.forEach(f => f()); (window.DECK_REDRAW || []).forEach(f => f()); };
+  (function wait() {
+    if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(() => { DECKMATH.all(); redraw(); window.DECKMATH_READY = true; });
+    else setTimeout(wait, 60);
+  })();
 
   const h = parseInt((location.hash || '').slice(1), 10);
   slides.forEach(s => s.classList.remove('on'));
